@@ -1,0 +1,41 @@
+@use '../config' as *;
+
+/*--------------------------------------------------------------
+ * Page-specific hero style
+--------------------------------------------------------------*/
+
+.hero {
+	position: relative;
+}
+
+.page-header {
+	position: relative;
+	z-index: 1;
+	.wp-block-acf-hubspot-form {
+		margin: 0;
+	}
+}
+
+
+.blended-hero-image {
+	@media #{$medium-up} {
+		position: absolute;
+		top: 0;
+		right: 0;
+		width: 55vw;
+		height: auto;
+		border-radius: 0;
+	}
+}
+
+
+/* page-specific card style */
+
+.stretch-card {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	.wp-block-acf-hubspot-form {
+		width: 100%
+	}
+}

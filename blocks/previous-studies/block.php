@@ -67,6 +67,10 @@ if ( ! function_exists( 'momentive_register_previous_studies_block' ) ) {
  * @param int    $post_id    The post ID this block is rendering on.
  */
 
+if ( ! isset( $block ) ) {
+	return;
+}
+
 $heading = get_field( 'heading' );
 $heading = ( null === $heading || false === $heading || '' === $heading ) ? 'Explore Previous Studies' : $heading;
 

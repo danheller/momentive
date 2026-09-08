@@ -55,6 +55,7 @@ function momentive_accordion_render( array $attributes, string $content ): strin
 	$open_first  = ! empty( $attributes['openFirst'] );
 	$close_others = ! empty( $attributes['closeOthers'] );
 	$query_mode  = ! empty( $attributes['queryMode'] );
+	$faq_schema  = ! empty( $attributes['faqSchema'] );
 
 	// ── Static mode ──────────────────────────────────────────────────────────
 
@@ -68,7 +69,11 @@ function momentive_accordion_render( array $attributes, string $content ): strin
 			);
 		}, $attributes['items'] ?? [] );
 
-		return momentive_accordion_markup( $items, $style, $close_others, false, [], $open_first );
+		$html = momentive_accordion_markup( $items, $style, $close_others, false, [], $open_first );
+		if ( $faq_schema ) {
+			$html .= momentive_accordion_faq_schema( $items );
+		}
+		return $html;
 	}
 
 	// ── Query mode ───────────────────────────────────────────────────────────
@@ -134,7 +139,64 @@ function momentive_accordion_render( array $attributes, string $content ): strin
 
 	$html = momentive_accordion_markup( $items, $style, $close_others, true, $wrapper_attrs, $open_first );
 
+	if ( $faq_schema ) {
+		$html .= momentive_accordion_faq_schema( $items );
+	}
+
 	return $html;
+}
+
+
+/**
+ * Build a FAQPage JSON-LD script tag from a normalised items array.
+ *
+ * Answer text has HTML stripped so the schema contains readable plain text.
+ * Items with no question or answer are skipped.
+ *
+ * @param array $items Normalised item rows (same shape as momentive_accordion_markup expects).
+ * @return string      <script type="application/ld+json"> tag, or empty string if no valid items.
+ */
+function momentive_accordion_faq_schema( array $items ): string {
+
+	$entities = array();
+
+	foreach ( $items as $item ) {
+		$question = trim( wp_strip_all_tags( $item['question'] ?? '' ) );
+
+		// In query mode items expose a plain excerpt; static mode uses 'answer'.
+		$answer_html = $item['answer'] ?? '';
+		if ( empty( $answer_html ) && ! empty( $item['excerpt'] ) ) {
+			$answer_html = $item['excerpt'];
+		}
+		$answer = trim( wp_strip_all_tags( $answer_html ) );
+
+		if ( '' === $question || '' === $answer ) {
+			continue;
+		}
+
+		$entities[] = array(
+			'@type'          => 'Question',
+			'name'           => $question,
+			'acceptedAnswer' => array(
+				'@type' => 'Answer',
+				'text'  => $answer,
+			),
+		);
+	}
+
+	if ( empty( $entities ) ) {
+		return '';
+	}
+
+	$schema = array(
+		'@context'   => 'https://schema.org',
+		'@type'      => 'FAQPage',
+		'mainEntity' => $entities,
+	);
+
+	return '<script type="application/ld+json">'
+		. wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES )
+		. '</script>';
 }
 
 
@@ -201,7 +263,7 @@ function momentive_accordion_markup(
 				</span>
 				<?php endif; ?>
 
-				<span class="accordion-question"><?php echo esc_html( $item['question'] ); ?></span>
+				<span class="accordion-question"><?php echo esc_html( wp_strip_all_tags( $item['question'] ) ); ?></span>
 
 				<?php if ( $has_cat ) : ?>
 				<span

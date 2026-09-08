@@ -115,7 +115,7 @@ function momentive_whitepapers_setup(): void {
 		'show_in_nav_menus'  => true,
 		'publicly_queryable' => true,
 		'capability_type'    => 'post',
-		'taxonomies'         => [ 'category' ],  // Solution-scoped categories (shared)
+		'taxonomies'         => [ 'category', 'post_tag' ],  // Solution-scoped categories (shared)
 		'template'           => [],   // Populated below once the pattern exists
 		'template_lock'      => false,
 	];

@@ -153,7 +153,7 @@ function momentive_guides_setup(): void {
 		'name'               => _x( 'Guides & Research', 'Post type general name', 'momentive' ),
 		'singular_name'      => _x( 'Guides & Research', 'Post type singular name', 'momentive' ),
 		'menu_name'          => _x( 'Guides/Research', 'Admin Menu text', 'momentive' ),
-		'name_admin_bar'     => _x( 'Guide', 'Add New on Toolbar', 'momentive' ),
+		'name_admin_bar'     => _x( 'Guide/Research', 'Add New on Toolbar', 'momentive' ),
 		'add_new'            => __( 'Add New', 'momentive' ),
 		'add_new_item'       => __( 'Add New Guide', 'momentive' ),
 		'new_item'           => __( 'New Guide', 'momentive' ),
@@ -187,7 +187,7 @@ function momentive_guides_setup(): void {
 		'show_in_nav_menus'  => true,
 		'publicly_queryable' => true,
 		'capability_type'    => 'post',
-		'taxonomies'         => [ 'category' ],  // Solution-scoped categories (shared)
+		'taxonomies'         => [ 'category', 'post_tag' ],  // Solution-scoped categories (shared)
 		'template'           => [],   // Populated below once the pattern exists
 		'template_lock'      => false,
 	];

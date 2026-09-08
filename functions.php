@@ -26,6 +26,16 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+// TEMP DEBUG — remove after finding the culprit
+add_action( 'load_textdomain', function ( string $domain ) {
+    if ( $domain !== 'momentive' ) {
+        return;
+    }
+    if ( did_action( 'init' ) ) {
+        return; // loaded at the right time, not interesting
+    }
+    error_log( 'momentive textdomain loaded early. Backtrace: ' . wp_debug_backtrace_summary() );
+}, 1, 1 );
 
 /*==============================================================================
   1.0 - Theme Setup
@@ -33,9 +43,6 @@
 
 if ( ! function_exists( 'momentive_setup' ) ) {
 	function momentive_setup() {
-
-		// Make theme available for translation.
-		load_theme_textdomain( 'momentive', get_template_directory() . '/languages' );
 
 		// Load theme CSS into the block editor so the editor
 		// preview matches the front end as closely as possible.
@@ -54,6 +61,24 @@ if ( ! function_exists( 'momentive_setup' ) ) {
 	}
 }
 add_action( 'after_setup_theme', 'momentive_setup' );
+
+// Translation loading must happen on init or later (WP 6.7+).
+add_action( 'init', function () {
+	load_theme_textdomain( 'momentive', get_template_directory() . '/languages' );
+} );
+
+// Register site-utils on init so blocks that list it as a dependency can
+// reference it at registration time (wp_enqueue_scripts runs later).
+add_action( 'init', function () {
+	$ver = wp_get_theme()->get( 'Version' );
+	wp_register_script(
+		'site-utils',
+		get_stylesheet_directory_uri() . '/assets/js/site-utils.js',
+		[],
+		$ver,
+		true
+	);
+} );
 
 
 /*==============================================================================
@@ -83,13 +108,9 @@ function momentive_enqueue() {
 		$ver
 	);
 
-	wp_enqueue_script(
-		'site-utils',
-		get_stylesheet_directory_uri() . '/assets/js/site-utils.js',
-		[],
-		$ver,
-		true
-	);
+	// site-utils is registered on init (above) so it's available as a
+	// dependency for blocks at init time. Here we just enqueue it.
+	wp_enqueue_script( 'site-utils' );
 
 	// Main JS — initialises sliders, swoop animations, announcement bar, etc.
 	wp_enqueue_script(
@@ -369,11 +390,14 @@ require get_template_directory() . '/blocks/person-metadata/block.php';
 require get_template_directory() . '/blocks/linked-products/block.php';
 require get_template_directory() . '/blocks/icon-list/block.php';
 require get_template_directory() . '/blocks/solution-resources/block.php';
+require get_template_directory() . '/blocks/tabs/block.php';
+require get_template_directory() . '/blocks/tab-panel/block.php';
 require get_template_directory() . '/blocks/fundraiser-list/block.php';
 require get_template_directory() . '/blocks/previous-studies/block.php';
 require get_template_directory() . '/blocks/wistia-popover/block.php';
 require get_template_directory() . '/blocks/reviews/block.php';
 require get_template_directory() . '/blocks/integration-list/block.php';
+require get_template_directory() . '/blocks/award-recipient-list/block.php';
 require get_template_directory() . '/blocks/client-marquee/block.php';
 
 
@@ -408,6 +432,7 @@ require get_template_directory() . '/inc/clients.php';
 require get_template_directory() . '/inc/resources.php'; // cross-CPT "Resources" query layer + REST endpoint
 require get_template_directory() . '/inc/archive-visibility.php'; // hide_from_archives / hide_from_resource_center ACF toggles
 require get_template_directory() . '/inc/resource-relevance.php'; // AI-assisted per-child-Solution relevance tagging
+require get_template_directory() . '/inc/resource-relevance-browser.php'; // Solutions submenu + Tagged Solutions column/filter on resource list tables
 require get_template_directory() . '/inc/default-card-image.php'; // fallback image for posts with no featured image
 
 /*==============================================================================
@@ -632,6 +657,8 @@ add_filter( 'allowed_block_types_all', function( $allowed, $context ) {
 		'core/accordion-heading',
 		'core/accordion-panel',
 		'core/icon',
+		'core/tabs',
+		'core/tab',
 	];
 	return array_diff( $allowed, $blocked );
 
@@ -639,14 +666,15 @@ add_filter( 'allowed_block_types_all', function( $allowed, $context ) {
 
 add_filter( 'block_editor_settings_all', function( $settings ) {
 	if ( isset( $settings['__unstableBlockDefinitions'] ) ) {
-		foreach ( [ 'core/accordion', 'core/accordion-item', 'core/accordion-heading', 'core/accordion-panel', 'core/details', 'core/icon' ] as $name ) {
+		foreach ( [ 'core/accordion', 'core/accordion-item', 'core/accordion-heading', 'core/accordion-panel', 'core/details', 'core/icon', 'core/tabs', 'core/tab' ] as $name ) {
 			unset( $settings['__unstableBlockDefinitions'][ $name ] );
 		}
 	}
 	return $settings;
 } );
 
-wp_add_inline_script( 'wp-edit-post', "
+add_action( 'enqueue_block_editor_assets', function () {
+	wp_add_inline_script( 'wp-edit-post', "
 wp.domReady(function() {
 
 	const targets = [
@@ -655,7 +683,9 @@ wp.domReady(function() {
 		'core/accordion-item',
 		'core/accordion-heading',
 		'core/accordion-panel',
-		'core/icon'
+		'core/icon',
+		'core/tabs',
+		'core/tab',
 	];
 	const unsubscribe = wp.data.subscribe(() => {
 		const ready = targets.every(
@@ -672,3 +702,4 @@ wp.domReady(function() {
 
 });
 " );
+} );

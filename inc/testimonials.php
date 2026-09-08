@@ -46,25 +46,27 @@ function momentive_testimonials_setup() {
 }
 add_action( 'init', 'momentive_testimonials_setup' );
 
-$args = array(
-	'hierarchical'      => false,
-	'labels'            => array(
-		'name'          => _x( 'Testimonial Types', 'taxonomy general name', 'momentive' ),
-		'singular_name' => _x( 'Testimonial Type', 'taxonomy singular name', 'momentive' ),
-		'all_items'     => __( 'All Types', 'momentive' ),
-		'edit_item'     => __( 'Edit Type', 'momentive' ),
-		'add_new_item'  => __( 'Add New Type', 'momentive' ),
-		'new_item_name' => __( 'New Type Name', 'momentive' ),
-		'menu_name'     => __( 'Types', 'momentive' ),
-	),
-	'show_ui'           => true,
-	'show_admin_column' => true,
-	'show_in_rest'      => true,   // Required for Query Loop filtering
-	'publicly_queryable' => true,  // Same reason as the CPT itself
-	'public'            => false,
-	'rewrite'           => false,
-);
-register_taxonomy( 'testimonial_type', array( 'testimonials' ), $args );
+add_action( 'init', function () {
+	$args = array(
+		'hierarchical'      => false,
+		'labels'            => array(
+			'name'          => _x( 'Testimonial Types', 'taxonomy general name', 'momentive' ),
+			'singular_name' => _x( 'Testimonial Type', 'taxonomy singular name', 'momentive' ),
+			'all_items'     => __( 'All Types', 'momentive' ),
+			'edit_item'     => __( 'Edit Type', 'momentive' ),
+			'add_new_item'  => __( 'Add New Type', 'momentive' ),
+			'new_item_name' => __( 'New Type Name', 'momentive' ),
+			'menu_name'     => __( 'Types', 'momentive' ),
+		),
+		'show_ui'           => true,
+		'show_admin_column' => true,
+		'show_in_rest'      => true,   // Required for Query Loop filtering
+		'publicly_queryable' => true,  // Same reason as the CPT itself
+		'public'            => false,
+		'rewrite'           => false,
+	);
+	register_taxonomy( 'testimonial_type', array( 'testimonials' ), $args );
+} );
 
 // add solution categories as options for the testimonial solution select field
 

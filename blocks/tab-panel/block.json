@@ -1,0 +1,31 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/tab-panel",
+	"title": "Tab Panel",
+	"category": "momentive",
+	"icon": "layout",
+	"description": "A single tab panel inside a Tabs block. Set a label and optional icon in the block settings.",
+	"parent": [ "momentive/tabs" ],
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": ""
+		},
+		"icon": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"inserter": false,
+		"reusable": false,
+		"lock": false,
+		"spacing": {
+			"padding": true,
+			"margin": true
+		}
+	},
+	"example": {}
+}

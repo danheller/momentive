@@ -1,5 +1,9 @@
 <?php
 /**
+ * Title: Fundraiser Card (internal)
+ * Slug: momentive/fundraiser-card
+ * Inserter: no
+ *
  * Template Part: Fundraiser Card
  *
  * Renders a single fundraiser post as a card. Expected to run inside a

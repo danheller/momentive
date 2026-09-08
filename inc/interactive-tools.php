@@ -81,7 +81,7 @@ function momentive_interactive_tools_setup(): void {
 		'show_in_nav_menus'  => false,
 		'publicly_queryable' => true,
 		'capability_type'    => 'post',
-		'taxonomies'         => [ 'category' ],  // Solution-scoped categories (shared)
+		'taxonomies'         => [ 'category', 'post_tag' ],  // Solution-scoped categories (shared)
 	];
 
 	register_post_type( 'interactive-tool', $args );

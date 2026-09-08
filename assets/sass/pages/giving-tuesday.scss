@@ -1,0 +1,88 @@
+@use '../config' as *;
+
+// Giving Tuesday countdown tiles
+.giving-tuesday-countdown {
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+
+	@media #{$small-below} {
+		gap: 8px;
+	}
+}
+
+.gt-countdown__tile {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background-color: #fde8da;
+	border-radius: 12px;
+	padding: 16px 20px;
+	min-width: 80px;
+
+	@media #{$small-below} {
+		padding: 12px 14px;
+		min-width: 64px;
+	}
+}
+
+.gt-countdown__value {
+	font-size: 2rem;
+	font-weight: 700;
+	color: var(--secondary-color);
+	line-height: 1;
+
+	@media #{$small-below} {
+		font-size: 1.5rem;
+	}
+}
+
+.gt-countdown__label {
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--wp--preset--color--button-background);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	margin-top: 6px;
+}
+
+.hero {
+	position: relative;
+}
+
+.page-header {
+	position: relative;
+	z-index: 1;
+	.wp-block-acf-hubspot-form {
+		margin: 0;
+	}
+}
+
+/* page-specific card style */
+
+.stretch-card {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	.wp-block-acf-hubspot-form {
+		width: 100%
+	}
+	.wp-block-heading, .wp-block-image {
+		margin-left: 0 ! important;
+		margin-right: 0 ! important;
+	}
+	.momentive-accordion.is-style-icon {
+		margin: 0;
+		&:before {
+			display: none;
+		}
+	}
+	.wp-block-buttons {
+		margin-top: auto;
+	}
+	.wp-block-buttons, .wp-block-button {
+		width: 100%;
+	}
+}
+

@@ -109,7 +109,7 @@ function momentive_videos_setup(): void {
 		'show_in_nav_menus'  => true,
 		'publicly_queryable' => true,
 		'capability_type'    => 'post',
-		'taxonomies'         => [ 'category', 'video_type' ],
+		'taxonomies'         => [ 'category', 'post_tag', 'video_type' ],
 		'template'           => [],   // populated below once the pattern exists
 		'template_lock'      => false,
 	] );

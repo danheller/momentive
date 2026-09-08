@@ -1,0 +1,42 @@
+@use '../config' as *;
+
+.purple-pill {
+	width: fit-content;
+	padding: .375rem 1rem;
+	border-radius: 1rem;
+	background: #F6F4FE;
+}
+
+.is-style-eyebrow {
+	--shade: var(--accent-color);
+	display: inline-block;
+	font-size: .75rem;
+	padding: .5rem 1rem;
+	border-radius: 3rem;
+	margin-bottom: .75rem;
+	text-decoration: none;
+	background-color: color-mix(in oklab, var(--shade) 18%, white);
+	color:            var(--text-color);
+	border: .125rem solid var(--shade);
+	width: fit-content;
+	&.open {
+		--shade: #56B9A1;
+		position: relative;
+		padding-left: 1.875rem;
+		&:before {
+			position: absolute;
+			top: .75rem;
+			left: .675rem;
+			width: .625rem;
+			height: .625rem;
+			background: var(--shade);
+			border-radius: 50%;
+			content: '';
+		}
+	}
+	&.blue {
+		background-color: var(--accent-color);
+		color: var(--light-color);
+		border-color: var(--light-color);
+	}
+}

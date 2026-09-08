@@ -62,7 +62,7 @@ add_action( 'admin_menu', function() {
 		'webinar'          => [ 'Webinars',           'Webinar' ],
 		'whitepaper'       => [ 'Whitepapers',        'Whitepaper' ],
 		'infographic'      => [ 'Infographics',       'Infographic' ],
-		'guide'            => [ 'Guides',             'Guide' ],
+		'guide'            => [ 'Guides & Research',  'Guide' ],
 		'interactive-tool' => [ 'Interactive Tools',  'Interactive Tool' ],
 		'toolkit'          => [ 'Toolkits',           'Toolkit' ],
 		'event'            => [ 'Events',             'Event' ],

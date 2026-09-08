@@ -55,7 +55,7 @@ add_action( 'init', function () {
 add_filter( 'the_content', 'momentive_toc_inject_heading_ids', 5 );
 
 function momentive_toc_inject_heading_ids( string $content ): string {
-    $allowed_post_types = [ 'post', 'press-article', 'case-studies' ];
+    $allowed_post_types = [ 'post', 'press-article', 'case-studies', 'page', 'toolkit' ];
     if ( ! is_singular( $allowed_post_types ) ) return $content;
 
 	static $h2_index = 0;
@@ -139,7 +139,7 @@ function momentive_toc_extract_headings( string $content, int $max_level ): arra
 // ── Render callback ───────────────────────────────────────────────────────────
 
 function momentive_toc_render( array $attributes ): string {
-	$allowed_post_types = [ 'post', 'press-article', 'case-studies' ];
+	$allowed_post_types = [ 'post', 'press-article', 'case-studies', 'page', 'toolkit' ];
 	if ( ! is_singular( $allowed_post_types ) ) return '';
 
 	$post        = get_queried_object();

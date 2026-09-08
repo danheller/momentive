@@ -77,12 +77,13 @@
 			items:              { type: 'array',   default: [] },
 			queryPostsPerPage:  { type: 'number',  default: 9 },
 			queryCategory:      { type: 'string',  default: '' },
+			faqSchema:          { type: 'boolean', default: false },
 		},
 
 		edit( { attributes, setAttributes } ) {
 			const {
 				style, closeOthers, openFirst, queryMode,
-				items, queryPostsPerPage, queryCategory,
+				items, queryPostsPerPage, queryCategory, faqSchema,
 			} = attributes;
 
 			const blockProps = useBlockProps( {
@@ -153,6 +154,12 @@
 						help:     __( 'Pull items from the FAQ CPT instead of the list below.', 'momentive' ),
 						checked:  queryMode,
 						onChange: ( val ) => setAttributes( { queryMode: val } ),
+					} ),
+					el( ToggleControl, {
+						label:    __( 'Output FAQ schema (JSON-LD)', 'momentive' ),
+						help:     __( 'Adds structured data that can enable rich FAQ results in Google Search.', 'momentive' ),
+						checked:  faqSchema,
+						onChange: ( val ) => setAttributes( { faqSchema: val } ),
 					} )
 				),
 

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "momentive/award-recipient-list",
+  "title": "Award Recipient List",
+  "description": "Filterable grid of Award Recipient posts. Filter by award category and year; all filtering is client-side.",
+  "category": "momentive",
+  "icon": "awards",
+  "keywords": [ "award", "recipient", "grid", "filter" ],
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": [ "wide", "full" ]
+  },
+  "editorScript": "momentive-award-recipient-list-editor"
+}

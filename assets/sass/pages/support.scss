@@ -1,0 +1,33 @@
+@use '../config' as *;
+
+.support-link {
+	a {
+		@include round;
+		position: relative;
+		background: var(--light-color);
+		display: block;
+		padding: var(--wp--preset--spacing--x-small);
+		text-decoration: none;
+		transition: box-shadow .3s;
+		border: 1px solid var(--menu-border-color);
+		&:after {
+			color: var(--text-color);
+			top: calc(50% - 1rem);
+			right: 1.5rem;
+			position: absolute;
+			content: '\2192';
+			line-height: 1;
+			font-weight: 300;
+			font-size: 1.75rem;
+			transition: transform .3s ease;
+			margin-left: .25rem;
+			pointer-events: none;
+		}
+		&:hover {
+			box-shadow: var(--wp--preset--shadow--card);
+			&:after {
+				transform: translateX(.25rem);
+			}
+		}
+	}
+}

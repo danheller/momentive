@@ -56,6 +56,13 @@ if ( ! function_exists( 'momentive_register_stat_columns_block' ) ) {
  * @param bool  $is_preview True during editor preview.
  */
 
+// Guard: this file is required at theme boot (for block registration above) AND
+// included again by ACF at render time. Only run the render code during the
+// second inclusion, when ACF has initialized and $block is in scope.
+if ( ! isset( $block ) ) {
+	return;
+}
+
 $stats = get_field( 'stats' );
 
 // Drop empty rows (both fields blank) so stray repeater rows don't render.

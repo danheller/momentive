@@ -209,7 +209,7 @@ function momentive_webinars_setup(): void {
 		'capability_type'    => 'post',
 		// Shared solution-scoped categories (children of "Solutions"), same
 		// as products and testimonials.
-		'taxonomies'         => [ 'category', 'webinar_type_tax' ],
+		'taxonomies'         => [ 'category', 'post_tag', 'webinar_type_tax' ],
 		'template'           => [],   // Populated below once the pattern exists.
 		'template_lock'      => false,
 	];

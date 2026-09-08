@@ -1,5 +1,9 @@
 <?php
 /**
+ * Title: Related Posts (internal)
+ * Slug: momentive/related-posts
+ * Inserter: no
+ *
  * Template Part: Related Posts
  *
  * Up to 3 posts sharing the current post's primary category, excluding the

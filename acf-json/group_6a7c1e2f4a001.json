@@ -46,6 +46,54 @@
             "ui_off_text": ""
         },
         {
+            "key": "field_6b2c4f1a9d002",
+            "label": "Post Type Filter",
+            "name": "filter_post_types",
+            "aria-label": "",
+            "type": "checkbox",
+            "instructions": "Optional. Limit results to these resource types. Leave all unchecked to include every resource type.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {},
+            "default_value": [],
+            "return_format": "value",
+            "allow_custom": 0,
+            "layout": "vertical",
+            "toggle": 0,
+            "save_custom": 0,
+            "custom_choice_button_text": "Add new choice",
+            "allow_in_bindings": 0
+        },
+        {
+            "key": "field_6b2c4f1a9d001",
+            "label": "Solution",
+            "name": "filter_solution",
+            "aria-label": "",
+            "type": "post_object",
+            "instructions": "Optional. When set, resources are pulled by relevance tag for this Solution instead of the current page. Works with any Solution — parent or child — as long as resources have been tagged to it by the AI tagger.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [ "solutions" ],
+            "taxonomy": "",
+            "return_format": "id",
+            "multiple": 0,
+            "allow_null": 1,
+            "bidirectional": 0,
+            "bidirectional_target": [],
+            "ui": 1,
+            "allow_in_bindings": 0
+        },
+        {
             "key": "field_6a7c1e334a004",
             "label": "Category Filter",
             "name": "filter_category",
@@ -67,6 +115,31 @@
             "field_type": "select",
             "allow_null": 1,
             "multiple": 0,
+            "bidirectional": 0,
+            "bidirectional_target": []
+        },
+        {
+            "key": "field_6b3f2e1a9d006",
+            "label": "Tag Filter",
+            "name": "filter_tags",
+            "aria-label": "",
+            "type": "taxonomy",
+            "instructions": "Optional. Narrows results to resources carrying any of the selected tags. Combines with the Solution or Category filter — it doesn't replace it. Use tags to hand-curate a topic-specific resource set on non-Solution pages, or to narrow a solution grid to a specific subtopic.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "taxonomy": "post_tag",
+            "add_term": 0,
+            "save_terms": 0,
+            "load_terms": 0,
+            "return_format": "id",
+            "field_type": "multi_select",
+            "allow_null": 1,
+            "multiple": 1,
             "bidirectional": 0,
             "bidirectional_target": []
         }
@@ -92,5 +165,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1787270400
+    "modified": 1756944000
 }

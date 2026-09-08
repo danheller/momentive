@@ -160,6 +160,17 @@ function momentive_query_resources_for_solution( int $solution_id, array $args =
 		$ordered_ids = array_merge( $ordered_ids, $fallback_ids );
 	}
 
+	// If a post_type override is passed in $args, filter the ID pool before
+	// slicing — otherwise we'd slice to $count IDs that include excluded types,
+	// and the final WP_Query with post_type + post__in would return far fewer
+	// results than the caller asked for.
+	if ( ! empty( $args['post_type'] ) ) {
+		$allowed_types = (array) $args['post_type'];
+		$ordered_ids   = array_values( array_filter( $ordered_ids, static function ( int $id ) use ( $allowed_types ): bool {
+			return in_array( get_post_type( $id ), $allowed_types, true );
+		} ) );
+	}
+
 	$defaults = [
 		'post_type'           => momentive_get_resource_post_types(),
 		'post_status'         => 'publish',

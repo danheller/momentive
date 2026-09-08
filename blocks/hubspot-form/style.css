@@ -110,13 +110,11 @@
 	}
 }
 
-.demo-form {
-	form {
-		border-radius: 1.5rem;
-		border: 1px solid var(--menu-border-color);
-		background: var(--superlight-accent-color);
-		padding: 1.5rem;
-	}
+.wp-block-group.demo-form form, .wp-block-column.demo-form {
+	border-radius: 1.5rem;
+	border: 1px solid var(--menu-border-color);
+	background: var(--superlight-accent-color);
+	padding: 1.5rem;
 }
 
 .wp-block-acf-hubspot-form {

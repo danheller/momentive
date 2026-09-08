@@ -83,7 +83,7 @@ function momentive_case_studies_setup(): void {
 		'show_in_nav_menus'  => true,
 		'publicly_queryable' => true,
 		'capability_type'    => 'post',
-		'taxonomies'         => [ 'category' ],  // solution categories (shared)
+		'taxonomies'         => [ 'category', 'post_tag' ],  // solution categories (shared)
 		'template'           => [],   // set to the default pattern below once built
 		'template_lock'      => false,
 	];

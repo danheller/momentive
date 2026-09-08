@@ -1,0 +1,61 @@
+@use '../config' as *;
+
+/*--------------------------------------------------------------
+ * Gated content styles
+--------------------------------------------------------------*/
+
+.post-layout {
+	padding: 3rem 0;
+	.wp-block-button {
+		width: 100%;
+	}
+}
+
+.post-content.wp-block-column {
+	width: 50%;
+	flex-basis: 0;
+}
+
+
+.wp-block-column.post-sidebar {
+	@include rounder;
+	border: 1px solid var(--menu-border-color);
+	background: var(--superlight-accent-color);	
+	box-shadow: var(--wp--preset--shadow--card);
+	padding: 3rem 1.5rem;
+	.wistia-popover {
+		@include rounder;
+	}
+	figure.wp-block-post-featured-image, .wistia-popover {
+		margin: -3rem -1.5rem 1.5rem;
+		&.has-hero-image:not(.wider) {
+			margin: 0 0 3rem;
+			display: flex;
+			img {
+				max-height: 32rem;
+				width: auto !important;
+				margin: 0 auto;
+			}
+		}
+		+ p {
+			font-size: var(--wp--preset--font-size--medium);
+			font-weight: 600;
+		}
+	}
+}
+
+.wp-block-column.post-content {
+	p {
+		font-size: var(--wp--preset--font-size--medium);
+		&.top-label {
+			font-size: .875rem;
+		}
+	}
+	ul {
+		font-size: var(--wp--preset--font-size--medium);
+	}
+}
+
+.story-card figure {
+	z-index: 0;
+}

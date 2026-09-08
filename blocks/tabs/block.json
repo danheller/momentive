@@ -1,0 +1,20 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/tabs",
+	"title": "Tabs",
+	"category": "momentive",
+	"icon": "table-row-after",
+	"description": "Tabbed content container. Add Tab Panel blocks inside, each with a label and optional icon.",
+	"keywords": [ "tabs", "tabbed", "panels", "navigation" ],
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "wide", "full" ],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"example": {}
+}

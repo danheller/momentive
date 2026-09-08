@@ -30,6 +30,8 @@
 		},
 
 		"queryPostsPerPage": { "type": "number",  "default": 9    },
-		"queryCategory":     { "type": "string",  "default": ""   }
+		"queryCategory":     { "type": "string",  "default": ""   },
+
+		"faqSchema":         { "type": "boolean", "default": false }
 	}
 }

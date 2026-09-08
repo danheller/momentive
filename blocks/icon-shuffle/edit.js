@@ -38,6 +38,14 @@
 				} );
 			}
 
+			function onAddImages( newImages ) {
+				var existingIds = images.map( function ( img ) { return img.id; } );
+				var additions   = newImages
+					.filter( function ( img ) { return existingIds.indexOf( img.id ) === -1; } )
+					.map( function ( img ) { return { id: img.id, url: img.url, alt: img.alt || '' }; } );
+				setAttributes( { images: images.concat( additions ) } );
+			}
+
 			function removeImage( id ) {
 				setAttributes( {
 					images: images.filter( function ( img ) { return img.id !== id; } )
@@ -103,19 +111,32 @@
 						help:  __( 'Add all icons to the pool. The grid cycles through them randomly. More icons than cells = more variety.', 'momentive' ),
 					},
 						el( MediaUploadCheck, {},
-							el( MediaUpload, {
-								onSelect:     onSelectImages,
-								allowedTypes: [ 'image' ],
-								multiple:     true,
-								value:        images.map( function ( img ) { return img.id; } ),
-								render: function ( ref ) {
-									return el( Button, {
-										variant: 'secondary',
-										onClick: ref.open,
-										style:   { marginTop: '8px' },
-									}, poolLabel );
-								},
-							} )
+							el( 'div', { style: { display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' } },
+								el( MediaUpload, {
+									onSelect:     onSelectImages,
+									allowedTypes: [ 'image' ],
+									multiple:     true,
+									value:        images.map( function ( img ) { return img.id; } ),
+									render: function ( ref ) {
+										return el( Button, {
+											variant: 'secondary',
+											onClick: ref.open,
+										}, poolLabel );
+									},
+								} ),
+								images.length > 0 && el( MediaUpload, {
+									onSelect:     onAddImages,
+									allowedTypes: [ 'image' ],
+									multiple:     true,
+									render: function ( ref ) {
+										return el( Button, {
+											variant: 'secondary',
+											onClick: ref.open,
+											icon:    'plus',
+										}, __( 'Add more', 'momentive' ) );
+									},
+								} )
+							)
 						)
 					),
 					images.length > 0 && el( BaseControl, { label: __( 'Current pool', 'momentive' ) },

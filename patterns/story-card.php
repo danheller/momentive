@@ -1,5 +1,9 @@
 <?php
 /**
+ * Title: Story Card (internal)
+ * Slug: momentive/story-card
+ * Inserter: no
+ *
  * Template Part: Story Card
  *
  * Top label rule (default, per post type): webinar → live status badge

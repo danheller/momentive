@@ -1,5 +1,9 @@
 <?php
 /**
+ * Title: Announcement Bar (internal)
+ * Slug: momentive/announcement-bar
+ * Inserter: no
+ *
  * Template Part: Announcement Bar
  *
  * Displays a dismissible announcement bar above the site header.

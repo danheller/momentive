@@ -57,6 +57,10 @@ if ( ! function_exists( 'momentive_register_linked_products_block' ) ) {
  * @param int    $post_id    The post ID this block is rendering on.
  */
 
+if ( ! isset( $block ) ) {
+	return;
+}
+
 $heading      = get_field( 'heading' );          // ACF text field (see acf-linked-products.php)
 $show_heading = get_field( 'show_heading' );
 $heading      = ( $heading === null || $heading === false || $heading === '' ) ? 'Solutions' : $heading;

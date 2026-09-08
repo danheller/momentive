@@ -148,6 +148,7 @@ html {
 body {
 	color: var(--text-color);
 	font-weight: 400;
+	overflow-x: hidden;
 }
 
 
@@ -330,6 +331,16 @@ figure {
 	}
 }
 
+// figure captions
+
+.wp-block-gallery.has-nested-images figure.wp-block-image figcaption {
+	background: none;
+	color: var(--text-color);
+	text-shadow: none;
+	position: relative;
+	padding: .5rem 0 0;
+	font-size: var(--wp--preset--font-size--regular);
+}
 
 /*==============================================================
   2.1 - Layout Utilities
@@ -1297,7 +1308,7 @@ figure {
 // The arrow is drawn using border-right + border-bottom on ::after,
 // rotated 45°. Hover state nudges it right via translate.
 .read-more {
-	font-size: var(--wp--preset--font-size--regular);;
+	font-size: var(--wp--preset--font-size--regular);
 	font-weight: 600;
 	a {
 		@include has-after;
@@ -2628,8 +2639,8 @@ main.site-content {
 		text-indent: 0;
 		width: .425em;
 		height: .425em;
-		border-bottom: .075rem solid var(--light-color);
-		border-right: .075rem solid var(--light-color);
+		border-bottom: .075rem solid var(--light-text-color);
+		border-right: .075rem solid var(--light-text-color);
 		transform: rotate(-45deg);
 		left: .5em;
 		top: .6em;
@@ -3682,6 +3693,8 @@ body.single-solutions, body.single-product {
 	--page-accent-color-bg:      color-mix(in oklch, var(--page-accent-color) 24%, white);
 	--page-accent-color-bg-soft: color-mix(in oklch, var(--page-accent-color) 7%, white);
 	--superlight-accent-color: var(--page-accent-color-bg-soft);
+	--wp--preset--gradient--white-to-superlight: linear-gradient(var(--light-color), color-mix(in oklch, var(--page-accent-color) 12%, white)) !important;
+
 	.is-style-bg-dots {
 		background: color-mix(in oklch, var(--page-accent-color) 20%, white);
 		&:before {

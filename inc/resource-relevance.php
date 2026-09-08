@@ -188,6 +188,41 @@ function momentive_get_taggable_child_solutions(): array {
  * ---------------------------------------------------------------------*/
 
 /**
+ * Return the set of solution IDs that require a stricter relevance bar.
+ *
+ * By default, the tagger asks the model to include a solution whenever the
+ * content is substantively about that topic. Strict-mode solutions require
+ * the content's *primary purpose* to be about that topic — a secondary
+ * mention or passing benefit is not enough.
+ *
+ * Register a solution as strict by its post ID:
+ *
+ *   add_filter( 'momentive_strict_relevance_solution_ids', function( array $ids ): array {
+ *       return array_merge( $ids, [ 1234, 5678 ] ); // post IDs of Solutions
+ *   } );
+ *
+ * To resolve IDs from slugs at runtime (avoids hardcoding DB IDs):
+ *
+ *   add_filter( 'momentive_strict_relevance_solution_ids', function( array $ids ): array {
+ *       $slugs = [ 'career-center-non-dues-revenue' ];
+ *       foreach ( $slugs as $slug ) {
+ *           $post = get_page_by_path( $slug, OBJECT, 'solutions' );
+ *           if ( $post ) { $ids[] = $post->ID; }
+ *       }
+ *       return $ids;
+ *   } );
+ *
+ * @return int[]
+ */
+function momentive_strict_relevance_solution_ids(): array {
+	static $cache = null;
+	if ( null === $cache ) {
+		$cache = array_map( 'intval', (array) apply_filters( 'momentive_strict_relevance_solution_ids', [] ) );
+	}
+	return $cache;
+}
+
+/**
  * @param WP_Post                                            $post
  * @param array<int,array{id:int,name:string,description:string}> $candidates
  * @return int[]|null Matched solution IDs (possibly empty), or null on failure.
@@ -201,21 +236,37 @@ function momentive_ask_llm_for_relevant_solutions( WP_Post $post, array $candida
 
 	$body_text = mb_substr( wp_strip_all_tags( $post->post_content ), 0, 4000 );
 
+	$strict_ids = momentive_strict_relevance_solution_ids();
+
 	$solutions_list = implode( "\n", array_map(
-		function ( array $c ): string {
-			return sprintf( '- id:%d name:"%s" — %s', $c['id'], $c['name'], $c['description'] );
+		function ( array $c ) use ( $strict_ids ): string {
+			$strict = in_array( $c['id'], $strict_ids, true ) ? ' [STRICT]' : '';
+			return sprintf( '- id:%d name:"%s"%s — %s', $c['id'], $c['name'], $strict, $c['description'] );
 		},
 		$candidates
 	) );
 
+	$strict_note = $strict_ids
+		? "\nSolutions marked [STRICT] require an even higher bar: the content must be *primarily and explicitly* about that topic — do not include it merely because that topic is listed as a secondary benefit or briefly mentioned among other topics.\n"
+		: '';
+
 	$prompt = "You are tagging a piece of marketing content with the specific solution pages it is genuinely relevant to.\n\n"
-		. "Content title: {$post->post_title}\n"
-		. "Content excerpt: {$post->post_excerpt}\n"
-		. "Content body (may be truncated):\n{$body_text}\n\n"
-		. "Candidate solution pages (id, name, description):\n{$solutions_list}\n\n"
-		. "Return ONLY a JSON array of the matching solution ids (integers), most relevant first. "
-		. "Only include a solution if the content is substantively about that specific topic — not just tangentially related. "
-		. "Return an empty array [] if nothing is a clear match. Output nothing but the JSON array — no prose, no markdown fences.";
+		. "## Tagging rules\n\n"
+		. "Include a solution ONLY if a reader who landed on that solution's page would find this content directly and specifically useful for evaluating or implementing that solution.\n\n"
+		. "Do NOT include a solution if:\n"
+		. "- The topic is merely mentioned in passing, listed as one of many secondary benefits, or appears only in a concluding call-to-action.\n"
+		. "- The content is a broad overview that touches many products/features — tag only the solutions it covers with meaningful depth.\n"
+		. "- The connection is inferential (e.g. 'revenue is good, this feature helps revenue, therefore Non-Dues Revenue applies').\n\n"
+		. "EXAMPLE: A post titled 'How to Promote Your Job Board' that spends two sentences noting that a job board generates non-dues revenue should NOT be tagged with Non-Dues Revenue; it should be tagged with Job Board and Recruitment Marketing. A post titled 'Top Ideas to Drive Non-Dues Revenue' that covers job boards as one of several revenue strategies SHOULD be tagged with Non-Dues Revenue.\n\n"
+		. $strict_note
+		. "## Content\n\n"
+		. "Title: {$post->post_title}\n"
+		. "Excerpt: {$post->post_excerpt}\n"
+		. "Body (may be truncated):\n{$body_text}\n\n"
+		. "## Candidate solutions\n\n"
+		. $solutions_list . "\n\n"
+		. "Return ONLY a JSON array of matching solution ids (integers), most relevant first. "
+		. "Return [] if nothing is a clear match. Output nothing but the JSON array — no prose, no markdown fences.";
 
 	$request_args = [
 		'timeout' => 30,
