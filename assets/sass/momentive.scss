@@ -3196,7 +3196,7 @@ body.home {
 	}
 
 	figure {
-		z-index: -1;
+		z-index: 0;
 		margin: 0;
 		overflow: clip;
 		width: 100%;
@@ -3266,6 +3266,7 @@ body.home {
 		position: absolute;
 		top: .75rem;
 		left: .75rem;
+		z-index: 1;
 	}
 
 	.wp-block-post-date {
