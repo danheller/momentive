@@ -1,121 +1,133 @@
 ( function () {
 	'use strict';
 
-	var tocBlock = document.getElementById( 'toc-block' );
-	if ( ! tocBlock ) return;
+	// ── Shared scroll helper ──────────────────────────────────────────────────
+	// Used by both the per-instance click handlers and the scroll-spy.
+	// Defined once here so every instance reads the same live values.
 
-	var tocList    = document.getElementById( 'toc-list' );
-	var toggleBtn  = tocBlock.querySelector( '.toc-toggle' );
-	var storageKey = tocBlock.dataset.storageKey;
-	var allLinks   = tocBlock.querySelectorAll( '.toc-link' );
-	var sections   = [];
-	var lastActive = null;
-	var ticking    = false;
+	function getStickyOffset() {
+		var headerHeight = document.querySelector( '.site-header' )?.offsetHeight ?? 64;
+		var barHeight    = parseFloat(
+			getComputedStyle( document.documentElement )
+				.getPropertyValue( '--announcement-bar-height' )
+		) || 0;
+		return headerHeight + barHeight;
+	}
 
-	// ── Auto-collapse if TOC exceeds threshold ────────────────────────────────
-	// Collapse on load if the list height exceeds 50vh,
-	// unless sessionStorage already has an explicit preference.
+	function scrollToTarget( target ) {
+		var top = target.getBoundingClientRect().top + window.scrollY - getStickyOffset() - 48;
+		// 48px (3rem) places the heading comfortably below the sticky header.
+		window.scrollTo( { top: top, behavior: 'smooth' } );
+	}
 
-	var storedPref = storageKey ? sessionStorage.getItem( storageKey ) : null;
+	// ── Initialise each TOC instance independently ────────────────────────────
+	// Multiple instances can exist on one page (e.g. split around a full-width
+	// block). Each gets its own toggle / collapse / sessionStorage logic.
+	// Smooth-scroll click handlers and scroll-spy are wired across ALL instances
+	// so every link on the page scrolls correctly regardless of which sidebar
+	// it lives in.
 
-	if ( ! storedPref ) {
-		var collapseThreshold = window.innerHeight * 0.5;
-		if ( tocList.scrollHeight > collapseThreshold ) {
-			tocList.setAttribute( 'hidden', '' );
-			toggleBtn.setAttribute( 'aria-expanded', 'false' );
-			toggleBtn.setAttribute( 'aria-label', 'Expand contents' );
+	var tocBlocks = Array.from( document.querySelectorAll( '.toc-block' ) );
+	if ( tocBlocks.length === 0 ) return;
+
+	// Collect every toc-link on the page (across all instances).
+	var allLinks = [];
+
+	tocBlocks.forEach( function ( tocBlock ) {
+		var tocList    = tocBlock.querySelector( '.toc-list' ) || tocBlock.querySelector( '#toc-list' );
+		var toggleBtn  = tocBlock.querySelector( '.toc-toggle' );
+		var storageKey = tocBlock.dataset.storageKey;
+		var links      = Array.from( tocBlock.querySelectorAll( '.toc-link' ) );
+
+		allLinks = allLinks.concat( links );
+
+		if ( ! tocList || ! toggleBtn ) return;
+
+		// ── Auto-collapse if TOC exceeds threshold ────────────────────────────
+		var storedPref = storageKey ? sessionStorage.getItem( storageKey ) : null;
+
+		if ( ! storedPref ) {
+			if ( tocList.scrollHeight > window.innerHeight * 0.5 ) {
+				tocList.setAttribute( 'hidden', '' );
+				toggleBtn.setAttribute( 'aria-expanded', 'false' );
+				toggleBtn.setAttribute( 'aria-label', 'Expand contents' );
+			}
 		}
-	}
 
-	// ── Restore expand/collapse state from sessionStorage ─────────────────────
+		// ── Restore expand/collapse state from sessionStorage ─────────────────
 
-	if ( storedPref === 'collapsed' ) {
-		tocList.setAttribute( 'hidden', '' );
-		toggleBtn.setAttribute( 'aria-expanded', 'false' );
-		toggleBtn.setAttribute( 'aria-label', 'Expand contents' );
-	} else if ( storedPref === 'expanded' ) {
-		tocList.removeAttribute( 'hidden' );
-		toggleBtn.setAttribute( 'aria-expanded', 'true' );
-		toggleBtn.setAttribute( 'aria-label', 'Collapse contents' );
-	}
-
-	// ── Toggle ────────────────────────────────────────────────────────────────
-
-	toggleBtn && toggleBtn.addEventListener( 'click', function () {
-		var isExpanded = toggleBtn.getAttribute( 'aria-expanded' ) === 'true';
-
-		if ( isExpanded ) {
+		if ( storedPref === 'collapsed' ) {
 			tocList.setAttribute( 'hidden', '' );
 			toggleBtn.setAttribute( 'aria-expanded', 'false' );
 			toggleBtn.setAttribute( 'aria-label', 'Expand contents' );
-			sessionStorage.setItem( storageKey, 'collapsed' );
-		} else {
+		} else if ( storedPref === 'expanded' ) {
 			tocList.removeAttribute( 'hidden' );
 			toggleBtn.setAttribute( 'aria-expanded', 'true' );
 			toggleBtn.setAttribute( 'aria-label', 'Collapse contents' );
-			sessionStorage.setItem( storageKey, 'expanded' );
 		}
+
+		// ── Toggle ────────────────────────────────────────────────────────────
+
+		toggleBtn.addEventListener( 'click', function () {
+			var isExpanded = toggleBtn.getAttribute( 'aria-expanded' ) === 'true';
+
+			if ( isExpanded ) {
+				tocList.setAttribute( 'hidden', '' );
+				toggleBtn.setAttribute( 'aria-expanded', 'false' );
+				toggleBtn.setAttribute( 'aria-label', 'Expand contents' );
+				if ( storageKey ) sessionStorage.setItem( storageKey, 'collapsed' );
+			} else {
+				tocList.removeAttribute( 'hidden' );
+				toggleBtn.setAttribute( 'aria-expanded', 'true' );
+				toggleBtn.setAttribute( 'aria-label', 'Collapse contents' );
+				if ( storageKey ) sessionStorage.setItem( storageKey, 'expanded' );
+			}
+		} );
 	} );
 
-	// ── Smooth scroll ─────────────────────────────────────────────────────────
+	// ── Smooth scroll (all links across all instances) ────────────────────────
 
 	allLinks.forEach( function ( link ) {
 		link.addEventListener( 'click', function ( e ) {
 			var href = link.getAttribute( 'href' );
 			if ( ! href || href === '#' ) return;
 
-			e.preventDefault();
-
 			var target = document.querySelector( href );
 			if ( ! target ) return;
 
-			var headerHeight = document.querySelector( '.site-header' )?.offsetHeight ?? 64;
-			var barHeight    = parseFloat(
-				getComputedStyle( document.documentElement )
-					.getPropertyValue( '--announcement-bar-height' )
-			) || 0;
-
-			var offset = headerHeight + barHeight + 48; // places heading 2rem below site header
-
-			var top = target.getBoundingClientRect().top + window.scrollY - offset;
-
-			window.scrollTo( { top: top, behavior: 'smooth' } );
+			e.preventDefault();
+			scrollToTarget( target );
 			history.pushState( null, null, href );
 		} );
 	} );
 
-	// ── Build section map ─────────────────────────────────────────────────────
+	// ── Build section map (across all instances) ──────────────────────────────
+
+	var sections = [];
 
 	allLinks.forEach( function ( link ) {
 		var anchor  = link.dataset.anchor;
 		if ( ! anchor ) return;
 		var element = document.getElementById( anchor );
 		if ( ! element ) return;
-		sections.push( { link: link, element: element } );
+		// Avoid duplicate entries when the same anchor appears in two instances.
+		var alreadyMapped = sections.some( function ( s ) { return s.element === element; } );
+		if ( ! alreadyMapped ) {
+			sections.push( { element: element } );
+		}
 	} );
 
 	if ( sections.length === 0 ) return;
 
 	// ── Scroll-spy ────────────────────────────────────────────────────────────
 
-	function getScrollOffset() {
-		var headerHeight = document.querySelector( '.site-header' )?.offsetHeight ?? 64;
-		var barHeight    = parseFloat(
-			getComputedStyle( document.documentElement )
-				.getPropertyValue( '--announcement-bar-height' )
-		) || 0;
-
-		// Trigger active state when heading reaches 30% from top
-		// of the viewport. window.innerHeight * 0.3 is the 30% threshold;
-		// the header/bar offset is added so the trigger point
-		// is 30% of the visible area below the sticky elements.
-		return headerHeight + barHeight + Math.round( window.innerHeight * 0.3 );
-	}
+	var lastActiveHref = null;
+	var ticking        = false;
 
 	function updateActive() {
-		var scrollY = window.scrollY;
-		var offset  = getScrollOffset();
-		var current = null;
+		var scrollY  = window.scrollY;
+		var offset   = getStickyOffset() + Math.round( window.innerHeight * 0.3 );
+		var current  = null;
 
 		for ( var i = sections.length - 1; i >= 0; i-- ) {
 			var top = sections[i].element.getBoundingClientRect().top + scrollY;
@@ -125,12 +137,13 @@
 			}
 		}
 
-		// Before first heading: highlight first item
-		if ( ! current && scrollY < sections[0].element.getBoundingClientRect().top + scrollY ) {
+		// Before first heading: highlight first item.
+		if ( ! current ) {
 			current = sections[0];
 		}
 
-		if ( current === lastActive ) {
+		var currentHref = current ? '#' + current.element.id : null;
+		if ( currentHref === lastActiveHref ) {
 			ticking = false;
 			return;
 		}
@@ -141,29 +154,36 @@
 		} );
 
 		if ( current ) {
-			current.link.classList.add( 'is-active' );
-			current.link.setAttribute( 'aria-current', 'true' );
-			scrollTocToActive( current.link );
+			// Mark every link (across all instances) pointing at this anchor.
+			allLinks.forEach( function ( l ) {
+				if ( l.getAttribute( 'href' ) === '#' + current.element.id ) {
+					l.classList.add( 'is-active' );
+					l.setAttribute( 'aria-current', 'true' );
+					scrollTocListToActive( l );
+				}
+			} );
 		}
 
-		lastActive = current;
+		lastActiveHref = currentHref;
 		ticking = false;
 	}
 
 	// ── Scroll TOC list to keep active link visible ───────────────────────────
 
-	function scrollTocToActive( activeLink ) {
+	function scrollTocListToActive( activeLink ) {
+		var tocList = activeLink.closest( '.toc-list' ) || activeLink.closest( '#toc-list' );
+		if ( ! tocList ) return;
 		if ( tocList.scrollHeight <= tocList.clientHeight ) return;
-		if ( activeLink === lastActive?.link ) return;
 
 		var listTop    = tocList.getBoundingClientRect().top;
 		var linkTop    = activeLink.getBoundingClientRect().top;
 		var linkHeight = activeLink.offsetHeight;
 		var listHeight = tocList.clientHeight;
 
-		var targetScroll = tocList.scrollTop + ( linkTop - listTop ) - ( listHeight / 2 ) + ( linkHeight / 2 );
-
-		tocList.scrollTo( { top: targetScroll, behavior: 'smooth' } );
+		tocList.scrollTo( {
+			top: tocList.scrollTop + ( linkTop - listTop ) - ( listHeight / 2 ) + ( linkHeight / 2 ),
+			behavior: 'smooth',
+		} );
 	}
 
 	window.addEventListener( 'scroll', function () {

@@ -27,7 +27,7 @@
  * unlike infographics. The `enable_gated_content` flag can be respected if a
  * future ungated toolkit is ever created.
  *
- * Categorisation
+ * Categorization
  * ─────────────────────────────────────────────────────────────────────────────
  * Shared solution-scoped "category" taxonomy (children of the "Solutions"
  * parent term), identical to webinars, whitepapers, case studies, etc.
@@ -85,7 +85,7 @@ function momentive_toolkits_setup(): void {
 			'slug'       => 'toolkits',
 			'with_front' => false,
 		],
-		'has_archive'        => false,  // No archive — surfaces via the Resources filter
+		'has_archive'        => true,
 		'show_in_nav_menus'  => false,
 		'publicly_queryable' => true,
 		'capability_type'    => 'post',
@@ -107,3 +107,17 @@ add_action( 'init', function() {
 		update_option( 'momentive_toolkit_rewrite_stamp', $stamp );
 	}
 }, 11 ); // after register_post_type (priority 10)
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Front-end styles
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Enqueue gate.css on standard-type toolkit singles.
+// The stylesheet is registered by whitepapers.php (handle: momentive-gate);
+// we only enqueue it here, never re-register, so load order doesn't matter.
+add_action( 'wp_enqueue_scripts', function() {
+	if ( ! is_singular( 'toolkit' ) ) return;
+	if ( get_field( 'toolkit_type' ) !== 'standard' ) return;
+	wp_enqueue_style( 'momentive-gate' );
+} );

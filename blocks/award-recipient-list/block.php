@@ -127,7 +127,7 @@ if ( ! function_exists( 'momentive_award_recipient_list_render' ) ) {
 						<svg class="arl-filter__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 							<path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
 						</svg>
-						<span class="arl-filter__label">Filter by Categories</span>
+						<span class="arl-filter__label">Filter by Category</span>
 						<svg class="arl-filter__chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
 							<path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 						</svg>
