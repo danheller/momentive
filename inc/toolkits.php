@@ -121,3 +121,92 @@ add_action( 'wp_enqueue_scripts', function() {
 	if ( get_field( 'toolkit_type' ) !== 'standard' ) return;
 	wp_enqueue_style( 'momentive-gate' );
 } );
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Admin list table — "Toolkit Type" column + filter dropdown
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Human-readable labels for toolkit_type values.
+ * Single source of truth used by the column renderer and the filter dropdown.
+ */
+function momentive_toolkit_type_labels(): array {
+	return [
+		'standard'     => __( 'Standard',      'momentive' ),
+		'buyers-guide' => __( "Buyer's Guide",  'momentive' ),
+		'chaptered'    => __( 'Chaptered',      'momentive' ),
+	];
+}
+
+// Add the column after "Title".
+add_filter( 'manage_toolkit_posts_columns', function( array $columns ): array {
+	// Insert after 'title' by splitting and reassembling.
+	$new = [];
+	foreach ( $columns as $key => $label ) {
+		$new[ $key ] = $label;
+		if ( 'title' === $key ) {
+			$new['toolkit_type'] = __( 'Type', 'momentive' );
+		}
+	}
+	return $new;
+} );
+
+// Render the column value.
+add_action( 'manage_toolkit_posts_custom_column', function( string $column, int $post_id ): void {
+	if ( 'toolkit_type' !== $column ) return;
+
+	$value  = get_post_meta( $post_id, 'toolkit_type', true );
+	$labels = momentive_toolkit_type_labels();
+	$label  = $labels[ $value ] ?? '';
+
+	if ( $label ) {
+		echo esc_html( $label );
+	} else {
+		echo '<span aria-hidden="true">—</span>';
+	}
+}, 10, 2 );
+
+// Make the column sortable.
+add_filter( 'manage_edit-toolkit_sortable_columns', function( array $columns ): array {
+	$columns['toolkit_type'] = 'toolkit_type';
+	return $columns;
+} );
+
+// Render the filter dropdown above the list table.
+add_action( 'restrict_manage_posts', function( string $post_type ): void {
+	if ( 'toolkit' !== $post_type ) return;
+
+	$current = sanitize_key( $_GET['toolkit_type_filter'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
+	$labels  = momentive_toolkit_type_labels();
+
+	echo '<select name="toolkit_type_filter" id="toolkit_type_filter">';
+	echo '<option value="">' . esc_html__( 'All types', 'momentive' ) . '</option>';
+	foreach ( $labels as $value => $label ) {
+		printf(
+			'<option value="%s"%s>%s</option>',
+			esc_attr( $value ),
+			selected( $current, $value, false ),
+			esc_html( $label )
+		);
+	}
+	echo '</select>';
+} );
+
+// Apply the filter to the query when a type is selected.
+add_action( 'parse_query', function( \WP_Query $query ): void {
+	global $pagenow;
+
+	if ( ! is_admin() ) return;
+	if ( 'edit.php' !== $pagenow ) return;
+	if ( ( $_GET['post_type'] ?? '' ) !== 'toolkit' ) return; // phpcs:ignore WordPress.Security.NonceVerification
+
+	$filter = sanitize_key( $_GET['toolkit_type_filter'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
+	if ( ! $filter ) return;
+
+	$allowed = array_keys( momentive_toolkit_type_labels() );
+	if ( ! in_array( $filter, $allowed, true ) ) return;
+
+	$query->query_vars['meta_key']   = 'toolkit_type'; // phpcs:ignore WordPress.DB.SlowDBQuery
+	$query->query_vars['meta_value'] = $filter;        // phpcs:ignore WordPress.DB.SlowDBQuery
+} );

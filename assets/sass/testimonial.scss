@@ -37,25 +37,37 @@
 	// Attribution block: photo + name + organization in a small grid.
 	.attribution {
 		padding-top: 1rem;
-		margin: auto 1rem 0;
+		margin: auto 0 0;
 		width: 100%;
 		display: grid;
 		gap: .25rem 1rem;
-		grid-template-columns: 4.5rem 1fr;
+		grid-template-columns: 1fr;
 		grid-template-areas:
-			"Image Name"
-			"Image Organization";
+			"Name"
+			"Organization";
 		justify-content: start;
 		align-content: center;
-		&:has(.case-study-button) {
+		&:has(figure) {
+			grid-template-columns: 4.5rem 1fr;
 			grid-template-areas:
 				"Image Name"
-				"Image Organization"
-				"Empty Button";	
+				"Image Organization";	
+		}
+		&:has(.case-study-button) {
+			grid-template-areas:
+				"Name"
+				"Organization"
+				"Button";	
 			.case-study-button {
 				grid-area: Button;
 				height: fit-content;
 				align-self: center;
+			}
+			&:has(figure) {
+				grid-template-areas:
+					"Image Name"
+					"Image Organization"
+					"Empty Button";	
 			}
 		}
 		figure {
@@ -98,7 +110,7 @@
 	
 	}
 
-	&.large {
+	&.simple {
 		background: transparent;
 		border: none;
 		position: relative;
@@ -108,23 +120,35 @@
 		margin-right: auto;
 		@media #{$large-up} {
 			.attribution:has(.case-study-button) {
-				grid-template-columns: 4.5rem 1fr 14rem;
+				grid-template-columns: 1fr 14rem;
 				grid-template-areas:
-					"Image Name Button"
-					"Image Organization Button"
+					"Name Button"
+					"Organization Button";
+				&:has(figure) {
+					grid-template-columns: 4.5rem 1fr 14rem;
+					grid-template-areas:
+						"Image Name Button"
+						"Image Organization Button"
+				
+				}
 			}
 		}
+		.testimonial-quote p {
+			margin-bottom: 1rem;
+		}
+		&.centered {
+			padding: clamp( 1.5rem, 7vw, 6rem );
+			background: var(--page-accent-color-bg-soft);
+		}
+	}
+	&.large {
 		.testimonial-quote p {
 			font-size: var(--wp--preset--font-size--large);
 			margin-bottom: 1rem;
 			@media #{$medium-up} {
 				font-size: var(--wp--preset--font-size--x-large);
 			}
-		}
-			&.centered {
-				padding: clamp( 1.5rem, 7vw, 6rem );
-				background: var(--page-accent-color-bg-soft);
-			}
+		}	
 	}
 }
 
@@ -135,6 +159,15 @@
 	-webkit-line-clamp: 10;
 	-webkit-box-orient: vertical;
 	overflow: hidden;
+	p {
+		&:before {
+			content: '“';
+		}
+		&:after {
+			content: '”';
+		}
+
+	}
 }
 
 .testimonials-wrapper,
@@ -206,7 +239,7 @@
 				.testimonial-quote {
 					font-size: clamp( 1.125rem, 2vw, 1.625rem );
 					text-align: left;
-					margin: 1rem;
+					margin: 0 0 1rem;
 					text-wrap: auto;
 				}
 				.attribution {
@@ -321,10 +354,17 @@
 					align-self: center;
 				}
 				@media #{$large-up} {
-					grid-template-columns: 4.5rem 1fr 14rem;
+					grid-template-columns: 1fr 14rem;
 					grid-template-areas:
-						"Image Name Button"
-						"Image Organization Button"
+						"Name Button"
+						"Organization Button";
+					&:has(figure) {
+						grid-template-columns: 4.5rem 1fr 14rem;
+						grid-template-areas:
+							"Image Name Button"
+							"Image Organization Button"
+					
+					}
 				}
 			}
 		}

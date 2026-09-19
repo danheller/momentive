@@ -333,6 +333,11 @@
 		.wp-block-media-text__content {
 			padding-bottom: var(--wp--preset--spacing--small);
 		}
+		&.image-bottom {
+			> figure.wp-block-media-text__media {
+				margin: auto auto 0;
+			}
+		}
 	}
 }
 

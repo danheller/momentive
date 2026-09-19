@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "momentive/comparison-table",
+  "title": "Momentive Comparison Table",
+  "description": "Feature comparison table with N competitors, highlighted featured column, and mobile column picker.",
+  "category": "momentive",
+  "icon": "editor-table",
+  "keywords": [ "comparison", "table", "features", "competitor", "versus" ],
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "align": [ "wide", "full" ]
+  },
+  "acf": {
+    "mode": "preview",
+    "renderTemplate": "block.php"
+  }
+}

@@ -752,6 +752,20 @@
 			</div>`;
 		}
 		
+		function openItem( trigger ) {
+			const panel = document.getElementById( trigger.getAttribute( 'aria-controls' ) );
+			trigger.setAttribute( 'aria-expanded', 'true' );
+			trigger.closest( '.accordion-item' )?.classList.add( 'is-open' );
+			if ( panel ) panel.removeAttribute( 'hidden' );
+		}
+
+		function closeItem( trigger ) {
+			const panel = document.getElementById( trigger.getAttribute( 'aria-controls' ) );
+			trigger.setAttribute( 'aria-expanded', 'false' );
+			trigger.closest( '.accordion-item' )?.classList.remove( 'is-open' );
+			if ( panel ) panel.setAttribute( 'hidden', '' );
+		}
+
 		function wireAccordionTrigger( trigger ) {
 			trigger.addEventListener( 'click', function () {
 				const isOpen = trigger.getAttribute( 'aria-expanded' ) === 'true';

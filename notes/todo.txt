@@ -1,17 +1,23 @@
 To do:
 
-	Conference hub healthcare page (example)
-	Partners: Add logos at bottom
-	Solutions: Fix tiger striping issues, add logos as clients
-	Animated GIFs: convert to WebM
-	Make prefooter background orbit
+	Solutions: Add logos as clients
 	Resource Center: filter on/off behavior
-	Menu: responsive version
 	Landing Pages: move over
+	Animated GIFs: convert to WebM
+	Backfill content additions and changes since 9/1
+	Who we serve pages: archive update, add associations from Figma
+	Custom event series design
+	Featured block on Blog archive
+- missing accordion content on healthcare, associations who we serve
+
+
 
 Done:
 	Product Overviews: create redirects
-
+	Make prefooter background orbit
+	Conference hub healthcare page (example)
+	Menu: Dynamic/feed blocks
+	Partners: Add logos at bottom
 
 	Site configuration screen ideas
 	- Show a summary view of post types – how many posts are in each one, etc.

@@ -15,7 +15,7 @@ add_action( 'init', function () {
 		'momentive-accordion-editor',
 		get_template_directory_uri() . '/blocks/accordion/editor.js',
 		array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-i18n', 'momentive-icon-picker' ),
-		wp_get_theme()->get( 'Version' ),
+		filemtime( get_template_directory() . '/blocks/accordion/editor.js' ),
 		true
 	);
 
@@ -51,11 +51,12 @@ add_action( 'init', function () {
  */
 function momentive_accordion_render( array $attributes, string $content ): string {
 
-	$style       = sanitize_key( $attributes['style']       ?? 'default' );
-	$open_first  = ! empty( $attributes['openFirst'] );
+	$style        = sanitize_key( $attributes['style']       ?? 'default' );
+	$open_first   = ! empty( $attributes['openFirst'] );
 	$close_others = ! empty( $attributes['closeOthers'] );
-	$query_mode  = ! empty( $attributes['queryMode'] );
-	$faq_schema  = ! empty( $attributes['faqSchema'] );
+	$query_mode   = ! empty( $attributes['queryMode'] );
+	$faq_schema   = ! empty( $attributes['faqSchema'] );
+	$extra_class  = sanitize_text_field( $attributes['className'] ?? '' );
 
 	// ── Static mode ──────────────────────────────────────────────────────────
 
@@ -69,7 +70,7 @@ function momentive_accordion_render( array $attributes, string $content ): strin
 			);
 		}, $attributes['items'] ?? [] );
 
-		$html = momentive_accordion_markup( $items, $style, $close_others, false, [], $open_first );
+		$html = momentive_accordion_markup( $items, $style, $close_others, false, [], $open_first, $extra_class );
 		if ( $faq_schema ) {
 			$html .= momentive_accordion_faq_schema( $items );
 		}
@@ -137,7 +138,7 @@ function momentive_accordion_render( array $attributes, string $content ): strin
 		'data-category' => $category_slug,
 	);
 
-	$html = momentive_accordion_markup( $items, $style, $close_others, true, $wrapper_attrs, $open_first );
+	$html = momentive_accordion_markup( $items, $style, $close_others, true, $wrapper_attrs, $open_first, $extra_class );
 
 	if ( $faq_schema ) {
 		$html .= momentive_accordion_faq_schema( $items );
@@ -215,7 +216,8 @@ function momentive_accordion_markup(
 	bool $close_others,
 	bool $query_mode = false,
 	array $wrapper_attrs = [],
-	bool $open_first = false
+	bool $open_first = false,
+	string $extra_class = ''
 ): string {
 
 	if ( empty( $items ) ) return '';
@@ -224,6 +226,7 @@ function momentive_accordion_markup(
 	$classes .= ' is-style-' . esc_attr( $style );
 	if ( $close_others ) $classes .= ' js-close-others';
 	if ( $query_mode )   $classes .= ' is-query-mode';
+	if ( $extra_class )  $classes .= ' ' . esc_attr( $extra_class );
 
 	// Extra data attributes string for the wrapper div.
 	$extra = '';

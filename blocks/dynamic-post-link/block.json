@@ -1,0 +1,21 @@
+{
+	"name": "momentive/dynamic-post-link",
+	"apiVersion": 3,
+	"title": "Dynamic Post Link",
+	"category": "momentive",
+	"icon": "rss",
+	"description": "An icon-link whose tagline and URL auto-fill from the most recent post of a chosen type. The title (bold label) is set manually by the editor.",
+	"keywords": ["dynamic", "feed", "recent", "webinar", "blog", "case study"],
+	"supports": {
+		"html": false,
+		"anchor": true
+	},
+	"attributes": {
+		"postType":    { "type": "string", "default": "post" },
+		"filter":      { "type": "string", "default": "" },
+		"title":       { "type": "string", "default": "" },
+		"iconSlug":    { "type": "string", "default": "" },
+		"iconSize":    { "type": "string", "default": "large" },
+		"accentColor": { "type": "string", "default": "" }
+	}
+}

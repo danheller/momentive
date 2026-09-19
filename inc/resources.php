@@ -219,8 +219,8 @@ function momentive_get_relevant_resource_ids( int $solution_id, int $limit ): ar
 		'meta_query'          => [
 			[
 				'key'     => 'relevant_solutions',
-				'value'   => $solution_id,
-				'compare' => '=',
+				'value'   => '"' . $solution_id . '"',
+				'compare' => 'LIKE',
 			],
 		],
 	] );
@@ -488,7 +488,7 @@ function momentive_resource_to_rest_item( WP_Post $post ): array {
 		'id'             => $post_id,
 		'type'           => $post->post_type,
 		'type_label'     => $type_obj->labels->singular_name ?? $post->post_type,
-		'title'          => $post->post_title,
+		'title'          => wp_specialchars_decode( $post->post_title, ENT_QUOTES ),
 		'excerpt'        => wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post_id ) ), 30, '…' ),
 		'link'           => get_permalink( $post_id ),
 		'date'           => get_the_date( 'c', $post_id ),

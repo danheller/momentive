@@ -8,6 +8,14 @@
 	"supports": {
 		"html": false,
 		"anchor": true,
+		"typography": {
+			"fontSize": true
+		},
+		"color": {
+			"text": true,
+			"background": false,
+			"link": false
+		},
 		"dimensions": {
 			"minHeight": true
 		},

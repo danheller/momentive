@@ -1,7 +1,7 @@
 {
 	"name": "momentive/accordion",
 	"apiVersion": 3,
-	"title": "Accordion",
+	"title": "Momentive Accordion",
 	"category": "momentive",
 	"icon": "list-view",
 	"description": "Collapsible FAQ items. Supports static content or a live FAQ CPT query.",

@@ -44,10 +44,11 @@ function momentive_register_icon_shuffle_block(): void {
 	// ── Shared frontend + editor styles ─────────────────────────────────────
 	wp_register_style(
 		'momentive-icon-shuffle-style',
-		$block_url . 'style.css',
+		get_template_directory_uri() . '/assets/css/icon-shuffle.css',
 		[],
-		filemtime( $block_dir . '/style.css' )
+		wp_get_theme()->get( 'Version' )
 	);
+
 
 	// ── Editor-only styles ───────────────────────────────────────────────────
 	wp_register_style(

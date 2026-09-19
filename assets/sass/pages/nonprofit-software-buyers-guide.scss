@@ -1,7 +1,7 @@
 @use '../config' as *;
 
 body {
-	overflow-x: hidden;
+	overflow-x: clip;
 }
 
 .guide-intro .toc-block {

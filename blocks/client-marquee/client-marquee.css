@@ -110,8 +110,37 @@
 /* Each logo figure inside the marquee */
 .wp-block-momentive-client-marquee .client-marquee__set figure {
 	width:   12rem;
-	height:  2.75rem;
+	height:  3.25rem;
 	padding: 0 1.5rem; /* horizontal gap between logos */
+}
+
+/* ── Static row mode ─────────────────────────────────────────────────────── */
+
+/*
+ * Logos in a single non-scrolling flex row, anchored to the left edge.
+ * The right-only mask fade implies more logos exist beyond the visible frame.
+ * showMask → .no-mask removes the fade entirely (same as marquee).
+ */
+
+.wp-block-momentive-client-marquee .client-marquee__viewport--static {
+	display:     flex;
+	align-items: center;
+	overflow:    hidden;
+	/* Right-only fade */
+	-webkit-mask-image: linear-gradient( to right, black 40%, transparent 65% );
+	mask-image:         linear-gradient( to right, black 40%, transparent 65% );
+}
+
+.wp-block-momentive-client-marquee.no-mask .client-marquee__viewport--static {
+	-webkit-mask-image: none;
+	mask-image:         none;
+}
+
+.wp-block-momentive-client-marquee .client-marquee__viewport--static figure {
+	width:       12rem;
+	height:      3.25rem;
+	padding:     0 1.5rem;
+	flex-shrink: 0;
 }
 
 /* ── Reduced motion ──────────────────────────────────────────────────────── */
@@ -208,7 +237,9 @@
 
 .wp-block-momentive-client-marquee .client-logos.grid figure {
 	width:      100%;
-	max-height: 2.75rem;
+	max-width:  10rem;
+	height:     3.25rem;
+	max-height: 3.25rem;
 }
 
 .wp-block-momentive-client-marquee .client-logos.grid.medium {

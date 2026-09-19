@@ -125,7 +125,7 @@ function momentive_product_overviews_setup(): void {
 			'slug'       => 'product-overviews',
 			'with_front' => false,
 		],
-		'has_archive'        => false, // pipeline feature — flip to 'product-overviews' when the archive is built
+		'has_archive'        => 'product-overviews',
 		'show_in_nav_menus'  => true,
 		'publicly_queryable' => true,
 		'capability_type'    => 'post',

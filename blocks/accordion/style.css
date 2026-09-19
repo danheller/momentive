@@ -132,6 +132,10 @@
 	pointer-events: none;
 }
 
+.is-style-icon.no-background:before {
+	display: none;
+}
+
 .is-style-bg-ellipse {
 	@include has-after;
 	background: var(--solution-bg-soft, var(--superlight-accent-color));

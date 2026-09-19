@@ -61,7 +61,7 @@ function momentive_testimonial_render( array $attributes, string $content, WP_Bl
 	$case_study_post = get_field( 'related_case_study', $testimonial_id );
 	$case_study_url  = $case_study_post
 		? get_permalink( $case_study_post )
-		: get_field( 'case_study_url', $testimonial_id );
+		: get_field( 'related_case_study_url', $testimonial_id );
 
 	// ── Solution color ────────────────────────────────────────────────────────
 	// Look up the testimonial's assigned solution family category and resolve

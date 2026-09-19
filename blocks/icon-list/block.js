@@ -107,6 +107,12 @@
 						onChange: ( value ) => setRow( index, { text: value } ),
 					} ),
 
+					el( ToggleControl, {
+						label: __( 'Bold text', 'momentive' ),
+						checked: !! item.bold,
+						onChange: ( value ) => setRow( index, { bold: value } ),
+					} ),
+
 					el( 'div', { style: { display: 'flex', gap: '4px', marginTop: '8px' } },
 						el( Button, {
 							variant: 'secondary',
@@ -135,7 +141,10 @@
 						el( 'span', { className: 'icon-list__icon', 'aria-hidden': 'true' },
 							item.iconSlug ? renderIconInline( item.iconSlug ) : null
 						),
-						el( 'span', { className: 'icon-list__text' }, item.text || '' )
+						el( 'span', {
+							className: 'icon-list__text',
+							style: item.bold ? { fontWeight: 'bold' } : undefined,
+						}, item.text || '' )
 					)
 				)
 				: el( 'p', { className: 'icon-list__placeholder' },

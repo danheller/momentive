@@ -1,7 +1,7 @@
 @use '../config' as *;
 
 body {
-	overflow-x: hidden;
+	overflow-x: clip;
 }
 
 .guide-intro .toc-block {
@@ -112,6 +112,17 @@ body {
 	}
 	.wp-block-buttons {
 		width: 100%;
+	}
+	&.is-layout-constrained p {
+		margin-bottom: .5rem !important;
+	}
+}
+
+.solution-resources__grid {
+	grid-template-columns: repeat(2, 1fr);
+	gap: 0 var(--wp--preset--spacing--x-small, 1rem);
+	@media #{$small-below} {
+		grid-template-columns: 1fr;	
 	}
 }
 

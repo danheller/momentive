@@ -258,10 +258,17 @@ function momentive_render_product_solution_tabs( array $block, string $content =
 				'posts_per_page' => -1,
 				'no_found_rows'  => true,
 				'tax_query'      => [
+					'relation' => 'AND',
 					[
 						'taxonomy' => 'category',
 						'field'    => 'term_id',
 						'terms'    => $term_ids,
+					],
+					[
+						'taxonomy' => 'product_type',
+						'field'    => 'slug',
+						'terms'    => [ 'orphan-product', 'unlisted' ],
+						'operator' => 'NOT IN',
 					],
 				],
 				'meta_key'       => 'product_order',

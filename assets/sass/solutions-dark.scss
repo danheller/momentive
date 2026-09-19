@@ -241,12 +241,14 @@ body.solution-dark-mode {
 	
 	.feature-buttons .wp-block-button a {
 		background: rgb( 255, 255, 255, .15 );
+		cursor: default;
 		&[href] {
 			background: var(--accent-color);
+			cursor: pointer;
 		}
 	}
 	
-	.site-footer:before {
+	.site-footer:before, .breadcrumb-bar {
 		background: none;
 	}
 }

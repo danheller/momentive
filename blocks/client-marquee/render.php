@@ -145,6 +145,7 @@ $figure = function ( array $item, bool $aria_hidden = false, bool $show_name = f
 // ── Output ────────────────────────────────────────────────────────────────────
 
 $wrapper_classes = trim( 'wp-block-momentive-client-marquee'
+	. ( 'static' === $mode   ? ' is-mode-static'       : '' )
 	. ( $faded_logos         ? ' has-faded-logos'      : '' )
 	. ( $show_name           ? ' has-name-tooltip'     : '' )
 	. ( ! $show_mask         ? ' no-mask'              : '' )
@@ -208,6 +209,19 @@ if ( 'marquee' === $mode ) {
 	} else {
 		$render_row( $items, false );
 	}
+
+// ── Static row ────────────────────────────────────────────────────────────────
+// Logos in a single non-scrolling flex row, anchored to the left edge.
+// The right-only fade (via CSS mask) implies more logos exist beyond the frame.
+// showMask controls whether the fade appears (same attribute as marquee mode).
+
+} elseif ( 'static' === $mode ) {
+
+	echo '<div class="client-marquee__viewport client-marquee__viewport--static">';
+	foreach ( $items as $item ) {
+		echo $figure( $item, false, $show_name );
+	}
+	echo '</div>';
 
 // ── Grid ──────────────────────────────────────────────────────────────────────
 

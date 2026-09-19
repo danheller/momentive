@@ -43,7 +43,7 @@
 			color: var(--light-color, #fff);
 		}
 
-		&[data-tab=data-analytics], &[data-tab=donor-management] {
+		&[data-tab=data-analytics], &[data-tab=donor-management], &[data-tab=community] {
 			display: none;
 		}
 	}

@@ -251,9 +251,20 @@
 	function updateFooterGradient() {
 		const prefooter = document.querySelector( '.prefooter' );
 		const footer    = document.querySelector( '.site-footer' );
+		if ( ! footer ) return;
 
-		const extraHeight = prefooter ? prefooter.offsetHeight : 0;
-		footer?.style.setProperty( '--gradient-overshoot', `calc(100% + ${ extraHeight }px)` );
+		// Measure the actual distance from the footer's top edge to the
+		// prefooter's top edge — this captures both the prefooter's height
+		// and any gap between the two elements (e.g. a margin-top on the
+		// footer's block wrapper in the simple/landing footer variant).
+		let extraHeight = 0;
+		if ( prefooter ) {
+			const footerTop    = footer.getBoundingClientRect().top    + window.scrollY;
+			const prefooterTop = prefooter.getBoundingClientRect().top + window.scrollY;
+			extraHeight = Math.max( 0, footerTop - prefooterTop );
+		}
+
+		footer.style.setProperty( '--gradient-overshoot', `calc(100% + ${ extraHeight }px)` );
 	}
 
 	updateFooterGradient();
@@ -390,4 +401,43 @@
 		}
 	}
 
+	// Sticky-bottom bar — slides up from below once scrolled to the bar's
+	// intended DOM position, stays fixed at the bottom, slides out near footer.
+	// Move the block in the editor to control where it "scrolls in" from;
+	// the bar's DOM position is used as the trigger, not any specific sentinel class.
+	const bar = document.querySelector( '.sticks-to-bottom' );
+
+	if ( bar ) {
+		// Insert a 0-height marker at the bar's DOM position.
+		// position:fixed takes the bar out of flow, so we need this in-flow
+		// reference to know the scroll offset that should trigger the bar.
+		const marker = document.createElement( 'div' );
+		marker.setAttribute( 'aria-hidden', 'true' );
+		marker.style.cssText = 'height:0;overflow:hidden;pointer-events:none;';
+		bar.parentNode.insertBefore( marker, bar );
+
+		const barH   = bar.offsetHeight;
+		const rem    = parseFloat( getComputedStyle( document.documentElement ).fontSize );
+		const exitEl = document.querySelector( '.prefooter' ) || document.querySelector( '.site-footer' );
+
+		const updateBar = () => {
+			const vpBottom   = window.scrollY + window.innerHeight;
+			const markerDocY = marker.getBoundingClientRect().top + window.scrollY - barH;
+			const exitDocY   = exitEl
+				? exitEl.getBoundingClientRect().top + window.scrollY
+				: Infinity;
+
+			// Slide in: when viewport bottom reaches the bar's natural bottom
+			// (marker + barH) plus the 2rem bottom offset — seamless handoff.
+			// Slide out: when the prefooter (or footer if no prefooter) enters the viewport.
+			const shouldStick = vpBottom >= markerDocY + barH + rem * 2
+			                 && vpBottom < exitDocY;
+
+			bar.classList.toggle( 'is-stuck', shouldStick );
+		};
+
+		window.addEventListener( 'scroll', updateBar, { passive: true } );
+		updateBar(); // handle page loads where already scrolled
+	}
+	
 } () );

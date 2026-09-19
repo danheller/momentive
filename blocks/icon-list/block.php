@@ -117,7 +117,12 @@ ob_start();
 				<?php endif; ?>
 
 				<?php if ( '' !== $text ) : ?>
-					<span class="icon-list__text"><?php echo esc_html( $text ); ?></span>
+					<span class="icon-list__text"><?php
+						$bold = ! empty( $item['bold'] );
+						if ( $bold ) echo '<strong>';
+						echo esc_html( $text );
+						if ( $bold ) echo '</strong>';
+					?></span>
 				<?php endif; ?>
 			</li>
 		<?php endforeach; ?>

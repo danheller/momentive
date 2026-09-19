@@ -145,7 +145,7 @@ add_filter( 'acf/update_value/name=relevant_solutions', function ( $value, $post
  * ---------------------------------------------------------------------*/
 
 /**
- * @return array<int,array{id:int,name:string,description:string}>
+ * @return array<int,array{id:int,family:string,name:string,description:string}>
  */
 function momentive_get_taggable_child_solutions(): array {
 	static $cache = null;
@@ -164,7 +164,8 @@ function momentive_get_taggable_child_solutions(): array {
 
 	$cache = [];
 	foreach ( $post_ids as $post_id ) {
-		if ( ! wp_get_post_parent_id( $post_id ) ) {
+		$parent_id = wp_get_post_parent_id( $post_id );
+		if ( ! $parent_id ) {
 			continue; // top-level hub page, not a taggable target
 		}
 
@@ -175,12 +176,57 @@ function momentive_get_taggable_child_solutions(): array {
 
 		$cache[] = [
 			'id'          => $post_id,
+			'family'      => get_the_title( $parent_id ), // e.g. "Accounting Software" — gives the model context a child's name alone doesn't
 			'name'        => get_the_title( $post_id ),
 			'description' => $description,
 		];
 	}
 
 	return $cache;
+}
+
+/**
+ * Maximum number of solutions any single resource post may be tagged with.
+ * Overridable without a code change:
+ *   define( 'MOMENTIVE_RELEVANCE_MAX_TAGS', 3 );
+ * or via filter:
+ *   add_filter( 'momentive_relevance_max_tags', fn() => 3 );
+ */
+function momentive_relevance_max_tags(): int {
+	$default = defined( 'MOMENTIVE_RELEVANCE_MAX_TAGS' ) ? (int) MOMENTIVE_RELEVANCE_MAX_TAGS : 4;
+	return max( 1, (int) apply_filters( 'momentive_relevance_max_tags', $default ) );
+}
+
+/**
+ * Resolve which solution family (hub post title) the given resource post
+ * belongs to, based on its category terms. Returns an empty string when the
+ * post has no categorized-to-a-solution category, or when multiple distinct
+ * families are linked (ambiguous — better not to hint in that case).
+ */
+function momentive_resource_solution_family( WP_Post $post ): string {
+	$term_ids = wp_get_post_terms( $post->ID, 'category', [ 'fields' => 'ids' ] );
+	if ( is_wp_error( $term_ids ) || empty( $term_ids ) ) {
+		return '';
+	}
+
+	$term_map = momentive_get_solution_term_map(); // term_id => solution_post_id
+
+	$families = [];
+	foreach ( $term_ids as $tid ) {
+		if ( ! isset( $term_map[ $tid ] ) ) {
+			continue;
+		}
+		$sol_id    = $term_map[ $tid ];
+		$parent_id = wp_get_post_parent_id( $sol_id );
+		$hub_id    = $parent_id ?: $sol_id; // the term may point at a hub or a child
+		$families[ $hub_id ] = get_the_title( $hub_id );
+	}
+
+	// Only hint when there's exactly one family — multiple means ambiguous.
+	if ( 1 === count( $families ) ) {
+		return reset( $families );
+	}
+	return '';
 }
 
 /* -----------------------------------------------------------------------
@@ -237,17 +283,31 @@ function momentive_ask_llm_for_relevant_solutions( WP_Post $post, array $candida
 	$body_text = mb_substr( wp_strip_all_tags( $post->post_content ), 0, 4000 );
 
 	$strict_ids = momentive_strict_relevance_solution_ids();
+	$max_tags   = momentive_relevance_max_tags();
+
+	// Determine whether this post's category signals a preferred solution family.
+	$preferred_family = momentive_resource_solution_family( $post );
 
 	$solutions_list = implode( "\n", array_map(
-		function ( array $c ) use ( $strict_ids ): string {
-			$strict = in_array( $c['id'], $strict_ids, true ) ? ' [STRICT]' : '';
-			return sprintf( '- id:%d name:"%s"%s — %s', $c['id'], $c['name'], $strict, $c['description'] );
+		function ( array $c ) use ( $strict_ids, $preferred_family ): string {
+			$flags = '';
+			if ( in_array( $c['id'], $strict_ids, true ) ) {
+				$flags .= ' [STRICT]';
+			}
+			if ( $preferred_family && $c['family'] === $preferred_family ) {
+				$flags .= ' [PREFERRED]';
+			}
+			return sprintf( '- id:%d family:"%s" name:"%s"%s — %s', $c['id'], $c['family'], $c['name'], $flags, $c['description'] );
 		},
 		$candidates
 	) );
 
 	$strict_note = $strict_ids
 		? "\nSolutions marked [STRICT] require an even higher bar: the content must be *primarily and explicitly* about that topic — do not include it merely because that topic is listed as a secondary benefit or briefly mentioned among other topics.\n"
+		: '';
+
+	$category_note = $preferred_family
+		? "\nThis content is published under the \"{$preferred_family}\" solution family. Solutions marked [PREFERRED] belong to that family — give them priority when relevance is genuinely present, but do not include them merely because of the category match; the content must still be substantively about that specific solution topic.\n"
 		: '';
 
 	$prompt = "You are tagging a piece of marketing content with the specific solution pages it is genuinely relevant to.\n\n"
@@ -259,13 +319,16 @@ function momentive_ask_llm_for_relevant_solutions( WP_Post $post, array $candida
 		. "- The connection is inferential (e.g. 'revenue is good, this feature helps revenue, therefore Non-Dues Revenue applies').\n\n"
 		. "EXAMPLE: A post titled 'How to Promote Your Job Board' that spends two sentences noting that a job board generates non-dues revenue should NOT be tagged with Non-Dues Revenue; it should be tagged with Job Board and Recruitment Marketing. A post titled 'Top Ideas to Drive Non-Dues Revenue' that covers job boards as one of several revenue strategies SHOULD be tagged with Non-Dues Revenue.\n\n"
 		. $strict_note
+		. $category_note
 		. "## Content\n\n"
 		. "Title: {$post->post_title}\n"
 		. "Excerpt: {$post->post_excerpt}\n"
 		. "Body (may be truncated):\n{$body_text}\n\n"
 		. "## Candidate solutions\n\n"
+		. "Each candidate includes its solution family (the broader product area it belongs to), its specific name, and a short description.\n\n"
 		. $solutions_list . "\n\n"
-		. "Return ONLY a JSON array of matching solution ids (integers), most relevant first. "
+		. "Return ONLY a JSON array of at most {$max_tags} matching solution ids (integers), most relevant first. "
+		. "Fewer is better — only include solutions where this content is specifically and directly useful to someone evaluating that solution. "
 		. "Return [] if nothing is a clear match. Output nothing but the JSON array — no prose, no markdown fences.";
 
 	$request_args = [
@@ -329,7 +392,8 @@ function momentive_ask_llm_for_relevant_solutions( WP_Post $post, array $candida
 
 	// array_intersect keeps $ids' order (the model's relevance ranking),
 	// dropping anything that isn't an actual candidate ID (hallucination guard).
-	return array_values( array_intersect( array_map( 'intval', $ids ), $valid_ids ) );
+	// array_slice enforces the hard cap in case the model ignored the instruction.
+	return array_values( array_slice( array_intersect( array_map( 'intval', $ids ), $valid_ids ), 0, momentive_relevance_max_tags() ) );
 }
 
 /**

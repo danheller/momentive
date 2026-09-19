@@ -311,6 +311,32 @@ function momentive_register_block_styles() {
 
 }
 
+
+/**
+ * WordPress 6.x changed how preset gradients are stored: old blocks use
+ * the "gradient":"slug" attribute (which adds has-{slug}-gradient-background),
+ * new blocks use style.background.gradient = "var:preset|gradient|slug" (which
+ * only outputs an inline style, no class). Add the class back so CSS keeps
+ * working regardless of which format a given block was saved in.
+ */
+add_filter( 'render_block_core/group', function ( string $html, array $block ): string {
+	$gradient = $block['attrs']['style']['background']['gradient'] ?? '';
+	if ( ! str_starts_with( $gradient, 'var:preset|gradient|' ) ) {
+		return $html;
+	}
+	$slug  = substr( $gradient, strlen( 'var:preset|gradient|' ) );
+	$class = 'has-' . $slug . '-gradient-background';
+	if ( str_contains( $html, $class ) ) {
+		return $html; // old-format block — class already present
+	}
+	return preg_replace(
+		'/(<div[^>]+class="[^"]*)(")/U',
+		'$1 ' . $class . '$2',
+		$html,
+		1
+	);
+}, 10, 2 );
+
 // rename "rounded" image block style
 add_action( 'enqueue_block_editor_assets', function() {
 
@@ -399,6 +425,8 @@ require get_template_directory() . '/blocks/reviews/block.php';
 require get_template_directory() . '/blocks/integration-list/block.php';
 require get_template_directory() . '/blocks/award-recipient-list/block.php';
 require get_template_directory() . '/blocks/client-marquee/block.php';
+require get_template_directory() . '/blocks/dynamic-post-link/block.php';
+require get_template_directory() . '/blocks/comparison-table/block.php';
 
 
 /*==============================================================================
@@ -610,10 +638,12 @@ add_action( 'wp_enqueue_scripts', function () {
 
 // "Edit Header" and "Edit Footer" hover buttons visible to logged-in editors.
 require get_template_directory() . '/inc/announcement-bar-settings.php';
+require get_template_directory() . '/inc/webinar-promo.php';
 require get_template_directory() . '/inc/header-footer-edit-buttons.php';
 
 // Landing page: simplified header / footer swap via ACF fields.
 require get_template_directory() . '/inc/landing-page.php';
+require get_template_directory() . '/inc/ams-quiz.php';
 
 // Customize the dashboard sidebar menu order.
 require get_template_directory() . '/inc/custom-menu-order.php';
@@ -640,66 +670,3 @@ require get_template_directory() . '/inc/rebuild-progress.php';
 
 
 
-/**
- * Hide the standard WordPress accordion and icon blocks to avoid ambiguity.
- */
-
-add_filter( 'allowed_block_types_all', function( $allowed, $context ) {
-
-	if ( ! is_array( $allowed ) ) {
-		$allowed = WP_Block_Type_Registry::get_instance()->get_all_registered();
-		$allowed = array_keys( $allowed );
-	}
-	$blocked = [
-		'core/details',
-		'core/accordion',
-		'core/accordion-item',
-		'core/accordion-heading',
-		'core/accordion-panel',
-		'core/icon',
-		'core/tabs',
-		'core/tab',
-	];
-	return array_diff( $allowed, $blocked );
-
-}, 10, 2 );
-
-add_filter( 'block_editor_settings_all', function( $settings ) {
-	if ( isset( $settings['__unstableBlockDefinitions'] ) ) {
-		foreach ( [ 'core/accordion', 'core/accordion-item', 'core/accordion-heading', 'core/accordion-panel', 'core/details', 'core/icon', 'core/tabs', 'core/tab' ] as $name ) {
-			unset( $settings['__unstableBlockDefinitions'][ $name ] );
-		}
-	}
-	return $settings;
-} );
-
-add_action( 'enqueue_block_editor_assets', function () {
-	wp_add_inline_script( 'wp-edit-post', "
-wp.domReady(function() {
-
-	const targets = [
-		'core/details',
-		'core/accordion',
-		'core/accordion-item',
-		'core/accordion-heading',
-		'core/accordion-panel',
-		'core/icon',
-		'core/tabs',
-		'core/tab',
-	];
-	const unsubscribe = wp.data.subscribe(() => {
-		const ready = targets.every(
-			name => wp.blocks.getBlockType(name)
-		);
-		if ( ! ready ) {
-			return;
-		}
-		targets.forEach(name => {
-			wp.blocks.unregisterBlockType(name);
-		});
-		unsubscribe();
-	});
-
-});
-" );
-} );

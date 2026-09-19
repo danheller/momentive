@@ -1,0 +1,171 @@
+{
+    "key": "group_6b1a2c3d4e5f6",
+    "title": "Comparison Table Settings",
+    "fields": [
+        {
+            "key": "field_6b1a2c3d0001",
+            "label": "Competitors",
+            "name": "competitors",
+            "type": "repeater",
+            "instructions": "Add one row per competitor column. Order here matches left-to-right column order in the table.",
+            "required": 1,
+            "min": 1,
+            "max": 6,
+            "layout": "row",
+            "button_label": "Add Competitor",
+            "sub_fields": [
+                {
+                    "key": "field_6b1a2c3d0002",
+                    "label": "Logo",
+                    "name": "logo",
+                    "type": "image",
+                    "instructions": "Upload or select the competitor’s logo. Displayed in the table header.",
+                    "return_format": "array",
+                    "preview_size": "medium",
+                    "library": "all",
+                    "min_width": "",
+                    "min_height": "",
+                    "max_width": "",
+                    "max_height": "",
+                    "mime_types": ""
+                },
+                {
+                    "key": "field_6b1a2c3d0003",
+                    "label": "Name",
+                    "name": "name",
+                    "type": "text",
+                    "instructions": "Used as the logo’s alt text and as the mobile column-picker label. Required.",
+                    "required": 1,
+                    "placeholder": "e.g. GiveSmart"
+                },
+                {
+                    "key": "field_6b1a2c3d0004",
+                    "label": "Featured (highlight this column)",
+                    "name": "is_featured",
+                    "type": "true_false",
+                    "instructions": "Enable on the “our product” column to apply the highlighted background. Use on at most one competitor.",
+                    "default_value": 0,
+                    "ui": 1
+                }
+            ]
+        },
+        {
+            "key": "field_6b1a2c3d0010",
+            "label": "Feature Rows",
+            "name": "rows",
+            "type": "repeater",
+            "instructions": "Each row is one feature. Add exactly as many “Values” sub-rows as there are Competitors above, in the same order.",
+            "required": 0,
+            "min": 0,
+            "max": 0,
+            "layout": "block",
+            "button_label": "Add Feature Row",
+            "sub_fields": [
+                {
+                    "key": "field_6b1a2c3d0011",
+                    "label": "Feature Label",
+                    "name": "label",
+                    "type": "text",
+                    "instructions": "The feature name shown in the left column.",
+                    "required": 1,
+                    "placeholder": "e.g. Online + in-person auction support"
+                },
+                {
+                    "key": "field_6b1a2c3d0012",
+                    "label": "Values",
+                    "name": "values",
+                    "type": "repeater",
+                    "instructions": "One sub-row per competitor, in the same order as the Competitors repeater above.",
+                    "required": 0,
+                    "min": 0,
+                    "max": 6,
+                    "layout": "table",
+                    "button_label": "Add Value",
+                    "sub_fields": [
+                        {
+                            "key": "field_6b1a2c3d0013",
+                            "label": "State",
+                            "name": "state",
+                            "type": "select",
+                            "instructions": "",
+                            "required": 0,
+                            "choices": {
+                                "yes": "Yes ✔",
+                                "no": "No ✘",
+                                "partial": "Partial —",
+                                "text": "Custom text"
+                            },
+                            "default_value": "yes",
+                            "allow_null": 0,
+                            "multiple": 0,
+                            "ui": 0,
+                            "return_format": "value"
+                        },
+                        {
+                            "key": "field_6b1a2c3d0014",
+                            "label": "Custom Text",
+                            "name": "custom_text",
+                            "type": "text",
+                            "instructions": "Shown when State = “Custom text”.",
+                            "required": 0,
+                            "placeholder": "e.g. Add-on",
+                            "conditional_logic": [
+                                [
+                                    {
+                                        "field": "field_6b1a2c3d0013",
+                                        "operator": "==",
+                                        "value": "text"
+                                    }
+                                ]
+                            ]
+                        },
+                        {
+                            "key": "field_6b1a2c3d0015",
+                            "label": "Note (optional)",
+                            "name": "note",
+                            "type": "text",
+                            "instructions": "Appears below the icon in small italic text. Use for asterisk-style clarifications.",
+                            "required": 0,
+                            "placeholder": "e.g. With third-party add-on"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "key": "field_6b1a2c3d0021",
+            "label": "Mobile Behaviour",
+            "name": "mobile_style",
+            "type": "select",
+            "instructions": "Column picker: shows one competitor at a time with ← → navigation (best for 3+ competitors). Scroll: the full table scrolls horizontally.",
+            "required": 0,
+            "choices": {
+                "column-picker": "Column picker (recommended for 3+ competitors)",
+                "scroll": "Horizontal scroll"
+            },
+            "default_value": "column-picker",
+            "allow_null": 0,
+            "multiple": 0,
+            "ui": 0,
+            "return_format": "value"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "momentive/comparison-table"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Settings for the momentive/comparison-table block.",
+    "show_in_rest": 0
+}

@@ -180,6 +180,7 @@ var n,t;n=this,t=function(){"use strict";var v="(prefers-reduced-motion: reduce)
 			easing:       'cubic-bezier(0.25, 1, 0.5, 1)',
 			rewind:       true,
 			drag:         true,
+			autoHeight:   true,
 			autoWidth:    true,
 			trimSpace:    'move',
 			breakpoints: {
@@ -338,6 +339,52 @@ var n,t;n=this,t=function(){"use strict";var v="(prefers-reduced-motion: reduce)
 			} );
 		}
 		sp.mount( { Intersection: window.splide.Extensions.Intersection } );
+
+		// Lock the slider wrapper height after mount so that Splide's
+		// post-transition layout recalculation (which briefly resizes the track)
+		// never changes the container height — which would cause absolutely-
+		// positioned arrows and pagination buttons (anchored with bottom:) to
+		// jump. Both min- and max-height are set so the wrapper can't grow or
+		// shrink; overflow:hidden on the wrapper clips any temporary track growth.
+		if ( ( which.classList.contains( 'testimonials-slider' ) &&  ! which.classList.contains( 'single-slide' ) ) ||
+		     which.classList.contains( 'news-slider' ) ) {
+			const lockHeight = () => {
+				const root = sp.root;
+				root.style.minHeight = '';
+				root.style.maxHeight = '';
+				requestAnimationFrame( () => {
+					const h = root.getBoundingClientRect().height + 'px';
+					root.style.minHeight = h;
+					root.style.maxHeight = h;
+				} );
+			};
+			lockHeight(); // slider is already mounted at this point
+			window.addEventListener( 'resize', lockHeight );
+		}
+
+		// For single-slide fade testimonial sliders, the rigid height lock above
+		// causes clipping when slides vary in height. Instead, hold a min-height
+		// on the outer .testimonials-wrapper equal to the active slide's height
+		// plus a small buffer. The buffer (~1.5rem) absorbs Splide's brief
+		// post-transition track recalculation so elements below the wrapper
+		// never stagger, while the absence of a max-height means no slide is
+		// ever clipped. The min-height is updated on each `moved` event so it
+		// always tracks the current slide.
+		if ( which.classList.contains( 'single-slide' ) &&
+		     which.classList.contains( 'testimonials-slider' ) ) {
+			const BUFFER_PX = 116; // ~1.5rem — must exceed the max recalc stagger
+			const wrapper   = which.closest( '.testimonials-wrapper' ) || which.parentElement;
+
+			const updateWrapperHeight = () => {
+				const activeSlide = which.querySelector( '.splide__slide.is-active' );
+				if ( ! activeSlide || ! wrapper ) return;
+				wrapper.style.minHeight = ( activeSlide.offsetHeight + BUFFER_PX ) + 'px';
+			};
+
+			sp.on( 'moved', updateWrapperHeight );
+			requestAnimationFrame( updateWrapperHeight ); // initial set after first layout
+			window.addEventListener( 'resize', updateWrapperHeight );
+		}
 	}
 
 

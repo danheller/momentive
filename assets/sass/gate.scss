@@ -143,6 +143,59 @@ ul.is-style-column-checks {
 	}
 }
 
+.is-style-mist {
+	background: var(--brand-color);
+	@media #{$medium-below} {
+		padding-top: 0 !important;
+	}
+	.wp-block-media-text {
+		display: grid;
+		grid-template-columns: 1fr;
+		grid-template-areas: "Image"
+		"Content";
+		figure.wp-block-media-text__media {
+			@include has-before;
+			border-radius: 0;
+			box-shadow: none;
+			grid-area: Image;
+			@media #{$medium-up} {
+				position: absolute;
+				right: 0;
+				top: 0;
+				height: 100%;
+				width: auto;
+			}
+			@media #{$medium-below} {
+				margin-left: calc(var(--wp--style--root--padding-right) * -1);
+				margin-right: calc(var(--wp--style--root--padding-right) * -1);
+				width: 100vw;
+				max-width: 100vw;
+			}
+			img {
+				height: 100%;
+				width: auto;
+			}
+			&:before {
+				background: linear-gradient( transparent, var(--brand-color) );				
+				height: 100%;
+				width: 100%;
+				@media #{$medium-up} {
+					background: linear-gradient( 90deg, var(--brand-color), transparent );				
+				}
+			}
+		}
+		.wp-block-media-text__content {
+			grid-area: Content;
+			position: relative;
+			z-index: 1;
+		}
+		@media #{$medium-up} {
+			grid-template-columns: repeat( 2, 1fr );
+			grid-template-areas: "Content Image";
+		}
+	}
+}
+
 /*--------------------------------------------------------------
  * Research-study chrome (fully-launched studies only)
  *

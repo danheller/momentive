@@ -1,0 +1,178 @@
+source,target,code,group
+/lp/givesmart-auction-mobile-bidding-rfp/,/solutions/fundraising-software/auction/,301,GiveSmart
+/lp/givesmart-auctions-events-pricing-demo/,/solutions/fundraising-software/auction/,301,GiveSmart
+/lp/givesmart-brand-core/,/products/givesmart/,301,GiveSmart
+/lp/givesmart-capital-campaign-software/,/solutions/fundraising-software/,301,GiveSmart
+/lp/givesmart-charity-auction-software-general/,/solutions/fundraising-software/auction/,301,GiveSmart
+/lp/givesmart-church-giving-pricing-demo/,/solutions/fundraising-software/online/,301,GiveSmart
+/lp/givesmart-church-online-giving-platform/,/solutions/fundraising-software/online/,301,GiveSmart
+/lp/givesmart-donation-forms-processing-pricing-demo/,/solutions/fundraising-software/form-building/,301,GiveSmart
+/lp/givesmart-donation-processing-platform/,/solutions/fundraising-software/online/,301,GiveSmart
+/lp/givesmart-exact-brand-core/,/products/givesmart/,301,GiveSmart
+/lp/givesmart-fundraising-event-software-gala/,/solutions/fundraising-software/event-management/,301,GiveSmart
+/lp/givesmart-fundraising-software-rfp/,/products/givesmart/,301,GiveSmart
+/lp/givesmart-giving-day-capital-campaign-pricing-demo/,/solutions/fundraising-software/,301,GiveSmart
+/lp/givesmart-giving-day-platform/,/solutions/fundraising-software/,301,GiveSmart
+/lp/givesmart-golf-outing-fundraising/,/solutions/fundraising-software/event-management/,301,GiveSmart
+/lp/givesmart-mobile-bidding-software/,/solutions/fundraising-software/auction/,301,GiveSmart
+/lp/givesmart-nonprofit-crowdfunding-platform/,/solutions/fundraising-software/peer-to-peer/,301,GiveSmart
+/lp/givesmart-nonprofit-ticketing-registration-optional/,/solutions/fundraising-software/ticketing/,301,GiveSmart
+/lp/givesmart-online-donation-form-software/,/solutions/fundraising-software/form-building/,301,GiveSmart
+/lp/givesmart-online-fundraising-platform-general/,/solutions/fundraising-software/,301,GiveSmart
+/lp/givesmart-p2p-online-fundraising-pricing-demo/,/solutions/fundraising-software/peer-to-peer/,301,GiveSmart
+/lp/givesmart-paddle-raise-live-event-giving/,/solutions/fundraising-software/event-management/,301,GiveSmart
+/lp/givesmart-peer-to-peer-fundraising-software/,/solutions/fundraising-software/peer-to-peer/,301,GiveSmart
+/lp/givesmart-procurement-vendor-selection/,/products/givesmart/,301,GiveSmart
+/lp/givesmart-recurring-donations-monthly-giving-non-church/,/solutions/fundraising-software/online/,301,GiveSmart
+/lp/givesmart-requirements-security-compliance/,/products/givesmart/,301,GiveSmart
+/lp/givesmart-silent-auction-software/,/solutions/fundraising-software/auction/,301,GiveSmart
+/lp/givesmart-sponsorship-management/,/solutions/fundraising-software/event-management/,301,GiveSmart
+/lp/givesmart-text-to-give-church/,/solutions/fundraising-software/text-to-donate/,301,GiveSmart
+/lp/givesmart-ticketing-registration-usecase/,/solutions/fundraising-software/ticketing/,301,GiveSmart
+/lp/givesmart-tithing-offering-software/,/solutions/fundraising-software/online/,301,GiveSmart
+/lp/mip-accounts-payable-purchasing/,/solutions/accounting-software/financial-management/,301,MIP Fund Accounting
+/lp/mip-allocations-restricted-funds/,/solutions/accounting-software/financial-management/,301,MIP Fund Accounting
+/lp/mip-association-accounting/,/solutions/association-management-software/accounting-financial/,301,MIP Fund Accounting
+/lp/mip-brand-core/,/products/mip-accounting/,301,MIP Fund Accounting
+/lp/mip-brand-core-phrase/,/products/mip-accounting/,301,MIP Fund Accounting
+/lp/mip-budgeting-forecasting/,/solutions/accounting-software/budget/,301,MIP Fund Accounting
+/lp/mip-fund-accounting-pricing/,/products/mip-accounting/,301,MIP Fund Accounting
+/lp/mip-fund-accounting-rfp/,/products/mip-accounting/,301,MIP Fund Accounting
+/lp/mip-fund-accounting-software/,/products/mip-accounting/,301,MIP Fund Accounting
+/lp/mip-government-fund-accounting/,/solutions/accounting-software/,301,MIP Fund Accounting
+/lp/mip-grant-accounting-software/,/solutions/accounting-software/,301,MIP Fund Accounting
+/lp/mip-grant-tracking-compliance/,/solutions/accounting-software/,301,MIP Fund Accounting
+/lp/mip-k-12-education-accounting/,/solutions/accounting-software/school/,301,MIP Fund Accounting
+/lp/mip-legacy-brand-sage-abila/,/mip-abila/,301,MIP Fund Accounting
+/lp/mip-mip-pricing-cost/,/products/mip-accounting/,301,MIP Fund Accounting
+/lp/mip-nonprofit-accounting-rfp/,/products/mip-accounting/,301,MIP Fund Accounting
+/lp/mip-nonprofit-accounting-software/,/solutions/accounting-software/nonprofit/,301,MIP Fund Accounting
+/lp/mip-procurement-vendor-selection/,/products/mip-accounting/,301,MIP Fund Accounting
+/lp/mip-reporting-audit/,/solutions/accounting-software/reporting/,301,MIP Fund Accounting
+/lp/mip-request-a-demo-category/,/request-a-demo/,301,MIP Fund Accounting
+/lp/mip-requirements-security-compliance/,/products/mip-accounting/,301,MIP Fund Accounting
+/lp/yourmembership-ams-pricing-demo/,/products/yourmembership-ams/,301,YourMembership
+/lp/yourmembership-ams-rfp/,/products/yourmembership-ams/,301,YourMembership
+/lp/yourmembership-association-management-software-ams/,/solutions/association-management-software/,301,YourMembership
+/lp/yourmembership-association-website-builder/,/solutions/association-management-software/membership-website-templates/,301,YourMembership
+/lp/yourmembership-brand-core/,/products/yourmembership-ams/,301,YourMembership
+/lp/yourmembership-career-center-job-board-associations/,/solutions/career-centers-software/job-board/,301,YourMembership
+/lp/yourmembership-chapter-committee-management/,/solutions/association-management-software/member-management/,301,YourMembership
+/lp/yourmembership-email-marketing-automation-associations/,/solutions/association-management-software/member-engagement/,301,YourMembership
+/lp/yourmembership-event-registration-associations/,/solutions/event-management-software/event-registration/,301,YourMembership
+/lp/yourmembership-legacy-brand-ym-yourmembership/,/products/yourmembership-ams/,301,YourMembership
+/lp/yourmembership-member-community-platform/,/solutions/community/,301,YourMembership
+/lp/yourmembership-member-database-crm/,/solutions/association-management-software/crm/,301,YourMembership
+/lp/yourmembership-member-portal-self-service/,/solutions/association-management-software/member-portal-and-e-commerce/,301,YourMembership
+/lp/yourmembership-member-renewal-automation/,/solutions/association-management-software/member-management/,301,YourMembership
+/lp/yourmembership-membership-dues-payments/,/solutions/association-management-software/member-portal-and-e-commerce/,301,YourMembership
+/lp/yourmembership-membership-management-software/,/solutions/association-management-software/member-management/,301,YourMembership
+/lp/yourmembership-membership-software-pricing-demo/,/products/yourmembership-ams/,301,YourMembership
+/lp/yourmembership-membership-software-rfp/,/products/yourmembership-ams/,301,YourMembership
+/lp/yourmembership-phrase-brand-core/,/products/yourmembership-ams/,301,YourMembership
+/lp/yourmembership-requirements-security-integrations/,/products/yourmembership-ams/,301,YourMembership
+/lp/yourmembership-vendor-selection-procurement/,/products/yourmembership-ams/,301,YourMembership
+/lp/yourmembership-yourmembership-pricing-cost/,/products/yourmembership-ams/,301,YourMembership
+/lp/nimbleams-ams-pricing-demo/,/products/nimble-ams/,301,Nimble AMS
+/lp/nimbleams-ams-rfp/,/products/nimble-ams/,301,Nimble AMS
+/lp/nimbleams-association-crm-salesforce/,/solutions/association-management-software/crm/,301,Nimble AMS
+/lp/nimbleams-association-management-software-ams/,/solutions/association-management-software/,301,Nimble AMS
+/lp/nimbleams-association-software-rfp/,/products/nimble-ams/,301,Nimble AMS
+/lp/nimbleams-brand-core/,/products/nimble-ams/,301,Nimble AMS
+/lp/nimbleams-event-management-associations/,/solutions/association-management-software/events/,301,Nimble AMS
+/lp/nimbleams-legacy-brand-nimble-ams/,/products/nimble-ams/,301,Nimble AMS
+/lp/nimbleams-membership-dues-billing/,/solutions/association-management-software/member-portal-and-e-commerce/,301,Nimble AMS
+/lp/nimbleams-membership-management-software/,/solutions/association-management-software/member-management/,301,Nimble AMS
+/lp/nimbleams-nimble-ams-pricing-cost/,/products/nimble-ams/,301,Nimble AMS
+/lp/nimbleams-phrase-brand-core/,/products/nimble-ams/,301,Nimble AMS
+/lp/nimbleams-request-a-demo-ams/,/request-a-demo/,301,Nimble AMS
+/lp/nimbleams-requirements-security-integrations/,/products/nimble-ams/,301,Nimble AMS
+/lp/nimbleams-salesforce-ams-salesforce-native-ams/,/products/nimble-ams/,301,Nimble AMS
+/lp/nimbleams-vendor-selection-procurement/,/products/nimble-ams/,301,Nimble AMS
+/lp/netforum-ams-pricing-demo/,/products/netforum-ams/,301,netFORUM
+/lp/netforum-ams-rfp/,/products/netforum-ams/,301,netFORUM
+/lp/netforum-association-crm-member-database/,/solutions/association-management-software/crm/,301,netFORUM
+/lp/netforum-association-management-software-ams/,/solutions/association-management-software/netforum-ams/,301,netFORUM
+/lp/netforum-association-software-rfp/,/products/netforum-ams/,301,netFORUM
+/lp/netforum-brand-core/,/products/netforum-ams/,301,netFORUM
+/lp/netforum-brand-core-phrase/,/products/netforum-ams/,301,netFORUM
+/lp/netforum-event-management-associations/,/solutions/association-management-software/events/,301,netFORUM
+/lp/netforum-legacy-brand-avectra-netforum/,/products/netforum-ams/,301,netFORUM
+/lp/netforum-marketplace-services/,/solutions/association-management-software/professional-services/,301,netFORUM
+/lp/netforum-member-portal-community/,/solutions/association-management-software/member-portal-and-e-commerce/,301,netFORUM
+/lp/netforum-membership-dues-billing/,/solutions/association-management-software/member-portal-and-e-commerce/,301,netFORUM
+/lp/netforum-membership-management-software/,/solutions/association-management-software/member-management/,301,netFORUM
+/lp/netforum-netforum-pricing-cost/,/products/netforum-ams/,301,netFORUM
+/lp/netforum-request-a-demo-ams/,/request-a-demo/,301,netFORUM
+/lp/netforum-requirements-security-integrations/,/products/netforum-ams/,301,netFORUM
+/lp/netforum-vendor-selection-procurement/,/products/netforum-ams/,301,netFORUM
+/lp/pathlms-association-member-training-lms/,/solutions/learning-management-software/associations/,301,Path LMS
+/lp/pathlms-brand-core/,/products/path-lms/,301,Path LMS
+/lp/pathlms-certifications-ce-tracking/,/solutions/certification-management/,301,Path LMS
+/lp/pathlms-compliance-training-lms/,/solutions/learning-management-software/,301,Path LMS
+/lp/pathlms-corporate-training-lms/,/solutions/learning-management-software/,301,Path LMS
+/lp/pathlms-course-authoring-scorm/,/solutions/learning-management-software/course-creation/,301,Path LMS
+/lp/pathlms-customer-training-lms/,/solutions/learning-management-software/,301,Path LMS
+/lp/pathlms-learning-management-system-lms/,/solutions/learning-management-software/,301,Path LMS
+/lp/pathlms-lms-pricing-demo/,/products/path-lms/,301,Path LMS
+/lp/pathlms-lms-rfp/,/products/path-lms/,301,Path LMS
+/lp/pathlms-multi-tenant-portals/,/solutions/learning-management-software/,301,Path LMS
+/lp/pathlms-partner-training-lms/,/solutions/learning-management-software/,301,Path LMS
+/lp/pathlms-pathlms-pricing-cost/,/products/path-lms/,301,Path LMS
+/lp/pathlms-reporting-analytics/,/solutions/learning-management-software/analytics/,301,Path LMS
+/lp/pathlms-request-a-demo-lms/,/request-a-demo/,301,Path LMS
+/lp/pathlms-requirements-security-integrations/,/products/path-lms/,301,Path LMS
+/lp/pathlms-single-sign-on-integrations/,/path-lms-integrations/,301,Path LMS
+/lp/pathlms-training-platform-rfp/,/products/path-lms/,301,Path LMS
+/lp/pathlms-vendor-selection-procurement/,/products/path-lms/,301,Path LMS
+/lp/aptify-ams-pricing-demo/,/products/aptify/,301,Aptify
+/lp/aptify-ams-rfp/,/products/aptify/,301,Aptify
+/lp/aptify-aptify-pricing-cost/,/products/aptify/,301,Aptify
+/lp/aptify-association-crm-member-database/,/solutions/association-management-software/crm/,301,Aptify
+/lp/aptify-association-management-software-ams/,/solutions/association-management-software/,301,Aptify
+/lp/aptify-association-software-rfp/,/products/aptify/,301,Aptify
+/lp/aptify-brand-core/,/products/aptify/,301,Aptify
+/lp/aptify-event-management-associations/,/solutions/association-management-software/events/,301,Aptify
+/lp/aptify-member-portal-community/,/solutions/association-management-software/member-portal-and-e-commerce/,301,Aptify
+/lp/aptify-membership-dues-billing/,/solutions/association-management-software/member-portal-and-e-commerce/,301,Aptify
+/lp/aptify-membership-management-software/,/solutions/association-management-software/member-management/,301,Aptify
+/lp/aptify-phrase-brand-core/,/products/aptify/,301,Aptify
+/lp/aptify-request-a-demo-ams/,/request-a-demo/,301,Aptify
+/lp/aptify-requirements-security-integrations/,/products/aptify/,301,Aptify
+/lp/aptify-vendor-selection-procurement/,/products/aptify/,301,Aptify
+/lp/givesmart/,/products/givesmart/,301,Fix double redirect
+/lp/mip/,/products/mip-accounting/,301,Fix double redirect
+/lp/pathlms/,/products/path-lms/,301,Fix double redirect
+/lp/yourmembership/,/products/yourmembership-ams/,301,Fix double redirect
+/lp/expologic-event-badge-printing/,/solutions/event-management-software/check-in-and-badging/,301,404 today  redirect anyway
+/lp/expologic-online-event-registration/,/solutions/event-management-software/event-registration/,301,404 today  redirect anyway
+/lp/expologic-session-attendance-tracking/,/solutions/event-management-software/attendee-tracking/,301,404 today  redirect anyway
+/lp/expologic-tradeshow-lead-retrieval/,/solutions/event-management-software/lead-capture/,301,404 today  redirect anyway
+/lp/expologic/,/solutions/event-management-software/,301,404 today  redirect anyway
+/lp/givesmart-auctions-events-pricing-demo/a-form_confirmation.html,/solutions/fundraising-software/auction/,301,404 today  redirect anyway
+/lp/givesmart-demo/,/products/givesmart/,301,404 today  redirect anyway
+/lp/givesmart-online-donation-form-software/a-form_confirmation.html,/solutions/fundraising-software/form-building/,301,404 today  redirect anyway
+/lp/givesmart-online-fundraising-platform-general/a-form_confirmation.html,/solutions/fundraising-software/,301,404 today  redirect anyway
+/lp/givesmart-peer-to-peer-fundraising-software/a-form_confirmation.html,/solutions/fundraising-software/peer-to-peer/,301,404 today  redirect anyway
+/lp/givesmart-pricing/,/products/givesmart/,301,404 today  redirect anyway
+/lp/givesmart-ticketing-registration-usecase/a-form_confirmation.html,/solutions/fundraising-software/ticketing/,301,404 today  redirect anyway
+/lp/givesmart/ac-form_confirmation.html,/products/givesmart/,301,404 today  redirect anyway
+/lp/givesmart/ad-form_confirmation.html,/products/givesmart/,301,404 today  redirect anyway
+/lp/givesmart/ad.html,/products/givesmart/,301,404 today  redirect anyway
+/lp/givesmart/w-form_confirmation.html,/products/givesmart/,301,404 today  redirect anyway
+/lp/mip-accounting-demo/,/products/mip-accounting/,301,404 today  redirect anyway
+/lp/mip-association-accounting/a-form_confirmation.html,/solutions/association-management-software/accounting-financial/,301,404 today  redirect anyway
+/lp/mip-budgeting-forecasting/a-form_confirmation.html,/solutions/accounting-software/budget/,301,404 today  redirect anyway
+/lp/mip-fund-accounting-software/c-form_confirmation.html,/products/mip-accounting/,301,404 today  redirect anyway
+/lp/mip/d-form_confirmation.html,/products/mip-accounting/,301,404 today  redirect anyway
+/lp/mip/d.html,/products/mip-accounting/,301,404 today  redirect anyway
+/lp/mip/g.html,/products/mip-accounting/,301,404 today  redirect anyway
+/lp/pathlms/e-form_confirmation.html,/products/path-lms/,301,404 today  redirect anyway
+/lp/pathlms/h-form_confirmation.html,/products/path-lms/,301,404 today  redirect anyway
+/lp/volunteer-matters/,/products/volunteermatters/,301,404 today  redirect anyway
+/lp/yourmembership/c-form_confirmation.html,/products/yourmembership-ams/,301,404 today  redirect anyway
+/lp/yourmembership/c.html,/products/yourmembership-ams/,301,404 today  redirect anyway
+/lp/zero-cost-ym-tips/,/products/yourmembership-ams/,301,404 today  redirect anyway
+/lp/cobalt-ams-vs-protech/,/products/cobalt-ams/,301,Competitor / versus  destination TBD
+/lp/nimble-ams-vs-fonteva/,/products/nimble-ams/,301,Competitor / versus  destination TBD
+/lp/givesmart-vs-handbid/a.html,/products/givesmart/,301,Competitor / versus  destination TBD

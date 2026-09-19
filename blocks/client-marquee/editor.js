@@ -61,6 +61,7 @@
 							value:    mode,
 							options:  [
 								{ label: 'Marquee (auto-scroll)',  value: 'marquee' },
+								{ label: 'Static row (no scroll)', value: 'static'  },
 								{ label: 'Grid (static)',          value: 'grid'    },
 							],
 							onChange: function ( v ) { setAttributes( { mode: v } ); },
@@ -73,10 +74,12 @@
 							onChange: function ( v ) { setAttributes( { twoRow: v } ); },
 						} ),
 
-						mode === 'marquee' && el( ToggleControl, {
-							label:    'Fade edges',
+						( mode === 'marquee' || mode === 'static' ) && el( ToggleControl, {
+							label:    mode === 'static' ? 'Fade right edge' : 'Fade edges',
 							checked:  showMask,
-							help:     'Fades logos in and out at the left and right edges.',
+							help:     mode === 'static'
+								? 'Fades logos out on the right to imply more exist beyond the frame.'
+								: 'Fades logos in and out at the left and right edges.',
 							onChange: function ( v ) { setAttributes( { showMask: v } ); },
 						} ),
 
@@ -170,7 +173,7 @@
 						el( 'strong', null, 'Client Marquee' ),
 						el( 'p', null,
 							'Up to ' + count + ' logos · ' +
-							( mode === 'grid' ? 'grid' : ( twoRow ? 'two-row marquee' : 'marquee' ) ) +
+							( mode === 'grid' ? 'grid' : mode === 'static' ? 'static row' : ( twoRow ? 'two-row marquee' : 'marquee' ) ) +
 							' · preview on the front end'
 						),
 					),

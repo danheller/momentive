@@ -59,6 +59,15 @@
 	vertical-align: top;
 }
 
+.svg-icon.heading-block {
+	width: 2.25rem;
+	height: 2.25rem;
+	svg {
+		width: 2.25rem;
+		height: 2.25rem;
+	}
+}
+
 /* ── Shape backgrounds ─────────────────────────────────────────────────────
    Shapes are rendered as ::before pseudo-elements so the SVG can sit above.
    ───────────────────────────────────────────────────────────────────────── */

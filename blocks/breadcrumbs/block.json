@@ -1,6 +1,6 @@
 {
     "name": "momentive/breadcrumbs",
-    "title": "Breadcrumbs",
+    "title": "Momentive Breadcrumbs",
 	"apiVersion": 3,
     "description": "Displays a breadcrumb trail for the current page or post.",
     "category": "momentive",

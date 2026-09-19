@@ -8,7 +8,8 @@
  *  - IntersectionObserver fires once per block when it enters the viewport.
  *  - requestAnimationFrame drives the eased counter increment.
  *  - Integer stats use toLocaleString for thousands separators (1,000s).
- *  - Decimal stats preserve one decimal place throughout the animation.
+ *  - Decimal stats preserve the same number of decimal places as the target
+ *    throughout the animation (e.g. 1.09 stays 2 decimal places, not 1).
  */
 
 /**
@@ -21,18 +22,31 @@ function easeOutCubic( t ) {
 }
 
 /**
+ * Count the decimal places in a number's string representation.
+ *
+ * @param {number} n
+ * @returns {number}
+ */
+function decimalPlaces( n ) {
+	const s   = n.toString();
+	const dot = s.indexOf( '.' );
+	return dot === -1 ? 0 : s.length - dot - 1;
+}
+
+/**
  * Format a number mid-animation, matching the final display format.
  *
- * @param {number}  value     — current animated value
- * @param {boolean} isInteger — whether the target is a whole number
+ * @param {number} value    — current animated value
+ * @param {number} decimals — decimal places in the target (0 = integer)
  * @returns {string}
  */
-function formatValue( value, isInteger ) {
-	if ( isInteger ) {
+function formatValue( value, decimals ) {
+	if ( decimals === 0 ) {
 		return Math.round( value ).toLocaleString( 'en-US' );
 	}
-	// One decimal place for values like 35.5, 6.4
-	return value.toFixed( 1 );
+	// Preserve the same number of decimal places as the target
+	// (e.g. 1.09 → 2 places; 35.5 → 1 place)
+	return value.toFixed( decimals );
 }
 
 /**
@@ -43,7 +57,7 @@ function formatValue( value, isInteger ) {
 function animateStat( block ) {
 	const targetNumber  = parseFloat( block.dataset.statNumber  ?? 0 );
 	const duration      = parseInt(   block.dataset.animationDuration ?? 1800, 10 );
-	const isInteger     = block.dataset.statInteger === 'true';
+	const decimals      = decimalPlaces( targetNumber );
 
 	const numberEl = block.querySelector( '.impact-stat__number' );
 	if ( ! numberEl ) return;
@@ -58,13 +72,13 @@ function animateStat( block ) {
 		const eased    = easeOutCubic( progress );
 		const current  = eased * targetNumber;
 
-		numberEl.textContent = formatValue( current, isInteger );
+		numberEl.textContent = formatValue( current, decimals );
 
 		if ( progress < 1 ) {
 			requestAnimationFrame( step );
 		} else {
 			// Snap to exact final value (avoids floating-point drift)
-			numberEl.textContent = formatValue( targetNumber, isInteger );
+			numberEl.textContent = formatValue( targetNumber, decimals );
 		}
 	}
 
@@ -84,10 +98,10 @@ if ( blocks.length > 0 ) {
 
 	const setFinalValue = ( block ) => {
 		const targetNumber = parseFloat( block.dataset.statNumber ?? 0 );
-		const isInteger    = block.dataset.statInteger === 'true';
+		const decimals     = decimalPlaces( targetNumber );
 		const numberEl     = block.querySelector( '.impact-stat__number' );
 		if ( numberEl ) {
-			numberEl.textContent = formatValue( targetNumber, isInteger );
+			numberEl.textContent = formatValue( targetNumber, decimals );
 		}
 	};
 

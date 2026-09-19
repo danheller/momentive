@@ -62,6 +62,7 @@ momentive/
 │   ├── resources.php           Cross-CPT "Resources" query layer (momentive_get_resource_post_types(), momentive_query_resources_for_solution()) + /momentive/v1/resources REST route
 │   ├── resource-relevance.php  AI-assisted per-child-Solution relevance tagging (Anthropic API) — feeds resources.php's direct-match tier
 │   ├── swoop-heading-cleanup.php  Surgical &nbsp; strip inside is-style-has-swoop headings at save time (regex-scoped, not a full parse_blocks()/serialize_blocks() round-trip)
+│   ├── clients.php             Clients/Partners CPT + admin logo column
 │   ├── custom-menu-order.php
 │   └── disable-comments.php
 │
@@ -102,7 +103,7 @@ Do not edit files in `assets/css/` directly. Separate stylesheets:
 | `splide.css` | Slider library | Always (global) |
 | `solutions.css` | Solution slide cards | Conditional via `momentive_content_has_block()` |
 | `testimonial.css` | Testimonial cards | Conditional |
-| `gate.css` | Gated whitepaper layout | Conditional |
+| `gate.css` | Gated whitepaper/toolkit layout | Conditional — whitepapers always; `toolkit` singles where `toolkit_type === 'standard'` (enqueued by `inc/toolkits.php`; handle registered by `whitepapers.php`, not re-registered) |
 | `solutions-dark.css` | Dark-mode Solution color-token overrides | Conditional via `dark_mode` ACF field — see the Solutions CPT section |
 | `pages/{slug}.css` | One-off styling for a single rebuilt Page | Conditional, per-page — see below |
 
@@ -287,6 +288,31 @@ Both consolidated into `people`. Migrations preserved in `migrations/` (see belo
 
 > **Operational note:** `/people/{slug}/` returns 404 until rewrite rules are flushed (the CPT's rewrite is registered but WP only compiles rules on flush). After any change to the `people` rewrite slug, re-save **Settings → Permalinks** once, or rely on the version-stamped one-time `flush_rewrite_rules()` in `people.php` (bump the stamp to re-trigger). Don't flush on every `init` — it's expensive.
 
+### `client` (Clients / Partners) (`inc/clients.php`)
+
+Data-store-only CPT — no public URLs, no archive. Used to power the `momentive/client-marquee` block (logo marquee and logo grids). Registered with `public => false`, `show_ui => true`, `show_in_rest => true` (REST access is required for the Query Loop block and block editor filter dropdowns).
+
+- Supports: `title` (client/company name), `thumbnail` (full-color logo as featured image)
+- Taxonomies: `category` (solution/industry scoping, same hierarchy as other CPTs) + `post_tag` (free-form: product associations, context flags like "homepage")
+- ACF fields (Client Settings): `logo_mono` (image — separate monochrome version; CSS `grayscale()` isn't used because it doesn't produce consistent luminance across varied source colors), `client_url` (URL — used to link logos)
+- Admin list "Logo" column: shows the full-size featured image (`object-fit: contain`, no cropping) with fallback to `logo_mono` if no featured image is set.
+- Rewrite: `false` — no public URLs, no rewrite rules needed.
+
+### `who-we-serve` (`inc/who-we-serve.php`)
+
+Industry/market-segment pages for the "Who We Serve" section. Each post represents one segment Momentive serves (e.g. Healthcare & Medical, Associations, Government).
+
+- URL: `/who-we-serve/{slug}/`
+- Archive: `/who-we-serve/` — reserved but no template yet; archive design is on hold pending a design discussion
+- Supports: title, editor, excerpt, thumbnail, revisions
+- Taxonomy: `category` (shared solution-scoped categories, for potential future filtering)
+- Archive stylesheet: `assets/css/who-we-serve.css` (compiled from `assets/sass/who-we-serve.scss`), conditionally enqueued via `is_post_type_archive('who-we-serve')`
+- ACF fields: none yet
+
+**Stub-post redirect.** Many industry posts exist only to populate the archive card grid and have no singular page content yet. A `template_redirect` hook automatically redirects any singular `who-we-serve` request to the archive when `post_content` is empty or contains only the trivial blank-paragraph block WordPress adds on first open. The redirect is a 302 (temporary) and stops firing as soon as real body content is saved — no editor toggle needed.
+
+**Design decision note.** This was initially categorized as "migrate as pages, not a CPT" when the scope was unclear. Revised to a CPT after reviewing a Figma redesign that implied 20+ items with excerpts and featured images, and the likelihood of a filtered Query Loop archive — both of which require posts, not pages.
+
 ### Solution ↔ category term relationship
 
 Products, testimonials, and FAQs are organized via built-in `category` taxonomy terms that are children of a "Solutions" parent category. Each category term has an ACF `related_solution` field (post_object → solutions CPT). Helper functions in `solutions.php`:
@@ -376,6 +402,32 @@ Every custom block is a self-contained folder under `blocks/{block-name}/`. The 
 - **ACF field groups** are defined in the ACF UI and version-controlled via `acf-json/` local JSON (ACF auto-writes the JSON on save). Location rule: `block == momentive/{name}`. Render reads fields with `get_field()`; renders nothing on the front end when empty; shows a `.is-placeholder` div in the editor (`$is_preview`).
 - **Typed signatures.** PHP uses typed returns (`: void`, `: array`, `: int`) and `??`/`?:` — valid on this stack even if a linter flags them.
 
+**`register_block_type()` first argument must be the path to `block.json`, not the block name string.** Passing `'momentive/my-block'` (the string name) skips `block.json` entirely — WordPress never reads the title, description, keywords, or category, so the block is unsearchable and unfindable in the inserter. Always pass `get_template_directory() . '/blocks/my-block/block.json'` (for JS-registered blocks with a custom `render_callback`) or `__DIR__` (for ACF blocks where `block.php` *is* the render template and lives in the block folder). Both cause WordPress to read `block.json` from the right location.
+
+**Named PHP helper functions in `render.php` cause fatal redeclaration errors** when a page contains more than one instance of the block — `render.php` is `require`d once per block, so named functions declared inside it are declared multiple times. Always define per-render helpers as closures assigned to local variables:
+
+```php
+// ✗ Fatal on second block instance
+function momentive_my_helper( array $item ): string { ... }
+
+// ✓ Correct — closure is local to this require, no global name collision
+$helper = function ( array $item ): string { ... };
+```
+
+**Use `filemtime()` for editor script versions**, not `wp_get_theme()->get('Version')`. The theme version only changes on a full theme release; a `filemtime()` call on the JS file auto-busts the browser cache whenever `editor.js` is saved, so changes are always picked up immediately in the editor:
+
+```php
+wp_register_script(
+    'momentive-my-block-editor',
+    get_template_directory_uri() . '/blocks/my-block/editor.js',
+    [ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components' ],
+    filemtime( get_template_directory() . '/blocks/my-block/editor.js' ),
+    true
+);
+```
+
+**`useBlockProps()` is required for block selectability in the editor.** A block whose `edit` function returns a `Fragment` or bare `ServerSideRender` without a `useBlockProps()` wrapper has no DOM element for the editor to attach selection/click handling to — clicking the block does nothing. Always wrap the edit return in `el( 'div', useBlockProps(), ... )`.
+
 **ACF block render gotcha (learned the hard way on linked-products):** an ACF block needs its field keys present in the inline `data` object in the block comment, or ACF can't bind the block's fields and the block renders **blank on the front end while still working in the editor preview**. When emitting ACF blocks programmatically (migrations, patterns), include the `{"name":...,"data":{"field_key":"value",...},"mode":"preview"}` scaffold. Also: inside an FSE template, blocks render **outside the main query loop**, so `get_the_ID()` is unreliable for resolving the host post — use the `$post_id` ACF passes into the render template instead.
 
 ### No-build blocks (plain JS)
@@ -387,11 +439,12 @@ Every custom block is a self-contained folder under `blocks/{block-name}/`. The 
 | `momentive/post-byline` | Author photo, name, last-updated date (only when >24h after publish), reading time (`ceil(words/220)`). Falls back to WP author if ACF field empty. |
 | `momentive/post-cta-button` | Renders the CTA button in the blog post hero. Resolution order: (1) per-post `cta_button` ACF link field override; (2) `blog_hero_button` Link field on the post's solution category term; (3) `site_wide_blog_hero_button` Link field on the Blog Settings options page. Outputs nothing if all three are empty — safe to include unconditionally in templates. Logic lives in `momentive_resolve_post_cta_button()` in `block.php`. |
 | `momentive/resource-filters` | AJAX filter + sort bar for archives. Proximity-targets adjacent Query Loop (no ID needed). Load More replaces pagination. REST endpoint map in `filters.js`. When more than one `post_type` checkbox is active, `filters.js` calls the `/momentive/v1/resources` route (`inc/resources.php`) instead of a core `/wp/v2/{type}` endpoint, so results from several post types merge, sort, and paginate correctly — a single selected type still hits core's endpoint directly. |
-| `momentive/table-of-contents` | Parses H2/H3, sticky, scroll-spy. Collapses when list >50% viewport height. Expand/collapse state in `sessionStorage`. |
+| `momentive/table-of-contents` | Parses H2/H3, sticky, scroll-spy. Collapses when list >50% viewport height. Expand/collapse state in `sessionStorage`. **Supports multiple instances per page** (e.g. toolkit posts with two sidebars split around a full-width block): `toc.js` uses `querySelectorAll('.toc-block')` to find all instances; per-instance toggle/collapse/sessionStorage logic runs independently, while smooth-scroll click handlers and scroll-spy are wired across all instances simultaneously, with active state mirrored on matching links in every instance. Requires the `.toc-block` class on the rendered wrapper — verify `render.php` emits it if scroll offset stops working on a post with two TOC blocks. |
 | `momentive/social-share` | Copy link (clipboard API + `execCommand` fallback), LinkedIn, X, Facebook. Popups use constrained window. |
 | `momentive/icon-shuffle` | Animated icon grid. |
 | `momentive/testimonial` | Renders a testimonial card. Integrates with Query Loop. |
 | `momentive/product-marquee` | Two auto-scrolling rows (Splide AutoScroll). Row 1 scrolls left, row 2 right. Pauses on hover. Pulls from Products CPT; filtered to `active-product` type via `momentive_product_marquee_query_args` hook. Wordmark image fallback when no logo image is set. |
+| `momentive/client-marquee` | Scrolling marquee **or** static grid of client/partner logos queried from the `client` CPT. **Marquee:** pure CSS `@keyframes` animation (no Splide) — PHP outputs each logo set twice, `translateX(-50%)` moves exactly one full set width for a seamless loop. Duration auto-scales with logo count (~3.5s/logo) to maintain consistent scroll speed. Optional two-row layout splits logos 50/50, second row reverses direction via `animation-direction: reverse`. Edge fade mask is a `mask-image` linear-gradient, togglable off via "Fade edges" option. **Grid:** CSS `auto-fit` grid. **Both modes:** `logoVariant` chooses monochrome (`logo_mono` ACF field, falls back to featured image) or full-color (featured image). `fadedLogos` reduces opacity to ~40% matching the legacy site's muted treatment. `showName` adds a CSS `::after` overlay via `data-name` attribute showing the org name on hover. `grayscaleHover` (grid only) applies `filter: grayscale(1)` by default, revealing full color on hover — intended for partner/directory grids using color logos. Editor shows a static placeholder (not SSR) because block CSS doesn't load inside the editor canvas. CSS is conditionally enqueued via `momentive_content_has_block()` + `is_post_type_archive('solutions')`. |
 | `momentive/product-solution-tabs` | Tabbed grid of products grouped by Solution. Tabs derived automatically from `get_solutions_with_products()` — no manual curation per instance. Deep-linkable via URL hash. Mobile dropdown with "All" option. Enqueuing checks both `momentive_content_has_block()` and `is_post_type_archive('product')`. |
 | `momentive/hubspot-form` | ACF block. Two modes: standard embed (paste embed code), and two-step (email capture inline → full form in modal). Modal appended to `document.body` to avoid stacking context issues with sticky nav. **Form resolution order:** (1) block-level `hubspot_embed_code` field if set; (2) post-level form fields via `momentive_resolve_webinar_form()` — so the correct form surfaces automatically when a webinar transitions from upcoming to on-demand. The legacy `form_source` select field was removed; the block now auto-detects. |
 | `momentive/back-link` | ACF block. A back-navigation link with configurable label and URL (fields: `label`, `url`). Used in webinar post content as the first block in the left column. Renders nothing when both fields are empty. |
@@ -518,6 +571,32 @@ Key patterns:
 
 ---
 
+## Landing page header / footer
+
+Some posts (landing pages, partner referral pages, event-specific pages) need a simplified header (logo only, no megamenu) and/or a simplified footer, matching the legacy site's landing page treatment.
+
+**Mechanism (`inc/landing-page.php`):** a `render_block` filter intercepts `core/template-part` blocks by slug (`header` / `footer`) and replaces their rendered output with the landing pattern when the current post has the corresponding ACF field set. This approach is intentionally robust to Site-Editor customization: the real production template parts have been edited and saved to the DB (which overrides the file), so hooking on the pattern slug inside them is unreliable — the template-part-level hook works regardless of the template part's internal structure.
+
+**ACF field group — "Landing Page Settings"** (create in ACF UI, location: any CPT that needs it):
+
+| Field | Type | Effect |
+|---|---|---|
+| `landing_header` | true/false | Replaces the header template part with `momentive/header-landing` |
+| `landing_footer` | true/false | Replaces the footer template part with `momentive/footer-landing` |
+
+**Landing patterns** — editable directly in `patterns/`:
+
+| Pattern file | Slug | Notes |
+|---|---|---|
+| `patterns/header-landing.php` | `momentive/header-landing` | Logo only, centered, `site-header simple` class. These patterns cannot be edited in the Site Editor (they show as locked theme patterns); edit the PHP file directly. |
+| `patterns/footer-landing.php` | `momentive/footer-landing` | Logo + copyright + policy links + social icons, `site-footer simple` class. Same edit-in-file constraint. |
+
+**`get_queried_object_id()` is required here.** `get_field()` without an explicit post ID uses `get_the_ID()` internally, which returns 0 inside FSE template parts (outside the main query loop). Both helper functions (`momentive_is_landing_header()`, `momentive_is_landing_footer()`) pass `get_queried_object_id()` explicitly — same gotcha documented for ACF render templates.
+
+**The announcement bar is intentionally not suppressed** on landing pages — the legacy site shows it on landing pages too.
+
+---
+
 ## Megamenu architecture
 
 Flat WordPress Navigation block in the header + separate FSE template parts (`parts/megamenu-*.html`) per panel. Navigation items trigger panel swaps via JS. Key behaviors:
@@ -529,18 +608,11 @@ Flat WordPress Navigation block in the header + separate FSE template parts (`pa
 
 ---
 
-## Blocked/unregistered native blocks
+## Native blocks that share names with custom blocks
 
-To avoid ambiguity with custom equivalents, these native blocks are unregistered on every page:
+`momentive/accordion`, `momentive/tabs`, and `momentive/breadcrumbs` previously conflicted with native WordPress equivalents. The fix is title-based disambiguation — the custom blocks are titled "Momentive Accordion," "Momentive Tabs," and "Momentive Breadcrumbs" in their `block.json` files, making them distinct in the inserter without suppressing the native versions.
 
-- `core/details`
-- `core/accordion`, `core/accordion-item`, `core/accordion-heading`, `core/accordion-panel`
-- `core/icon`
-
-Three-pronged removal approach (required because standard methods aren't reliable for these):
-1. `allowed_block_types_all` filter
-2. `block_editor_settings_all` filter on `__unstableBlockDefinitions`
-3. `wp.blocks.unregisterBlockType()` in `wp.domReady` (polls until block types are registered, then unregisters)
+An earlier three-pronged unregistration approach (`allowed_block_types_all`, `block_editor_settings_all`, and `wp.blocks.unregisterBlockType()` in `wp.domReady`) was removed because it was unreliable and because native accordion (`core/details`) turned out to be useful for complex nested-block cases the custom accordion doesn't handle.
 
 ---
 
@@ -602,6 +674,7 @@ Field groups are created and edited in the ACF UI. ACF automatically writes a JS
 | Category Settings | `taxonomy == category` | `related_solution` (post_object → solutions), `blog_hero_button` (link — button shown in blog post hero for posts in this category; read by `momentive_resolve_post_cta_button()`) |
 | Blog Settings | `options_page == momentive-blog-settings` | `site_wide_blog_hero_button` (link — site-wide fallback hero button shown on all blog posts with no category-specific button set) |
 | HubSpot Form | `block == acf/hubspot-form` | `hubspot_embed_code` (textarea — block-level override; leave empty to use post-level form fields), `two_step` (true/false). The former `form_source` select was removed; form origin is now auto-detected. |
+| Landing Page Settings | any CPT (per field group location rules) | `landing_header` (true_false — swaps header template part to `momentive/header-landing`), `landing_footer` (true_false — swaps footer template part to `momentive/footer-landing`). See "Landing page header / footer" section. |
 | Post Settings | `post_type == post` | `breadcrumb_title`, `cta_button` (link), `post_author_ref` (post_object → `people`, restricted to `author` role), `hero_image` |
 | Person Settings | `post_type == people` | `job_position`, `linkedin_url`, `first_name`, `last_name`, `linked_user` (legacy/unused after byline reversal — confirm before removing) |
 | User Settings | `user_form == all` | `linked_person` (post_object → `people`, restricted to `author` role; **return format: Post Object**) |
@@ -847,6 +920,22 @@ Both were previously undetectable from a single hand-rebuilt reference page comp
 - **`report-rebuild-progress.php`** — classifies every Solutions post as rebuilt/not-rebuilt from live post data. `momentive_rebuild_report_classify()` checks for real `<!-- wp: -->` block content *before* checking legacy Elementor meta (an earlier ordering produced false negatives), and strips a lone default empty-paragraph block (`MOMENTIVE_REBUILD_TRIVIAL_EMPTY_BLOCK` — the block the editor silently adds to any blank post on first open/save) before checking for real content, so a post that was opened once but never actually rebuilt isn't miscounted as "rebuilt" (a real false-positive caught mid-review). `migrate-solutions.php` duplicates this same trivial-empty-block check (`MOMENTIVE_SOL_TRIVIAL_EMPTY_BLOCK`) for its own already-rebuilt guard, since the two are independent `wp eval-file` scripts.
 - **`report-impact-stat-usage.php`** — see the `momentive/impact-stat` deprecation gotcha under Custom blocks above.
 
+### Fundraising Thermometer plugin (`migrations/momentive-thermometer/`)
+
+A standalone WordPress plugin (not a CPT migration) reviewed and cleaned up in the course of the rebuild. It lives in `migrations/` pending installation on the rebuilt site. To install: copy the folder to `wp-content/plugins/momentive-thermometer/` and activate.
+
+**What it does:** renders a configurable fundraising thermometer graphic via the `[donation_thermometer]` shortcode. Visitors can download the graphic as a JPEG (free, anonymous) or a transparent PNG (gated behind a contact form). PNG downloads are sent to HubSpot as contacts. All downloads are logged to the DB.
+
+**Architecture:**
+- `momentive-thermometer.php` — main include; JPEG log handler (`momentive_thermometer_log_jpeg`); PNG submission handler (`momentive_thermometer_submit`); shared `momentive_thermometer_rate_limit()` helper (5 requests/hour per IP via transients)
+- `admin/settings.php` — HubSpot Private App Token, "update existing contacts" toggle, and Logo URL override; admin menu nested under **Tools**; `momentive_thermometer_logo_url()` helper (reads admin option → falls back to `get_theme_mod('custom_logo')` → empty); HubSpot AJAX send handler (`momentive_thermometer_send_to_hubspot`)
+- `admin/submissions-list.php` — paginated submissions table; CSV export with formula-injection escaping; modal detail view built with DOM methods (no `innerHTML` on user data); JPEG rows show `—` in Name/Email columns
+- `admin/hubspot-logs.php` — paginated HubSpot API call log
+- `includes/database.php` — `momentive_thermometer_create_tables()` (two tables: `wp_momentive_thermometer_submissions`, `wp_momentive_thermometer_hubspot_logs`); `momentive_thermometer_export_csv()` with `momentive_thermometer_csv_escape()`; `momentive_thermometer_log_hubspot_submission()` (includes `phone` and `demo_requested`)
+- `shortcodes/donation-thermometer/` — enqueues assets only on pages that contain the shortcode (`has_shortcode()`); uses the UMD build of `modern-screenshot` (`dist/index.umd.js`) — **not** the ESM build, which doesn't expose `window.modernScreenshot`; inline status messages replace `alert()` calls
+
+**Logo on the thermometer image:** set a URL in **Tools → Thermometer → Logo URL** to override the default. Filterable via `apply_filters('momentive_thermometer_logo_url', $url)`.
+
 ---
 
 ## Known limitations / to-do
@@ -878,7 +967,7 @@ Both were previously undetectable from a single hand-rebuilt reference page comp
 **Gated content (registration form — no upcoming/on-demand lifecycle)**
 Whitepapers are done. Remaining gated types follow the same pattern (form inline in block data, gated vs. not-gated layout variant) and can be built from the whitepaper migration as a template:
 - `guide` (Guides & Research)
-- `toolkit`
+- `toolkit` — CPT registered (`inc/toolkits.php`). Two layout variants distinguished by `toolkit_type` ACF field: `standard` (card grid of bundled webinars/templates) and `buyers-guide` (accordion sections). `gate.css` conditionally enqueued on `standard` singles (handle registered by `whitepapers.php`, enqueued-only in `toolkits.php`). **Post-gate resource sections use a block pattern approach** (freeform native blocks), not `momentive/solution-resources` — because the legacy asset hub links directly to PDFs (not post permalinks) and some items have no corresponding posts at all. Migration of existing buyer's guide posts is in progress (hand-built block markup).
 - `infographic`
 - `product-overview` — see below; same gated-content family, not a special case
 
@@ -904,7 +993,7 @@ Folded into the `video` CPT — see Videos above.
 - Reviews ✓ Complete
 
 **Migrate as pages, not CPTs**
-- Industries — these are effectively pages; rebuild as standard `page` posts
+- ~~Industries~~ — revised; now a CPT (`who-we-serve`) — see above
 
 **Fold into patterns, retire the CPT**
 - Award Recipients — 4 posts built for one page (`/bring-on-better-awards/`); content goes into a block pattern
@@ -918,5 +1007,6 @@ Still present in legacy admin; each needs a keep / replace / remove decision:
 - Rank Math SEO — keep, or replace with Yoast?
 - Site Configuration, Product Settings, Solution Settings — review what these control
 - Crocoblock — legacy page-builder dependency; retire once migration is complete
-- SEO Sheets, Publish Press Future, Capabilities, Site Documentation, Maintenance Reports, Thermometer — evaluate
+- SEO Sheets, Publish Press Future, Capabilities, Site Documentation, Maintenance Reports — evaluate
+- Thermometer — reviewed and cleaned up; see `migrations/momentive-thermometer/` below
 - 500 Designs Toolkit — folding into the new theme

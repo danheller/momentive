@@ -18,12 +18,14 @@
             },
             "choices": {
                 "standard": "Standard (webinar \/ template bundle)",
-                "buyers-guide": "Buyer’s Guide (accordion sections in the editor)"
+                "buyers-guide": "Buyer’s Guide (accordion sections in the editor)",
+                "chaptered": "Chaptered (accordion sections in the editor)"
             },
             "default_value": "standard",
             "return_format": "value",
             "multiple": 0,
             "allow_null": 0,
+            "allow_in_bindings": 1,
             "ui": 1,
             "ajax": 0,
             "placeholder": "",
@@ -78,5 +80,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1788976037
+    "modified": 1789755732
 }
