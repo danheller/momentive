@@ -9,12 +9,17 @@
  *                 get_the_ID() is outside the main query loop)
  */
 
-// Read presenters from the host webinar post, not from a block-level field.
-$presenters = get_field( 'presenters', $post_id );
+// Two-tier resolver: block-level override → post-level Webinar Settings field.
+// Existing blocks have no block_presenters value, so they always fall through
+// to the post-level field — no behavior change for previously-added blocks.
+$block_presenters = get_field( 'block_presenters' ); // block-level, no $post_id
+$presenters       = ! empty( $block_presenters )
+	? $block_presenters
+	: get_field( 'presenters', $post_id );
 
 if ( empty( $presenters ) || ! is_array( $presenters ) ) {
 	if ( $is_preview ) {
-		echo '<p style="padding:1.5rem;text-align:center;color:#888;">Assign presenters in the Webinar Settings panel to see them here.</p>';
+		echo '<p style="padding:1.5rem;text-align:center;color:#888;">Select presenters via the block sidebar, or assign them in Webinar Settings to populate this block.</p>';
 	}
 	// Render nothing on the front end — the block self-hides.
 	return;

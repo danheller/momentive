@@ -159,8 +159,37 @@ add_action( 'wp_enqueue_scripts', function() {
 		wp_get_theme()->get( 'Version' )
 	);
 
+	wp_register_style(
+		'momentive-series',
+		get_template_directory_uri() . '/assets/css/series.css',
+		[ 'momentive' ],
+		filemtime( get_template_directory() . '/assets/css/series.css' )
+	);
+
+	wp_register_script(
+		'momentive-series',
+		get_template_directory_uri() . '/assets/js/series.js',
+		[],
+		filemtime( get_template_directory() . '/assets/js/series.js' ),
+		true
+	);
+
 	if ( is_singular( 'webinar' ) ) {
-		wp_enqueue_style( 'momentive-gate' );	
+		wp_enqueue_style( 'momentive-gate' );
+
+		// Series-specific styles + toggle JS — only on webinar series posts.
+		if ( momentive_webinar_is_series( get_queried_object_id() ) ) {
+			wp_enqueue_style( 'momentive-series' );
+			wp_enqueue_script( 'momentive-series' );
+
+			// Handwritten font for the scribble annotation.
+			wp_enqueue_style(
+				'font-reenie-beanie',
+				'https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap',
+				[],
+				null
+			);
+		}
 	}
 	if ( is_singular( 'webinar' ) || is_post_type_archive( 'webinar' ) || is_page( 'resources' ) ) {
 		wp_enqueue_style( 'momentive-webinar' );
@@ -260,6 +289,9 @@ add_filter( 'body_class', function( array $classes ): array {
 		$status    = momentive_webinar_status( get_the_ID() );
 		$classes[] = 'single-webinar';
 		$classes[] = 'webinar-' . $status; // 'webinar-upcoming' | 'webinar-on-demand'
+		if ( momentive_webinar_is_series( get_queried_object_id() ) ) {
+			$classes[] = 'is-series';
+		}
 	}
 	return $classes;
 } );

@@ -155,7 +155,7 @@ if ( $filter_solution ) {
 // tag filter — otherwise we'd have no basis for a query at all.
 if ( ! $solution_id && ! $filter_category && empty( $filter_tags ) ) {
 	if ( ! empty( $is_preview ) ) {
-		echo '<div class="momentive-block-placeholder"><strong>Solution Resources</strong><p>Choose a Solution above, set a Category or Tag Filter, or place this block on a Solution page.</p></div>';
+		echo '<div class="momentive-block-placeholder"><strong>Solution Resources</strong><p>Load resources automatically based on a solution, category, or tag. (If added to a solution post, the current solution is selected by default.)</p></div>';
 	}
 	return;
 }

@@ -1,0 +1,249 @@
+@use 'config' as *;
+
+/*--------------------------------------------------------------
+ * Webinar Series — series.scss
+ * Compiled to assets/css/series.css
+ * Conditionally enqueued on singular webinar posts where is_series = true.
+--------------------------------------------------------------*/
+
+/* ── Hero / header ─────────────────────────────────────────── */
+
+.single-webinar.is-series {
+
+}
+
+/* ── Session cards ─────────────────────────────────────────── */
+
+
+/* ── Session date column ───────────────────────────────────── */
+
+.wp-block-columns .wp-block-column.session-date-col {
+	gap: .5rem;
+}
+
+.momentive-webinar-presenters {
+	max-width: 100%;
+	font-size: var(--wp--preset--font-size--small);
+	padding: 0;
+	margin: 0;
+
+	.momentive-webinar-presenters__name {
+		font-size: var(--wp--preset--font-size--regular);
+	}
+	.momentive-webinar-presenters__heading {
+		display: none;
+	}
+	.momentive-webinar-presenters__photo img {
+		width: 3.25rem;
+		height: 3.25rem;
+	}
+}
+
+.session-card.is-open {
+	.momentive-webinar-presenters {
+		border-top: 1px solid var(--menu-border-color);	
+		padding: var(--wp--preset--spacing--x-small) 0;
+		transition: padding .3s ease;
+	}
+}
+
+.session-title, :root :where(.is-layout-constrained) .wp-block-heading.session-title {
+	margin-bottom: 0;
+}
+
+/* ── Collapsible session expandable sections ───────────────── */
+// .session-expandable is placed on any block that should hide/show with
+// the Read more toggle. Tags (.session-tags) sit between expandable
+// sections and are intentionally excluded — they always stay visible.
+// JS wraps each .session-expandable's children in a .session-expandable-inner
+// div so the grid-template-rows trick can animate height without a hard-coded
+// max-height value.
+
+.session-expandable {
+	display: grid;
+	grid-template-rows: 0fr;
+	transition: grid-template-rows .3s ease;
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+
+	> .session-expandable-inner {
+		overflow: hidden;
+		// Small top padding materialises only when the section is open,
+		// so closed sections leave no gap.
+		padding-top: 0;
+		transition: padding-top .3s ease;
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+
+	.session-card.is-open & {
+		grid-template-rows: 1fr;
+
+		> .session-expandable-inner {
+//			padding-top: var(--wp--preset--spacing--small);
+		}
+	}
+}
+
+.session-card ul li::marker {
+	color: var(--accent-color);
+}
+
+/* ── Category / topic tags ─────────────────────────────────── */
+
+.session-tags {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: start;
+	gap: .375rem;
+	.session-tag {
+		display: inline-block;
+		padding: .25rem .75rem;
+		border-radius: 2rem;
+		background: #E1DBF9; //var(--wp--preset--color--superlight-accent);
+		color: var(--text-color);
+		font-size: var(--wp--preset--font-size--small);
+		text-decoration: none;
+		white-space: nowrap;
+		margin-bottom: 1.75rem;
+	}
+}
+
+/* ── Read more / Read less toggle ──────────────────────────── */
+
+.session-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: .25rem;
+	margin-top: var(--wp--preset--spacing--x-small);
+	background: none;
+	border: none;
+	padding: 0;
+	font-size: var(--wp--preset--font-size--regular);
+	font-weight: 600;
+
+	cursor: pointer;
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	transition: text-decoration-color .15s;
+	a {
+		@include has-after;
+		background: none;
+		color: var(--secondary-color);
+		&:after {
+			border-right:  .1rem solid currentColor;
+			border-bottom: .1rem solid currentColor;
+			width:  .5rem;
+			height: .5rem;
+			transition: transform .3s, border-color .3s;
+			transform: rotate(45deg);
+			transform-origin: 70% 70%;
+			top: 1.125rem;
+			right: .625rem;
+		}
+		&:hover {
+			background: none;
+			color: color-mix(in srgb, var(--button-background), black 20%);
+		}
+		
+		@media (prefers-reduced-motion: reduce) {
+			&::after { transition: none; }
+		}
+		
+		&[aria-expanded=true] {
+			&:after {
+				transform: rotate(-135deg);
+			}
+		}
+	}
+}
+
+/* ── Series schedule section ───────────────────────────────── */
+
+.series-schedule {
+	.series-note {
+		text-align: center;
+		font-style: italic;
+		color: var(--wp--preset--color--secondary);
+		margin-bottom: var(--wp--preset--spacing--medium);
+	}
+}
+
+
+/* ── Scribble note (handwritten annotation near form) ──────── */
+
+.scribble-note {
+	font-family: 'Reenie Beanie', cursive;
+	font-size: 1.625rem;
+	font-style: italic;
+	line-height: 1.2;
+	color: var(--accent-color);
+	position: absolute;
+	bottom: -1rem;
+	left: -6rem;
+	margin: 0;
+	pointer-events: none;
+	width: 7.5rem;
+	z-index: 1;
+	line-height: .9;
+	transform: rotate( -4deg );
+	height: 0;
+	letter-spacing: -0.04em;
+	// The curved arrow sits above the text, pointing up-right toward the form
+	&::before {
+		content: '';
+		display: block;
+		position: absolute;
+		bottom: 100%;
+		right: 2rem;
+		width: 23px;
+		height: 55px;
+		background: url('../images/curved-arrow-right.svg') no-repeat center / contain;
+	}
+
+	// Hidden on narrow screens — the form stacks and positioning breaks
+	@media #{$medium-below} {
+		display: none;
+	}
+}
+
+body.single {
+	.wp-block-column.post-sidebar {
+		border-radius: none;
+		border: none;
+		background: none;	
+		box-shadow: none;
+		padding: 0;
+		overflow: visible;
+	}
+	.signup-form {
+		@include has-before;
+		@include has-after;	
+		@include rounder;
+		border: 1px solid var(--menu-border-color);
+		background: var(--superlight-accent-color);	
+		box-shadow: var(--wp--preset--shadow--card);
+		padding: 1.5rem;
+		overflow: visible;
+		&.has-flare {
+			&:before {
+				top: -1.125rem;
+				right: -1.375rem;
+				width: 2rem;
+				height: 3rem;
+				background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMSIgaGVpZ2h0PSI0OSIgdmlld0JveD0iMCAwIDMxIDQ5IiBmaWxsPSJub25lIj48cGF0aCBkPSJNMTkuMTIwMyAyNS44MDg0QzE3LjkzNDkgMjYuNDEwMyAxNi40ODcxIDI1LjkzNzYgMTUuODg1MiAyNC43NTIyQzE1LjI4MzQgMjMuNTY2OCAxNS43NTYxIDIyLjExOSAxNi45NDE1IDIxLjUxNzFMMjMuMzc4NCAxOC4yNDg4QzI0LjU2MzggMTcuNjQ3IDI2LjAxMTcgMTguMTE5NyAyNi42MTM1IDE5LjMwNTFDMjcuMjE1NCAyMC40OTA1IDI2Ljc0MjcgMjEuOTM4MyAyNS41NTczIDIyLjU0MDJMMTkuMTIwMyAyNS44MDg0Wk0yMS4xNTI5IDQyLjU2MDhMMjguMTg2MSA0NC4xOTM5QzMxLjMxMDUgNDQuOTE5MiAzMC4yMjE4IDQ5LjYwOCAyNy4wOTYgNDguODc5OEwyMC4wNjQyIDQ3LjI0OTZDMTYuOTM4MyA0Ni41MjE0IDE4LjAyODUgNDEuODM1NCAyMS4xNTI5IDQyLjU2MDhaTTQuNjE2MzIgOS45OTEzOEM0LjA5NjQ4IDExLjIxMjMgMi42ODM2MSAxMS43ODI3IDEuNDU4NDggMTEuMjYxNEMwLjIzNzU2IDEwLjc0MTYgLTAuMzI5OTc1IDkuMzI3MjUgMC4xODg0NTYgOC4xMDM1N0wzLjAyMTYyIDEuNDY0NTVDMy41NDAwMiAwLjI0MDc4NCA0Ljk1NDMzIC0wLjMyNjc1MiA2LjE3NTE3IDAuMTkzMTIzQzcuNDAwMzggMC43MTQzNjkgNy45Njc5MSAyLjEyODY4IDcuNDQ4MDQgMy4zNDk1Mkw0LjYxNjMyIDkuOTkxMzhaIiBmaWxsPSIjMDA3OEZGIj48L3BhdGg+PC9zdmc+);
+			}
+		}
+	}
+}
+
+.post-layout .post-content .wp-block-button {
+	width: fit-content;
+	&.is-style-outline a {
+		background: var(--light-color);
+	}
+}

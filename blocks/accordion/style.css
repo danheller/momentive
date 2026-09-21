@@ -20,6 +20,9 @@
 	width: 100%;
 }
 
+:root :where(.is-layout-flow) > .momentive-accordion {
+	margin-top: 0;
+}
 
 
 /* ── Item ──────────────────────────────────────────────────────────────────── */

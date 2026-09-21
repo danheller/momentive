@@ -4,11 +4,16 @@ body {
 	overflow-x: clip;
 }
 
-.guide-intro .toc-block {
-	background: var(--light-color);
-	border: 1px solid var(--menu-border-color);
-	.toc-link.is-active {
-		color: var(--text-color);
+guide-intro {
+	.toc-block {
+		background: var(--light-color);
+		border: 1px solid var(--menu-border-color);
+		.toc-link.is-active {
+			color: var(--text-color);
+		}
+	}
+	.post-sidebar {
+		align-self: start;
 	}
 }
 
@@ -57,6 +62,10 @@ body {
 
 .wp-block-accordion-heading {
 	font-size: var(--wp--preset--font-size--medium);
+}
+
+:root :where(.is-layout-constrained) .wp-block-accordion-heading {
+	margin-bottom: 0;
 }
 
 .wp-block-accordion-heading__toggle:hover .wp-block-accordion-heading__toggle-title {

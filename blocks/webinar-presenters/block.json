@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "acf/webinar-presenters",
 	"title": "Webinar Presenters",
-	"description": "Lists all presenters assigned to this webinar. Reads from the Webinar Settings \"Presenters\" field — no per-block selection needed. Heading auto-pluralizes; hides itself when no presenters are assigned.",
+	"description": "Lists presenters for this webinar or session. Block-level override: select specific people in the block sidebar to override the post-level Webinar Settings field. Leave the block field empty to use Webinar Settings (default for all existing blocks). Heading auto-pluralizes; hides itself when no presenters are assigned.",
 	"category": "momentive",
 	"icon": "groups",
 	"keywords": [ "presenters", "speakers", "people", "webinar" ],

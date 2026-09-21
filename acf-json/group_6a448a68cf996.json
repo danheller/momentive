@@ -3,6 +3,28 @@
     "title": "Webinar Presenters Block Settings",
     "fields": [
         {
+            "key": "field_6b20abc000001",
+            "label": "Presenters (block override)",
+            "name": "block_presenters",
+            "aria-label": "",
+            "type": "relationship",
+            "instructions": "Select presenters for this specific block. Leave empty to use the presenters assigned in Webinar Settings.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [ "people" ],
+            "taxonomy": "",
+            "filters": [ "search" ],
+            "return_format": "object",
+            "min": "",
+            "max": "",
+            "elements": [ "featured_image" ]
+        },
+        {
             "key": "field_6a448a69ebb4b",
             "label": "Layout",
             "name": "layout",

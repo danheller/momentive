@@ -108,8 +108,9 @@
 	const panels    = document.querySelectorAll( '.megamenu-panel' );
 	const container = document.querySelector( '.megamenu-panels' );
 	
-	// Pending open timer — cancelled if the cursor leaves before it fires.
+	// Pending open/close timers — cancelled when the cursor reverses direction.
 	let openTimer = null;
+	let closeTimer = null;
 	
 	function openPanel( name ) {
 		if ( window.innerWidth < 1024 ) return;
@@ -153,8 +154,19 @@
 		openTimer = null;
 	}
 	
+	function scheduleClose() {
+		clearTimeout( closeTimer );
+		closeTimer = setTimeout( closeAll, 150 );
+	}
+
+	function cancelClose() {
+		clearTimeout( closeTimer );
+		closeTimer = null;
+	}
+
 	function closeAll() {
-		cancelOpen(); // prevent a delayed open from firing after close
+		cancelOpen();  // prevent a delayed open from firing after close
+		cancelClose(); // prevent a re-entrant scheduled close
 		panels.forEach(   p => p.classList.remove( 'is-open' ) );
 		navItems.forEach( n => n.setAttribute( 'aria-expanded', 'false' ) );
 		if ( container ) container.style.height = '';
@@ -194,7 +206,10 @@
 		if ( ! e.target.closest( '.site-header' ) ) closeAll();
 	} );
 	
-	document.querySelector( '.site-header' )?.addEventListener( 'mouseleave', closeAll );
+	// Delay close when the cursor leaves the header so brief exits don't collapse
+	// the panel (e.g. overshooting the nav bar slightly on the way to a panel link).
+	document.querySelector( '.site-header' )?.addEventListener( 'mouseleave', scheduleClose );
+	document.querySelector( '.site-header' )?.addEventListener( 'mouseenter', cancelClose );
 	
 	// Arrow keys within an open panel move between focusable items.
 	container?.addEventListener( 'keydown', e => {

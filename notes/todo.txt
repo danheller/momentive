@@ -2,12 +2,11 @@ To do:
 
 	Solutions: Add logos as clients
 	Resource Center: filter on/off behavior
-	Landing Pages: move over
 	Animated GIFs: convert to WebM
 	Backfill content additions and changes since 9/1
-	Who we serve pages: archive update, add associations from Figma
 	Custom event series design
-	Featured block on Blog archive
+	Featured block on Blog archive, resources
+
 - missing accordion content on healthcare, associations who we serve
 
 
@@ -18,6 +17,9 @@ Done:
 	Conference hub healthcare page (example)
 	Menu: Dynamic/feed blocks
 	Partners: Add logos at bottom
+	Landing Pages: move over
+	Who we serve pages: archive update, add associations from Figma
+	Assign blog posts to Heather Noll
 
 	Site configuration screen ideas
 	- Show a summary view of post types – how many posts are in each one, etc.
