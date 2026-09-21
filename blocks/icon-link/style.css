@@ -164,6 +164,13 @@
 	color: var(--dark-color);
 }
 
+.iq.menu-sidebar {
+	.icon-link:hover,
+	.icon-link:focus-visible {
+		background-color: var(--extralight-accent-color);
+	}
+}
+
 /* -----------------------------------------------------------------------
    Hover corner arc
    ----------------------------------------------------------------------- */

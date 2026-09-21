@@ -1181,6 +1181,12 @@ figure {
 	&:has(.megamenu-panel[data-menu=products].is-open) {
 		background: var(--light-color);
 	}
+	&:has(.megamenu-panel[data-menu=solutions].is-open) {
+		background: linear-gradient(to right,
+			color-mix(in oklab, var(--superlight-accent-color) 50%, white) calc(50% - (var(--wp--style--global--content-size) * 0.2)), var(--light-color) calc(50% - (var(--wp--style--global--content-size) * 0.2))
+		);
+	}
+
 }
 
 .megamenu-panel {
