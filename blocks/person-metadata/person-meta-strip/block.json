@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "acf/person-meta-strip",
+	"title": "Person Meta Strip",
+	"description": "Credentials, specialization, previous role, and founded — shown below the name on author pages. Renders nothing when all four fields are empty.",
+	"category": "theme",
+	"icon": "id-alt",
+	"keywords": [ "person", "credentials", "certifications", "meta", "specialization" ],
+	"supports": {
+		"align": false,
+		"mode": false,
+		"jsx": false
+	},
+	"acf": {
+		"mode": "preview",
+		"renderCallback": "momentive_render_person_meta_strip"
+	}
+}

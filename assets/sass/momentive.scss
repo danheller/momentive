@@ -984,6 +984,12 @@ figure {
 		}
 		.menu-sidebar {
 			display: none;
+			&.iq {
+				@include round;
+				display: block;
+				background: var(--superlight-accent-color);
+				margin-bottom: var(--wp--preset--spacing--x-small);
+			}
 		}
 		&__primary, &__secondary {
 			display: flex;
@@ -1257,7 +1263,7 @@ figure {
 			padding-bottom: .5rem;
 		}
 		.columns-2 {
-			gap: 0 1rem;
+			gap: .25rem 1rem;
 		}
 		&[data-menu=products], &[data-menu=solutions] {
 			.wp-block-column {

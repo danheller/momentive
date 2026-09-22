@@ -324,6 +324,61 @@ add_action( 'restrict_manage_posts', function ( $post_type ) {
 } );
 
 /**
+ * "Posts by this author" Query Loop.
+ *
+ * Apply class "author-posts-loop" to a Query Loop block to restrict it to
+ * published posts where post_author_ref equals the current queried person.
+ * Used on the single-people template to list that author's blog posts.
+ */
+add_filter( 'query_loop_block_query_vars', function ( array $query, array $block ): array {
+	if ( empty( $block['attrs']['className'] ) ||
+		 ! str_contains( $block['attrs']['className'], 'author-posts-loop' ) ) {
+		return $query;
+	}
+
+	$person_id = get_queried_object_id();
+	if ( ! $person_id ) {
+		return $query;
+	}
+
+	$query['post_type']  = 'post';
+	$query['meta_query'] = [ [ 'key' => 'post_author_ref', 'value' => $person_id ] ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+	return $query;
+}, 10, 2 );
+
+
+/**
+ * "Meet other writers" Query Loop.
+ *
+ * Apply class "other-writers-loop" to a Query Loop block to show published
+ * People posts with the author role, excluding the current person.
+ * Used on the single-people template to surface other contributors.
+ */
+add_filter( 'query_loop_block_query_vars', function ( array $query, array $block ): array {
+	if ( empty( $block['attrs']['className'] ) ||
+		 ! str_contains( $block['attrs']['className'], 'other-writers-loop' ) ) {
+		return $query;
+	}
+
+	$query['post_type'] = 'people';
+	$query['tax_query'] = [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+		[
+			'taxonomy' => 'person_role',
+			'field'    => 'slug',
+			'terms'    => 'author',
+		],
+	];
+
+	$person_id = get_queried_object_id();
+	if ( $person_id ) {
+		$query['post__not_in'] = [ $person_id ];
+	}
+
+	return $query;
+}, 10, 2 );
+
+
+/**
  * Apply the role filter to the People query.
  */
 add_filter( 'parse_query', function ( $query ) {
