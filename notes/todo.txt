@@ -3,12 +3,7 @@ To do:
 	Solutions: Add logos as clients
 	Resource Center: filter on/off behavior
 	Animated GIFs: convert to WebM
-	Backfill content additions and changes since 9/1
-	Custom event series design
 	Featured block on Blog archive, resources
-
-- missing accordion content on healthcare, associations who we serve
-
 
 
 Done:
@@ -20,9 +15,10 @@ Done:
 	Landing Pages: move over
 	Who we serve pages: archive update, add associations from Figma
 	Assign blog posts to Heather Noll
+	Custom event series design
+	Backfill content additions and changes since 9/1
 
 	Site configuration screen ideas
-	- Show a summary view of post types – how many posts are in each one, etc.
 	- For some post types, reveal and break down the data in useful ways.
 		- For products and solutions, could show the accent color(s) and allow them to be changed from this screen (could also show the colors from the post type list screen)
 		- Solutions and products have an "order" field that could be rearranged here. 
@@ -31,63 +27,4 @@ Done:
 	- Could provide a summary view of patterns, making it easy to see which posts use them
 	- Could provide a way to track down, query, or visualize where meta fields are used? Maybe this would be more useful in the current site, as the rebuilt site makes ACF fields less byzantine
 	- The current site configuration screens are the only entrypoint to certain options like the homepage featured resource or the "featured blog posts" on the blog archive. These should be editable from the place where they're located too, but the site configuration screen could expose them in a dashboard-like view, providing an interface some people may be more comfortable with using.
-	- During the rebuild, a bar / pie / gantt chart showing progress, a roadmap of what's coming, and identifying gaps and issues would be handy. Not sure where this data would come from, though.
 
-
-Custom post types still to be migrated 
-
-
-These look like gated content, like webinars but for a PDF or something else:
-	- Whitepapers
-	- Guides & Research
-	- Toolkits
-	- Infographics
-	- Product Overviews
-		- Own CPT, gated like whitepapers/infographics — a Post Object field to the linked product drives the permalink (/products/{slug}/overview/) instead of the legacy nested URL.
-		- See notes/product-overview-reference-sheet.md for the full field map, permalink design, and the "assets" recording findings.
-	- Videos
-		- Only three posts
-		- No form, just a "watch now" button
-		- Example: https://momentivesoftware.com/videos/mip-dashboards-financial-reporting/
-
-These look like pages, which don't need to be custom post types:
-	- Industries
-	
-These can/should go away:
-	- Assets (folding into other post types)
-	- Clients (has been renamed "Clients (To be removed)" on the current site)
-
-
-Other ones, to be determined
-	
-	- Events (?)
-	- Videos
-	- Interactive Tools
-	- Video Testimonials (combine with testimonials?)
-	- Landing Pages
-	- Integrations
-	- Donation Examples (?)
-	- Reviews
-	- Award Recipients (this is a post type with four posts that was built for one page: https://momentivesoftware.com/bring-on-better-awards/ - fold and use patterns)
-
-Other things from the current dashboard menu that haven't been migrated
-	- Site Configuration
-	- Product Settings
-	- Solution Settings
-	- Rank Math SEO (keep or replace with Yoast?)
-	- SEO Sheets
-	- Publish Press Future
-	- Capabilities (?)
-	- Crocoblock (?)
-	- Site Documentation
-	- Maintenance Reports
-	- Thermometer (?)
-	- 500 Designs Toolkit (folding)
-	
-
-Questions for Colleen (or for a project manager):
-
-	- Is the order of solutions and products (in places like the products page and the megamenu) intentional or arbitrary? Should that order be used consistently?
-	- Do we think each product should/will always belong under one solution? 
-	- Is MomentiveIQ going to remain a solution, or go under products?
-	- Product overview pages are currently nested under the old solution-nested product locations. Should those move under /products/?

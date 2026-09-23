@@ -180,7 +180,7 @@
    Hover corner arc
    ----------------------------------------------------------------------- */
 
-.decorative-background .icon-link::after {
+.icon-link::after {
 	content: '';
 	position: absolute;
 	inset: 0;

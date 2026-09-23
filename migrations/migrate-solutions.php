@@ -103,8 +103,9 @@ const MOMENTIVE_SOL_FK_BACKGROUND_IMAGE = 'field_6a1e02ffae915';
 const MOMENTIVE_SOL_FK_CARD_LABEL       = 'field_6a20b62df882b';
 
 // acf/hubspot-form block field keys (block-level embed override + two-step toggle).
-const MOMENTIVE_SOL_FK_HUBSPOT_EMBED   = 'field_6a2873ba3bf87';
-const MOMENTIVE_SOL_FK_HUBSPOT_TWOSTEP = 'field_6a35626f3a11b';
+const MOMENTIVE_SOL_FK_HUBSPOT_EMBED    = 'field_6a2873ba3bf87';
+const MOMENTIVE_SOL_FK_HUBSPOT_TWOSTEP  = 'field_6a35626f3a11b';
+const MOMENTIVE_SOL_FK_HUBSPOT_REDIRECT = 'field_6b2873ba3bf90'; // redirect_to_thank_you
 
 // momentive/solution-resources block field keys (group_6a7c1e2f4a001).
 const MOMENTIVE_SOL_FK_RESOURCES_COUNT = 'field_6a7c1e324a003';
@@ -1641,8 +1642,9 @@ function momentive_sol_demo_form_block( array $legacy, array $attach_map, int $p
 	// whitepapers via patch-whitepaper-hubspot-forms.php. Confirmed broken
 	// on a real already-migrated post (Daniel 2026-07-22).
 	$hs_data = array(
-		MOMENTIVE_SOL_FK_HUBSPOT_EMBED   => $embed,
-		MOMENTIVE_SOL_FK_HUBSPOT_TWOSTEP => $two_step,
+		MOMENTIVE_SOL_FK_HUBSPOT_EMBED    => $embed,
+		MOMENTIVE_SOL_FK_HUBSPOT_TWOSTEP  => $two_step,
+		MOMENTIVE_SOL_FK_HUBSPOT_REDIRECT => '1',
 	);
 	$hs_attrs = momentive_sol_json( array( 'name' => 'acf/hubspot-form', 'data' => $hs_data, 'mode' => 'preview' ) );
 

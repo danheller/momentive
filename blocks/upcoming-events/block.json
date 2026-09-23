@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/upcoming-events",
+	"title": "Momentive Upcoming Events",
+	"category": "momentive",
+	"description": "Shows upcoming webinars and product overview demos sorted by date, queried across both post types by future webinar_date.",
+	"keywords": [ "upcoming", "webinar", "events", "demo", "product overview" ],
+	"supports": {
+		"anchor": true,
+		"html": false
+	},
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	}
+}

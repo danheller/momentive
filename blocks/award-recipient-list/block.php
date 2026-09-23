@@ -246,13 +246,13 @@ if ( ! function_exists( 'momentive_award_recipient_list_render' ) ) {
 
 						<?php if ( $description ) : ?>
 						<div class="arl-card__description">
-							<?php echo wp_trim_words( wp_strip_all_tags( $description ), 30, '…' ); ?>
+							<?php echo $description; /* wp_trim_words( wp_strip_all_tags( $description ), 30, '…' );*/ ?>
 						</div>
 						<?php endif; ?>
 
 						<?php if ( $read_more_url ) : ?><div class="read-more chevron">
 						<a href="<?php echo esc_url( $read_more_url ); ?>">
-							Read more
+							Read the spotlight
 						</a></div>
 						<?php endif; ?>
 					</div>

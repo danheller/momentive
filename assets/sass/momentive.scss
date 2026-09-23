@@ -1229,7 +1229,7 @@ figure {
 	}
 	&[data-menu=solutions] .columns-2 {
 		grid-template-rows: repeat(5, auto);  // ceil(15 / 3)
-		grid-auto-flow: column;	
+		grid-auto-flow: column;
 	}
 	.columns-3 {
 		grid-template-columns: repeat(3, 1fr);
@@ -1255,10 +1255,13 @@ figure {
 		border-radius: .5rem;
 		padding: .5rem;
 	}
+	.read-more {
+		text-align: right;
+	}
 	// On short viewports (13" laptops, small browser windows) the panels can grow
 	// tall enough to leave no room below for the cursor to escape without closing
 	// the menu. Compress vertical rhythm to keep the bottom of the panel clear.
-	@media (max-height: 50rem) {
+	@media (max-height: 800px) {
 		a.icon-link {
 			padding-top: .325rem;
 			padding-bottom: .325rem; // was .5rem each side — saves ~14px across 10 items
@@ -2782,6 +2785,27 @@ body.home {
 			transform: scale(1.05);
 		}
 	}
+	
+	&:has(.blended-hero-image) {
+		position: initial;
+		.page-header {
+			position: relative;
+			z-index: 1;
+			.wp-block-acf-hubspot-form {
+				margin: 0;
+			}
+		}
+		.blended-hero-image {
+			@media #{$medium-up} {
+				position: absolute;
+				top: 0;
+				right: 0;
+				width: 52vw;
+				height: auto;
+				border-radius: 0;
+			}
+		}
+	}	
 }
 
 .hero-background {
@@ -3389,6 +3413,7 @@ body.home {
 .featured-blogs {
 	.columns-3 {
 		gap: 3rem 1.5rem;
+		padding-left: 0;
 		@media #{$medium-below} {
 			grid-template-columns: 1fr;
 		}
@@ -3397,7 +3422,8 @@ body.home {
 		}
 		
 		@media #{$large-up} {
-			.wp-block-post:first-child {
+			grid-template-columns: repeat(3, 1fr);
+			.wp-block-post:first-child, .featured-resource-block {
 				grid-column: 1 / span 3;
 				.story-card {
 					display: grid;

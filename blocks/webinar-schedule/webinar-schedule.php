@@ -58,9 +58,26 @@ if ( $date_raw ) {
 	}
 }
 
+/**
+ * Convert an ACF time_picker value (H:i:s or H:i) to 12-hour format (g:i a).
+ * Returns the original string unchanged if it can't be parsed.
+ *
+ * @param string $raw Raw time value from ACF.
+ * @return string Formatted 12-hour time, e.g. "1:00 pm".
+ */
+$format_time = function ( string $raw ): string {
+	// Try H:i:s first (ACF default), then H:i as a fallback.
+	$dt = DateTime::createFromFormat( 'H:i:s', $raw )
+		?: DateTime::createFromFormat( 'H:i', $raw );
+	return $dt ? $dt->format( 'g:i a' ) : $raw;
+};
+
 $time_display = '';
 if ( $time_start ) {
-	$time_display = $time_end ? "{$time_start} – {$time_end}" : $time_start;
+	$start_fmt    = $format_time( $time_start );
+	$time_display = $time_end
+		? "{$start_fmt} – {$format_time( $time_end )}"
+		: $start_fmt;
 	if ( $timezone ) {
 		$time_display .= " {$timezone}";
 	}

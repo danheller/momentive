@@ -427,6 +427,8 @@ require get_template_directory() . '/blocks/award-recipient-list/block.php';
 require get_template_directory() . '/blocks/client-marquee/block.php';
 require get_template_directory() . '/blocks/dynamic-post-link/block.php';
 require get_template_directory() . '/blocks/comparison-table/block.php';
+require get_template_directory() . '/blocks/featured-resource/block.php';
+require get_template_directory() . '/blocks/upcoming-events/block.php';
 
 
 /*==============================================================================
@@ -462,6 +464,7 @@ require get_template_directory() . '/inc/archive-visibility.php'; // hide_from_a
 require get_template_directory() . '/inc/resource-relevance.php'; // AI-assisted per-child-Solution relevance tagging
 require get_template_directory() . '/inc/resource-relevance-browser.php'; // Solutions submenu + Tagged Solutions column/filter on resource list tables
 require get_template_directory() . '/inc/default-card-image.php'; // fallback image for posts with no featured image
+require get_template_directory() . '/inc/featured-resource.php';  // Settings → Featured Content options page + helper
 
 /*==============================================================================
   5.0 - Query & Content Filters

@@ -140,6 +140,9 @@
 			padding: clamp( 1.5rem, 7vw, 6rem );
 			background: var(--page-accent-color-bg-soft);
 		}
+		p {
+			margin: 0 !important;
+		}
 	}
 	&.large {
 		.testimonial-quote p {

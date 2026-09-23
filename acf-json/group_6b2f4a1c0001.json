@@ -17,7 +17,8 @@
                 "id": ""
             },
             "placement": "left",
-            "endpoint": 0
+            "endpoint": 0,
+            "selected": 0
         },
         {
             "key": "field_6b2f4a1c0002",
@@ -25,7 +26,7 @@
             "name": "linked_product",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "The product this overview is for. Sets the public URL to /products/{product slug}/overview/. Required \u2014 each product can have at most one overview.",
+            "instructions": "The product this overview is for. Sets the public URL to \/products\/{product slug}\/overview\/. Required — each product can have at most one overview.",
             "required": 1,
             "conditional_logic": 0,
             "wrapper": {
@@ -89,7 +90,7 @@
                 "class": "",
                 "id": ""
             },
-            "display_format": "m/d/Y",
+            "display_format": "m\/d\/Y",
             "return_format": "Ymd",
             "first_day": 1,
             "default_to_current_date": 0
@@ -109,7 +110,8 @@
                 "id": ""
             },
             "display_format": "g:i a",
-            "return_format": "H:i:s"
+            "return_format": "g:i a",
+            "allow_in_bindings": 1
         },
         {
             "key": "field_6b2f4a1c0007",
@@ -164,15 +166,16 @@
                 "id": ""
             },
             "placement": "left",
-            "endpoint": 0
+            "endpoint": 0,
+            "selected": 0
         },
         {
             "key": "field_6b2f4a1c0009",
-            "label": "HubSpot Form \u2014 Upcoming",
+            "label": "HubSpot Form — Upcoming",
             "name": "form_upcoming",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "HubSpot embed code for the pre-event registration form (\"Save your seat\"). Shown while the date is in the future. Use the acf/hubspot-form block without a block-level embed override to get auto-switching.",
+            "instructions": "HubSpot embed code for the pre-event registration form (\"Save your seat\"). Shown while the date is in the future. Use the acf\/hubspot-form block without a block-level embed override to get auto-switching.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -189,7 +192,7 @@
         },
         {
             "key": "field_6b2f4a1c000a",
-            "label": "HubSpot Form \u2014 On-demand",
+            "label": "HubSpot Form — On-demand",
             "name": "form_ondemand",
             "aria-label": "",
             "type": "textarea",
@@ -223,7 +226,8 @@
                 "id": ""
             },
             "placement": "left",
-            "endpoint": 0
+            "endpoint": 0,
+            "selected": 0
         },
         {
             "key": "field_6b2f4a1c000b",
@@ -231,7 +235,7 @@
             "name": "video_embed_code",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "Wistia embed code for the recording. Once set, /recordings/{slug} becomes available to viewers who submitted the on-demand form.",
+            "instructions": "Wistia embed code for the recording. Once set, \/recordings\/{slug} becomes available to viewers who submitted the on-demand form.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -252,7 +256,7 @@
             "name": "recording_url",
             "aria-label": "",
             "type": "url",
-            "instructions": "Optional. Overrides the auto-generated /recordings/{slug} URL with a custom destination (e.g. a direct Wistia link). Leave empty to use the standard recording page.",
+            "instructions": "Optional. Overrides the auto-generated \/recordings\/{slug} URL with a custom destination (e.g. a direct Wistia link). Leave empty to use the standard recording page.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -279,7 +283,8 @@
                 "id": ""
             },
             "placement": "left",
-            "endpoint": 0
+            "endpoint": 0,
+            "selected": 0
         },
         {
             "key": "field_6b2f4a1c0011",
@@ -408,5 +413,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1788372798
+    "modified": 1790144082
 }

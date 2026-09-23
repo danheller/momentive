@@ -9,7 +9,7 @@
 /* ── Filter bar ──────────────────────────────────────────────────────────────── */
 
 .arl-filters {
-	display: flex;
+	display: none; /*display: flex;*/
 	align-items: center;
 	gap: var(--wp--preset--spacing--x-small, 0.75rem);
 	margin-bottom: var(--wp--preset--spacing--small, 2rem);

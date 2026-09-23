@@ -120,16 +120,24 @@ $title         = get_the_title();
             <p><?php echo wp_trim_words( get_the_excerpt(), 20, '…' ); ?></p>
         </div>
 
+		<?php if ( 'webinar' === $post_type ) : 
+			get_template_part( 'blocks/webinar-schedule/webinar-schedule' );
+		 endif; ?>
+
         <div class="meta">
-            <a class="wp-block-read-more" href="<?php echo esc_url( $permalink ); ?>">
-                Read more
-                <span class="screen-reader-text">: <?php echo esc_html( $title ); ?></span>
-            </a>
-            <div class="wp-block-post-date">
-                <time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>">
-                    <?php echo esc_html( get_the_date( 'F j, Y' ) ); ?>
-                </time>
-            </div>
+        	<?php if ( 'webinar' === $post_type ) : 
+				get_template_part( 'blocks/webinar-cta/webinar-cta' );
+			else : ?>
+				<a class="wp-block-read-more" href="<?php echo esc_url( $permalink ); ?>">
+					Read more
+					<span class="screen-reader-text">: <?php echo esc_html( $title ); ?></span>
+				</a>
+				<div class="wp-block-post-date">
+					<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>">
+						<?php echo esc_html( get_the_date( 'F j, Y' ) ); ?>
+					</time>
+				</div>
+			<?php endif; ?>
         </div>
 
     </div>

@@ -186,6 +186,46 @@ function msw_dash_content_overview_cb(): void {
 
 function msw_dash_featured_content_cb(): void {
     msw_dash_styles();
+
+    // ── Pinned Featured Resource (Settings → Featured Content) ───────────────
+    $settings_url = admin_url( 'options-general.php?page=momentive-featured-content' );
+    $pinned_id    = function_exists( 'momentive_get_featured_resource' )
+        ? momentive_get_featured_resource( /* with_fallback = */ false )
+        : 0;
+
+    echo '<div class="msw-widget" style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #e5e5e5">';
+    echo '<h4 style="display:flex;justify-content:space-between;align-items:center">'
+        . 'Pinned Featured Resource'
+        . ' <a href="' . esc_url( $settings_url ) . '" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px">Change →</a>'
+        . '</h4>';
+
+    if ( $pinned_id ) {
+        $type_obj  = get_post_type_object( get_post_type( $pinned_id ) );
+        $type_lbl  = $type_obj->labels->singular_name ?? get_post_type( $pinned_id );
+        $thumb_url = get_the_post_thumbnail_url( $pinned_id, 'thumbnail' );
+        echo '<ul class="msw-featured-list"><li>';
+        if ( $thumb_url ) {
+            echo '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="lazy">';
+        } else {
+            echo '<div class="msw-no-thumb"></div>';
+        }
+        echo '<div>'
+            . '<a href="' . esc_url( get_edit_post_link( $pinned_id, 'raw' ) ) . '">'
+            . '<span class="msw-post-title">' . esc_html( get_the_title( $pinned_id ) ) . '</span>'
+            . '</a>'
+            . '<span class="msw-post-meta">'
+            . esc_html( $type_lbl ) . ' &middot; ' . esc_html( get_the_date( 'M j, Y', $pinned_id ) )
+            . ' &middot; <a href="' . esc_url( get_permalink( $pinned_id ) ) . '" target="_blank" rel="noopener">View ↗</a>'
+            . '</span>'
+            . '</div>';
+        echo '</li></ul>';
+    } else {
+        echo '<p class="msw-empty-note">No resource pinned — showing the latest "featured"-tagged resource as fallback. '
+            . '<a href="' . esc_url( $settings_url ) . '">Pin a specific resource →</a></p>';
+    }
+    echo '</div>';
+
+    // ── Columns: Featured Blog Posts + Latest Resources ───────────────────────
     echo '<div class="msw-widget msw-featured-cols">';
 
     // ── Section A: Featured Blog Posts (tag: featured) ──────────────────────
@@ -275,11 +315,16 @@ function msw_dash_featured_content_cb(): void {
                 $latest_resources->the_post();
                 $ptype    = get_post_type();
                 $type_lbl = $type_labels[ $ptype ] ?? $ptype;
-                $edit_url = get_edit_post_link( get_the_ID(), 'raw' );
-                $view_url = get_permalink();
+                $edit_url  = get_edit_post_link( get_the_ID(), 'raw' );
+                $view_url  = get_permalink();
+                $thumb_url = get_the_post_thumbnail_url( null, 'thumbnail' );
                 ?>
                 <li>
-                    <div class="msw-no-thumb"></div>
+                    <?php if ( $thumb_url ) : ?>
+                        <img src="<?php echo esc_url( $thumb_url ); ?>" alt="" loading="lazy">
+                    <?php else : ?>
+                        <div class="msw-no-thumb"></div>
+                    <?php endif; ?>
                     <div>
                         <a href="<?php echo esc_url( $edit_url ); ?>">
                             <span class="msw-post-title"><?php the_title(); ?></span>
@@ -345,6 +390,11 @@ function msw_dash_quick_links_cb(): void {
             'label' => 'Blog Settings',
             'icon'  => 'dashicons-admin-settings',
             'url'   => admin_url( 'edit.php?page=momentive-blog-settings' ),
+        ],
+        [
+            'label' => 'Featured Content',
+            'icon'  => 'dashicons-star-filled',
+            'url'   => admin_url( 'options-general.php?page=momentive-featured-content' ),
         ],
         [
             'label' => 'Site Editor',

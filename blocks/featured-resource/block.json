@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/featured-resource",
+	"title": "Momentive Featured Resource",
+	"category": "momentive",
+	"description": "Renders the resource pinned in Settings → Featured Content as a story card. Falls back to the most recent 'featured'-tagged resource when nothing is pinned.",
+	"keywords": [ "featured", "resource", "pinned" ],
+	"supports": {
+		"anchor": true,
+		"html": false
+	},
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	}
+}
