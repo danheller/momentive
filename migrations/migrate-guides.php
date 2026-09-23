@@ -592,7 +592,7 @@ function momentive_gde_parse_attachment_map( string $path, string $base ): array
 function momentive_gde_build_attachment_map(): array {
 	$path = defined( 'MOMENTIVE_GDE_LEGACY_WXR' )
 		? MOMENTIVE_GDE_LEGACY_WXR
-		: __DIR__ . '/exports/momentivesoftware.guides.current.2026-09-01.xml';
+		: __DIR__ . '/exports/momentivesoftware.guides.current.2026-09-22.xml';
 
 	$base = defined( 'MOMENTIVE_GDE_UPLOADS_BASE' )
 		? MOMENTIVE_GDE_UPLOADS_BASE
@@ -609,7 +609,7 @@ function momentive_gde_build_attachment_map(): array {
 
 	$media_path = defined( 'MOMENTIVE_GDE_MEDIA_WXR' )
 		? MOMENTIVE_GDE_MEDIA_WXR
-		: __DIR__ . '/exports/momentivesoftware.media.current.2026-09-01.xml';
+		: __DIR__ . '/exports/momentivesoftware.media.current.2026-09-22.xml';
 
 	if ( file_exists( $media_path ) ) {
 		$media_map = momentive_gde_parse_attachment_map( $media_path, $base );
@@ -715,7 +715,7 @@ function momentive_gde_sideload( string $url, int $post_id, bool $dry ): int {
 function momentive_gde_load_legacy_posts(): array {
 	$path = defined( 'MOMENTIVE_GDE_LEGACY_WXR' )
 		? MOMENTIVE_GDE_LEGACY_WXR
-		: __DIR__ . '/exports/momentivesoftware.guides.current.2026-09-01.xml';
+		: __DIR__ . '/exports/momentivesoftware.guides.current.2026-09-22.xml';
 
 	$out = [];
 	if ( ! file_exists( $path ) ) {

@@ -458,24 +458,263 @@ function momentive_register_icons_admin_page(): void {
 	);
 }
 
+/**
+ * Handle icon upload form submission.
+ *
+ * @return array{ type: 'success'|'error', message: string, slug: string }|null
+ *   Null when no submission. Array with result when processed.
+ */
+function momentive_handle_icon_upload(): ?array {
+	if ( empty( $_POST['momentive_upload_icon_nonce'] ) ) {
+		return null;
+	}
+
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return [ 'type' => 'error', 'message' => __( 'You do not have permission to upload icons.', 'momentive' ), 'slug' => '' ];
+	}
+
+	if ( ! wp_verify_nonce( sanitize_key( $_POST['momentive_upload_icon_nonce'] ), 'momentive_upload_icon' ) ) {
+		return [ 'type' => 'error', 'message' => __( 'Security check failed. Please try again.', 'momentive' ), 'slug' => '' ];
+	}
+
+	if ( empty( $_FILES['icon_svg']['tmp_name'] ) || $_FILES['icon_svg']['error'] !== UPLOAD_ERR_OK ) {
+		return [ 'type' => 'error', 'message' => __( 'No file uploaded or upload error.', 'momentive' ), 'slug' => '' ];
+	}
+
+	$file = $_FILES['icon_svg'];
+	$raw  = file_get_contents( $file['tmp_name'] );
+
+	if ( ! $raw || stripos( $raw, '<svg' ) === false ) {
+		return [ 'type' => 'error', 'message' => __( 'File does not appear to be a valid SVG.', 'momentive' ), 'slug' => '' ];
+	}
+
+	// Determine slug from the form field, falling back to the uploaded filename.
+	$slug = sanitize_key( trim( $_POST['icon_slug'] ?? '' ) );
+	if ( ! $slug ) {
+		$slug = sanitize_key( pathinfo( $file['name'], PATHINFO_FILENAME ) );
+	}
+	if ( ! $slug ) {
+		return [ 'type' => 'error', 'message' => __( 'Could not determine an icon slug. Enter one manually.', 'momentive' ), 'slug' => '' ];
+	}
+
+	// Process: sanitize + normalize fills.
+	$result = momentive_process_icon_svg( $raw );
+	if ( is_wp_error( $result ) ) {
+		return [ 'type' => 'error', 'message' => $result->get_error_message(), 'slug' => $slug ];
+	}
+
+	$icon_dir = get_stylesheet_directory() . '/assets/icons/';
+	$dest     = $icon_dir . $slug . '.svg';
+
+	if ( file_exists( $dest ) && empty( $_POST['icon_overwrite'] ) ) {
+		return [
+			'type'    => 'error',
+			/* translators: %s: icon slug */
+			'message' => sprintf( __( 'An icon with slug "%s" already exists. Check "Overwrite existing" and re-upload to replace it.', 'momentive' ), $slug ),
+			'slug'    => $slug,
+		];
+	}
+
+	if ( file_put_contents( $dest, $result ) === false ) {
+		return [ 'type' => 'error', 'message' => __( 'Could not write the icon file. Check directory permissions.', 'momentive' ), 'slug' => $slug ];
+	}
+
+	return [
+		'type'    => 'success',
+		/* translators: %s: icon slug */
+		'message' => sprintf( __( 'Icon "%s" uploaded successfully.', 'momentive' ), $slug ),
+		'slug'    => $slug,
+	];
+}
+
+/**
+ * Sanitize an uploaded SVG and normalize all fills to currentColor.
+ *
+ * - Strips dangerous elements (script, foreignObject, …).
+ * - Strips event-handler attributes (onclick, onload, …).
+ * - Strips external href / xlink:href references.
+ * - Converts any explicit fill color (not "none" or "currentColor") to currentColor,
+ *   both as attributes and inside style="" declarations.
+ *
+ * @return string|WP_Error  Processed SVG markup, or WP_Error on failure.
+ */
+function momentive_process_icon_svg( string $raw ): string|WP_Error {
+	libxml_use_internal_errors( true );
+	$dom = new DOMDocument();
+	$dom->loadXML( $raw );
+	libxml_clear_errors();
+
+	$svg_el = $dom->documentElement;
+	if ( ! $svg_el || strtolower( $svg_el->nodeName ) !== 'svg' ) {
+		return new WP_Error( 'invalid_svg', __( 'File does not contain a valid <svg> root element.', 'momentive' ) );
+	}
+
+	// Tags that must be removed entirely.
+	$strip_tags = [ 'script', 'foreignObject', 'iframe', 'video', 'audio', 'canvas', 'animate', 'animateMotion', 'animateTransform' ];
+	foreach ( $strip_tags as $tag ) {
+		$nodes = iterator_to_array( $dom->getElementsByTagName( $tag ) );
+		foreach ( $nodes as $node ) {
+			$node->parentNode?->removeChild( $node );
+		}
+	}
+
+	// Walk every element: strip dangerous attrs + normalize fills.
+	momentive_sanitize_svg_el( $svg_el );
+
+	// Return just the <svg>…</svg> string (no XML declaration).
+	$out = $dom->saveXML( $svg_el );
+	if ( $out === false ) {
+		return new WP_Error( 'save_failed', __( 'Could not serialize processed SVG.', 'momentive' ) );
+	}
+
+	return $out;
+}
+
+/**
+ * Recursively sanitize a single SVG DOMElement:
+ *   - Remove event-handler and dangerous link attributes.
+ *   - Normalize fill to currentColor (skip "none").
+ *   - Strip fill out of style="" and promote to an attribute.
+ */
+function momentive_sanitize_svg_el( DOMElement $el ): void {
+	$remove_attrs = [];
+
+	foreach ( $el->attributes as $attr ) {
+		$name = strtolower( $attr->name );
+
+		// Strip all event handlers.
+		if ( str_starts_with( $name, 'on' ) ) {
+			$remove_attrs[] = $attr->name;
+			continue;
+		}
+
+		// Strip external href / xlink:href (keep internal #fragment refs).
+		if ( in_array( $name, [ 'href', 'xlink:href' ], true ) ) {
+			if ( ! str_starts_with( trim( $attr->value ), '#' ) ) {
+				$remove_attrs[] = $attr->name;
+			}
+			continue;
+		}
+
+		// Normalize fill attribute: anything that isn't "none" or already "currentColor"
+		// gets replaced with currentColor.
+		if ( $name === 'fill' ) {
+			$val = trim( $attr->value );
+			if ( $val !== '' && $val !== 'none' && strtolower( $val ) !== 'currentcolor' ) {
+				// Set after the loop to avoid modifying during iteration.
+				$remove_attrs[] = '__set_fill_current__'; // sentinel
+			}
+		}
+	}
+
+	// Apply removals.
+	foreach ( $remove_attrs as $name ) {
+		if ( $name === '__set_fill_current__' ) {
+			$el->setAttribute( 'fill', 'currentColor' );
+		} else {
+			$el->removeAttribute( $name );
+		}
+	}
+
+	// Process fill inside style="…" — extract it, strip from style, add as attribute.
+	$style = $el->getAttribute( 'style' );
+	if ( $style && preg_match( '/\bfill\s*:\s*([^;]+)/i', $style, $m ) ) {
+		$fill_val    = trim( $m[1] );
+		$style_clean = preg_replace( '/\bfill\s*:[^;]+;?\s*/i', '', $style );
+		$style_clean = trim( $style_clean, " \t\n\r\0\x0B;" );
+
+		if ( $style_clean ) {
+			$el->setAttribute( 'style', $style_clean );
+		} else {
+			$el->removeAttribute( 'style' );
+		}
+
+		if ( strtolower( $fill_val ) !== 'none' && strtolower( $fill_val ) !== 'currentcolor' ) {
+			$el->setAttribute( 'fill', 'currentColor' );
+		}
+	}
+
+	// Recurse into child elements.
+	foreach ( $el->childNodes as $child ) {
+		if ( $child instanceof DOMElement ) {
+			momentive_sanitize_svg_el( $child );
+		}
+	}
+}
+
 function momentive_render_icons_admin_page(): void {
+	// Handle upload before any output.
+	$upload_result = momentive_handle_icon_upload();
+
 	$icons    = momentive_get_available_icons();
 	$icon_dir = get_stylesheet_directory() . '/assets/icons/';
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Icons', 'momentive' ); ?></h1>
+
+		<?php if ( $upload_result ) : ?>
+			<div class="notice notice-<?php echo $upload_result['type'] === 'success' ? 'success' : 'error'; ?> is-dismissible">
+				<p><?php echo esc_html( $upload_result['message'] ); ?></p>
+			</div>
+		<?php endif; ?>
+
+		<!-- Upload form -->
+		<div style="background:#fff;border:1px solid #ddd;border-radius:4px;padding:20px 24px;margin:20px 0;max-width:600px;">
+			<h2 style="margin-top:0;"><?php esc_html_e( 'Upload a new icon', 'momentive' ); ?></h2>
+			<p style="color:#50575e;margin-top:-4px;">
+				<?php esc_html_e( 'Upload an SVG file. Fills will be automatically normalized to currentColor so the icon inherits its color from CSS. Dangerous content (scripts, external references, event handlers) is stripped.', 'momentive' ); ?>
+			</p>
+			<form method="post" enctype="multipart/form-data">
+				<?php wp_nonce_field( 'momentive_upload_icon', 'momentive_upload_icon_nonce' ); ?>
+
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="icon_svg"><?php esc_html_e( 'SVG file', 'momentive' ); ?></label></th>
+						<td><input type="file" id="icon_svg" name="icon_svg" accept=".svg,image/svg+xml" required></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="icon_slug"><?php esc_html_e( 'Slug', 'momentive' ); ?></label></th>
+						<td>
+							<input
+								type="text"
+								id="icon_slug"
+								name="icon_slug"
+								class="regular-text"
+								placeholder="<?php esc_attr_e( 'e.g. bx-star (leave blank to use filename)', 'momentive' ); ?>"
+								value="<?php echo esc_attr( $upload_result['slug'] ?? '' ); ?>"
+								pattern="[a-z0-9\-_]+"
+							>
+							<p class="description"><?php esc_html_e( 'Lowercase letters, numbers, hyphens, and underscores only.', 'momentive' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Options', 'momentive' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="icon_overwrite" value="1">
+								<?php esc_html_e( 'Overwrite existing icon with the same slug', 'momentive' ); ?>
+							</label>
+						</td>
+					</tr>
+				</table>
+
+				<?php submit_button( __( 'Upload icon', 'momentive' ), 'primary', 'submit', false ); ?>
+			</form>
+		</div>
+
+		<!-- Directory note -->
 		<p>
 			<?php
 			printf(
 				/* translators: %s: path to icons directory */
-				esc_html__( 'SVG files in %s. Add or remove files to update this list.', 'momentive' ),
+				esc_html__( 'Icons are stored as SVG files in %s. You can also add files to that directory directly (e.g. via SSH or FTP).', 'momentive' ),
 				'<code>' . esc_html( str_replace( ABSPATH, '/', $icon_dir ) ) . '</code>'
 			);
 			?>
 		</p>
 
 		<?php if ( empty( $icons ) ) : ?>
-			<p><?php esc_html_e( 'No icons found. Add .svg files to the assets/icons/ directory.', 'momentive' ); ?></p>
+			<p><?php esc_html_e( 'No icons found.', 'momentive' ); ?></p>
 		<?php else : ?>
 			<style>
 				.momentive-icon-gallery {
@@ -495,6 +734,10 @@ function momentive_render_icons_admin_page(): void {
 					border-radius: 4px;
 					text-align: center;
 				}
+				.momentive-icon-gallery__item--new {
+					border-color: #00a32a;
+					box-shadow: 0 0 0 1px #00a32a;
+				}
 				.momentive-icon-gallery__item svg {
 					width: 40px;
 					height: 40px;
@@ -511,9 +754,14 @@ function momentive_render_icons_admin_page(): void {
 			<!-- Inline the sprite so icons render on this page -->
 			<?php momentive_output_svg_symbols(); ?>
 
+			<h2><?php printf( esc_html__( 'All icons (%d)', 'momentive' ), count( $icons ) ); ?></h2>
 			<div class="momentive-icon-gallery">
-				<?php foreach ( $icons as $slug => $label ) : ?>
-					<div class="momentive-icon-gallery__item">
+				<?php
+				$new_slug = ( $upload_result && $upload_result['type'] === 'success' ) ? $upload_result['slug'] : '';
+				foreach ( $icons as $slug => $label ) :
+					$is_new = $new_slug && $slug === $new_slug;
+					?>
+					<div class="momentive-icon-gallery__item<?php echo $is_new ? ' momentive-icon-gallery__item--new' : ''; ?>">
 						<svg aria-hidden="true" focusable="false">
 							<use href="#icon-<?php echo esc_attr( $slug ); ?>"></use>
 						</svg>

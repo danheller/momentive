@@ -39,6 +39,7 @@ function momentive_people_setup() {
 			'excerpt',
 			'thumbnail',
 			'revisions',
+			'page-attributes', // enables Template selector in editor sidebar
 		),
 		// URL structure
 		'rewrite'            => array(
@@ -330,9 +331,9 @@ add_action( 'restrict_manage_posts', function ( $post_type ) {
  * published posts where post_author_ref equals the current queried person.
  * Used on the single-people template to list that author's blog posts.
  */
-add_filter( 'query_loop_block_query_vars', function ( array $query, array $block ): array {
-	if ( empty( $block['attrs']['className'] ) ||
-		 ! str_contains( $block['attrs']['className'], 'author-posts-loop' ) ) {
+add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $block ): array {
+	$class = $block->parsed_block['attrs']['className'] ?? '';
+	if ( ! str_contains( $class, 'author-posts-loop' ) ) {
 		return $query;
 	}
 
@@ -354,9 +355,9 @@ add_filter( 'query_loop_block_query_vars', function ( array $query, array $block
  * People posts with the author role, excluding the current person.
  * Used on the single-people template to surface other contributors.
  */
-add_filter( 'query_loop_block_query_vars', function ( array $query, array $block ): array {
-	if ( empty( $block['attrs']['className'] ) ||
-		 ! str_contains( $block['attrs']['className'], 'other-writers-loop' ) ) {
+add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $block ): array {
+	$class = $block->parsed_block['attrs']['className'] ?? '';
+	if ( ! str_contains( $class, 'other-writers-loop' ) ) {
 		return $query;
 	}
 
@@ -376,6 +377,18 @@ add_filter( 'query_loop_block_query_vars', function ( array $query, array $block
 
 	return $query;
 }, 10, 2 );
+
+
+/**
+ * Register "Author Profile (Full Layout)" as a selectable page template for
+ * the people CPT. Editors choose it from the Template dropdown in the editor
+ * sidebar; it uses templates/single-people-author.html, which renders only
+ * header + post-content + footer so the post_content owns the full layout.
+ */
+add_filter( 'theme_people_templates', function ( array $templates ): array {
+	$templates['single-people-author'] = __( 'Author Profile (Full Layout)', 'momentive' );
+	return $templates;
+} );
 
 
 /**

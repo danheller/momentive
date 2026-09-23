@@ -665,8 +665,8 @@ require get_template_directory() . '/inc/disable-comments.php';
 // Admin list table customizations (e.g. Last Modified column).
 require get_template_directory() . '/inc/admin-columns.php';
 
-// Dashboard widget showing rebuilt vs. empty post counts across all CPTs.
-require get_template_directory() . '/inc/rebuild-progress.php';
+// Admin dashboard widgets (content overview, featured content, quick links, duplicate images).
+require get_template_directory() . '/inc/admin-dashboard.php';
 
 
 

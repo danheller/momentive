@@ -140,8 +140,13 @@
 	transition: color 0.2s ease;
 }
 
-.icon-link icon-link--large .icon-link__title {
-	font-size: var(--wp--preset--font-size--medium, 1.25rem);
+.is-bold .icon-link__tagline {
+	color: var(--text-color);
+	font-weight: 600;
+}
+
+.icon-link.icon-link--small .icon-link__icon {
+	top: -0.15rem;
 }
 
 /* -----------------------------------------------------------------------

@@ -49,6 +49,10 @@
 	grid-template-columns: minmax(18rem, 40vw);
 }
 
+.previous-studies__grid[data-count="2"] {
+	grid-template-columns: 1fr 1fr;
+}
+
 .previous-studies__card {
 	border: 1px solid var(--menu-border-color);
 	border-radius: 1rem;
@@ -119,6 +123,11 @@
 	font-size: var(--wp--preset--font-size--medium, 1.25rem);
 	line-height: 1.4;
 }
+
+:root :where(.is-layout-constrained) .previous-studies__card .previous-studies__title {
+	margin-bottom: 0;
+}
+
 
 .previous-studies__description {
 	margin: 0;

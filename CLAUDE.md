@@ -628,6 +628,19 @@ add_filter( 'query_loop_block_query_vars', ... );
 
 The `solutions-sibling-slider` variant of this same filter (used on Solution pages to exclude the current post from its own "sibling solutions" Query Loop) resolves the current post via `get_queried_object_id()`, not `get_the_ID()` — more reliable inside a `query_loop_block_query_vars` filter callback, which can run outside the main loop context where `get_the_ID()` is unreliable (the same FSE gotcha documented elsewhere in this file for ACF render templates).
 
+**`query_loop_block_query_vars` filter signature: `$block` is a `WP_Block` object, not an array.** WordPress calls the filter as `apply_filters( 'query_loop_block_query_vars', array $query, WP_Block $block )`. Type-hinting the second parameter as `array` causes a fatal `TypeError` at runtime. Always declare it as `WP_Block $block` and read attributes via `$block->parsed_block['attrs']['className'] ?? ''` — not `$block['attrs']['className']`, which would also fail. The correct filter stub:
+
+```php
+add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $block ): array {
+    $class = $block->parsed_block['attrs']['className'] ?? '';
+    if ( ! str_contains( $class, 'my-loop-class' ) ) {
+        return $query;
+    }
+    // modify $query …
+    return $query;
+}, 10, 2 );
+```
+
 **Gotcha when targeting a Query Loop with a CSS class for a `render_block`/`query_loop_block_query_vars` filter:** the class must be applied to the **inner template block nested inside the Query block** (e.g. via the block's Advanced panel on the actual `core/post-template` or wrapping group inside the loop), not to the outer `core/query` block wrapper itself — applying it to the outer Query block silently no-ops the filter with no error. This cost real debugging time once; check which block the class landed on first if a Query Loop filter "isn't working."
 
 ---

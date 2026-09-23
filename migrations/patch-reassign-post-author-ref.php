@@ -14,8 +14,8 @@
 
 $live = in_array( 'live', $args ?? [], true );
 
-$from_id = 10540;
-$to_id   = 10528;
+$from_id = 10528;
+$to_id   = 10540;
 $field   = 'post_author_ref';
 
 WP_CLI::line( $live ? '--- LIVE RUN ---' : '--- DRY RUN (pass "live" to write) ---' );
