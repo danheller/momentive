@@ -8,12 +8,19 @@
  * CPT key:  product-overview  (hyphenated compound, matching case-study and
  *           press-article — two-word form distinguishes it from the product
  *           CPT it references)
- * URL slug: /products/{linked product's slug}/overview/
+ * URL slug: /products/{linked product's slug}/overview/ (latest)
+ *          /products/{linked product's slug}/overview/{post slug}/ (older)
  *
  * A product overview is a gated "see the product in action" landing page —
  * description copy + checklist on the left, HubSpot form on the right. Each
  * post is tied to exactly one Product post; that relationship is the source
  * of the public permalink (see "Derived permalink" below).
+ *
+ * Multiple overviews per product are supported. The most recently published
+ * overview for a given product receives the canonical URL
+ * (/products/{slug}/overview/). Older overviews get their own post-specific
+ * URL (/products/{slug}/overview/{post-slug}/), so direct links to previous
+ * overviews remain live.
  *
  * This is a member of the gated-content family (whitepaper / infographic /
  * guide / product-overview). The layout uses the same two-column gate shape.
@@ -31,26 +38,26 @@
  *
  * Derived permalink
  * ─────────────────────────────────────────────────────────────────────────────
- * The public URL is /products/{linked product's slug}/overview/, derived from
- * the linked_product Post Object field. The CPT's own rewrite slug
- * (product-overviews) is a fallback that appears only on unlinked drafts.
+ * The public URL is derived from the linked_product Post Object field.
+ * The CPT's own rewrite slug (product-overviews) is a fallback that appears
+ * only on unlinked drafts.
  *
- * Implementation — same two-piece mechanism inc/guides.php uses for its dual
- * /guides/ vs /research-study/ prefixes, parameterised by the product slug:
- *   1. add_rewrite_rule — routes incoming /products/{slug}/overview/ to a
- *      query var this file resolves in parse_query.
- *   2. post_type_link filter — rewrites the generated permalink for any
- *      overview that has linked_product set.
- *   3. parse_query — translates the query var into a native singular query
+ * For a given product, the most recently published overview is the "latest"
+ * and receives the canonical URL (/products/{product-slug}/overview/). All
+ * other overviews for that product receive a post-specific URL
+ * (/products/{product-slug}/overview/{post-slug}/). "Latest" is resolved at
+ * request time so publishing a new overview automatically promotes it to the
+ * canonical slot with no manual intervention.
+ *
+ * Implementation — same two-piece mechanism inc/guides.php uses, extended:
+ *   1. add_rewrite_rule — routes both URL forms to query vars this file
+ *      resolves in parse_query (product_overview_product + optional
+ *      product_overview_post for the post-specific form).
+ *   2. post_type_link filter — rewrites the generated permalink: latest
+ *      overview → canonical form; others → post-specific form.
+ *   3. parse_query — translates the query vars into a native singular query
  *      and corrects the conditional flags WP set from the rewrite.
  *   4. redirect_canonical bypass — prevents WP bouncing to the CPT default.
- *
- * One-overview-per-product guard
- * ─────────────────────────────────────────────────────────────────────────────
- * Two overviews pointing at the same product collide on the same URL. An
- * acf/validate_value hook rejects the save with a hard error in this case.
- * See notes/reference-sheets/product-overview-reference-sheet.md for rationale
- * (hard error vs. the soft admin-notice used for redirect_to_solution aliases).
  *
  * Archive
  * ─────────────────────────────────────────────────────────────────────────────
@@ -161,8 +168,18 @@ function momentive_product_overviews_setup(): void {
 // Derived permalink: /products/{product slug}/overview/
 // ─────────────────────────────────────────────────────────────────────────────
 
-// 1. Rewrite rule — routes incoming /products/{slug}/overview/ to our query var.
+// 1. Rewrite rules — two patterns:
+//    /products/{slug}/overview/            → canonical (latest overview)
+//    /products/{slug}/overview/{post-slug}/ → post-specific (older overviews)
+//
+//    The post-specific rule must be registered first (more specific match wins
+//    in WP's top-down rewrite evaluation).
 add_action( 'init', function() {
+	add_rewrite_rule(
+		'^products/([^/]+)/overview/([^/]+)/?$',
+		'index.php?product_overview_product=$matches[1]&product_overview_post=$matches[2]',
+		'top'
+	);
 	add_rewrite_rule(
 		'^products/([^/]+)/overview/?$',
 		'index.php?product_overview_product=$matches[1]',
@@ -172,6 +189,7 @@ add_action( 'init', function() {
 
 add_filter( 'query_vars', function( array $vars ): array {
 	$vars[] = 'product_overview_product';
+	$vars[] = 'product_overview_post';
 	$vars[] = 'product_overview_view';
 	return $vars;
 } );
@@ -179,9 +197,15 @@ add_filter( 'query_vars', function( array $vars ): array {
 
 // 2. post_type_link filter — rewrite the generated permalink.
 //
-// When linked_product is set, replace /product-overviews/{slug}/ with
-// /products/{product slug}/overview/. Falls through unchanged for other post
-// types and for overviews where linked_product is empty.
+// When linked_product is set, replace /product-overviews/{slug}/ with the
+// derived URL. The latest (most recently published) overview for a product
+// gets the canonical /products/{product-slug}/overview/; older overviews get
+// /products/{product-slug}/overview/{post-slug}/.
+//
+// "Latest" is determined by comparing this post's date against the newest
+// published overview for the same product. Cached per request (static array
+// keyed by product ID) so the extra query only fires once per product per
+// page load, not on every get_permalink() call for an overview in a loop.
 add_filter( 'post_type_link', function( string $link, WP_Post $post ): string {
 	if ( 'product-overview' !== $post->post_type ) {
 		return $link;
@@ -197,19 +221,48 @@ add_filter( 'post_type_link', function( string $link, WP_Post $post ): string {
 		return $link;
 	}
 
-	return home_url( user_trailingslashit( 'products/' . $product_slug . '/overview' ) );
+	// Resolve the latest overview ID for this product (cached per request).
+	static $latest_cache = [];
+	if ( ! isset( $latest_cache[ $product_id ] ) ) {
+		$rows = get_posts( [
+			'post_type'        => 'product-overview',
+			'post_status'      => 'publish',
+			'posts_per_page'   => 1,
+			'fields'           => 'ids',
+			'orderby'          => 'date',
+			'order'            => 'DESC',
+			'no_found_rows'    => true,
+			'suppress_filters' => false,
+			'meta_query'       => [ [ 'key' => 'linked_product', 'value' => $product_id ] ],
+		] );
+		$latest_cache[ $product_id ] = ! empty( $rows ) ? (int) $rows[0] : 0;
+	}
+
+	$base = 'products/' . $product_slug . '/overview';
+
+	if ( $latest_cache[ $product_id ] === $post->ID ) {
+		// This post is the latest — canonical URL.
+		return home_url( user_trailingslashit( $base ) );
+	}
+
+	// Older overview — post-specific URL.
+	return home_url( user_trailingslashit( $base . '/' . $post->post_name ) );
 }, 10, 2 );
 
 
 // 3. parse_query — resolve the incoming request to a singular product-overview
 //    query and correct the conditional flags WP already set from the rewrite
 //    (which left is_home on, same as the /recordings/ case in recordings.php).
+//
+//    Two forms handled:
+//      /products/{slug}/overview/           → latest overview (date DESC)
+//      /products/{slug}/overview/{post-slug}/ → specific overview by post_name
 add_action( 'parse_query', function( WP_Query $query ): void {
 	if ( is_admin() || ! $query->is_main_query() ) {
 		return;
 	}
 
-	$product_slug = $query->get( 'product_overview_product' );
+	$product_slug  = $query->get( 'product_overview_product' );
 	if ( ! $product_slug ) {
 		return;
 	}
@@ -230,21 +283,41 @@ add_action( 'parse_query', function( WP_Query $query ): void {
 		return;
 	}
 
-	$product_id = (int) $products[0];
+	$product_id   = (int) $products[0];
+	$post_slug    = sanitize_title( (string) $query->get( 'product_overview_post' ) );
 
-	// Find the product-overview whose linked_product points at this product.
-	$overviews = get_posts( [
-		'post_type'        => 'product-overview',
-		'post_status'      => 'publish',
-		'posts_per_page'   => 1,
-		'fields'           => 'ids',
-		'no_found_rows'    => true,
-		'suppress_filters' => false,
-		'meta_query'       => [ [
-			'key'   => 'linked_product',
-			'value' => $product_id,
-		] ],
-	] );
+	if ( $post_slug ) {
+		// Post-specific form: find the named overview for this product.
+		$overviews = get_posts( [
+			'post_type'        => 'product-overview',
+			'post_status'      => 'publish',
+			'posts_per_page'   => 1,
+			'fields'           => 'ids',
+			'name'             => $post_slug,
+			'no_found_rows'    => true,
+			'suppress_filters' => false,
+			'meta_query'       => [ [
+				'key'   => 'linked_product',
+				'value' => $product_id,
+			] ],
+		] );
+	} else {
+		// Canonical form: find the latest (most recently published) overview.
+		$overviews = get_posts( [
+			'post_type'        => 'product-overview',
+			'post_status'      => 'publish',
+			'posts_per_page'   => 1,
+			'fields'           => 'ids',
+			'orderby'          => 'date',
+			'order'            => 'DESC',
+			'no_found_rows'    => true,
+			'suppress_filters' => false,
+			'meta_query'       => [ [
+				'key'   => 'linked_product',
+				'value' => $product_id,
+			] ],
+		] );
+	}
 
 	if ( empty( $overviews ) ) {
 		$query->set_404();
@@ -316,51 +389,6 @@ add_filter( 'template_include', function( $template ) {
 	$canvas = ABSPATH . WPINC . '/template-canvas.php';
 	return file_exists( $canvas ) ? $canvas : $template;
 }, 99 );
-
-
-// ─────────────────────────────────────────────────────────────────────────────
-// One-overview-per-product guard
-// ─────────────────────────────────────────────────────────────────────────────
-//
-// Two product-overview posts pointing at the same product collide on the same
-// derived URL. Reject the save with a hard ACF validation error if another
-// published (non-trash) overview already claims this product. Hard error (not
-// an admin notice) because this is a routing collision, not just an editorial
-// inconsistency — the same reasoning as the one-product-per-overview
-// architecture described in the reference sheet.
-
-add_filter( 'acf/validate_value/key=field_6b2f4a1c0002', function( $valid, $value, $field, $input ) {
-	if ( ! $valid || empty( $value ) ) {
-		return $valid;
-	}
-
-	$product_id = (int) $value;
-	$current_id = (int) ( $_POST['post_ID'] ?? 0 );
-
-	$existing = get_posts( [
-		'post_type'        => 'product-overview',
-		'post_status'      => [ 'publish', 'future', 'draft', 'pending', 'private' ],
-		'posts_per_page'   => 1,
-		'fields'           => 'ids',
-		'no_found_rows'    => true,
-		'suppress_filters' => false,
-		'exclude'          => $current_id ? [ $current_id ] : [],
-		'meta_query'       => [ [
-			'key'   => 'linked_product',
-			'value' => $product_id,
-		] ],
-	] );
-
-	if ( ! empty( $existing ) ) {
-		$other = get_the_title( $existing[0] );
-		$valid = sprintf(
-			__( 'This product is already linked to "%s". Each product can have only one overview (they share a derived URL).', 'momentive' ),
-			esc_html( $other )
-		);
-	}
-
-	return $valid;
-}, 10, 4 );
 
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -455,7 +483,7 @@ add_action( 'manage_product-overview_posts_custom_column', function( string $col
 // Same pattern as whitepapers.php, guides.php, people.php.
 
 add_action( 'init', function() {
-	$stamp = '2026-08-19.1';
+	$stamp = '2026-09-24.1'; // added post-specific overview URL pattern
 	if ( get_option( 'momentive_product_overview_rewrite_stamp' ) !== $stamp ) {
 		flush_rewrite_rules( false ); // false = skip .htaccess (WP Engine manages it)
 		update_option( 'momentive_product_overview_rewrite_stamp', $stamp );

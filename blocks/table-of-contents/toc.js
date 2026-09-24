@@ -1,24 +1,14 @@
 ( function () {
 	'use strict';
 
-	// ── Shared scroll helper ──────────────────────────────────────────────────
-	// Used by both the per-instance click handlers and the scroll-spy.
-	// Defined once here so every instance reads the same live values.
+	// ── Shared scroll helpers (delegated to SiteUtils) ───────────────────────
+	// getStickyOffset / scrollToAnchor live in site-utils.js (always loaded)
+	// so they're available here without redefinition.
 
-	function getStickyOffset() {
-		var headerHeight = document.querySelector( '.site-header' )?.offsetHeight ?? 64;
-		var barHeight    = parseFloat(
-			getComputedStyle( document.documentElement )
-				.getPropertyValue( '--announcement-bar-height' )
-		) || 0;
-		return headerHeight + barHeight;
-	}
+	var SiteUtils = window.SiteUtils || {};
 
-	function scrollToTarget( target ) {
-		var top = target.getBoundingClientRect().top + window.scrollY - getStickyOffset() - 48;
-		// 48px (3rem) places the heading comfortably below the sticky header.
-		window.scrollTo( { top: top, behavior: 'smooth' } );
-	}
+	function getStickyOffset() { return SiteUtils.getStickyOffset(); }
+	function scrollToTarget( target ) { SiteUtils.scrollToAnchor( target ); }
 
 	// ── Initialise each TOC instance independently ────────────────────────────
 	// Multiple instances can exist on one page (e.g. split around a full-width

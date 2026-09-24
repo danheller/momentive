@@ -67,6 +67,56 @@
 		};
 	};
 
+	// ── Sticky-header scroll helpers ──────────────────────────────────────────
+	// Used by the TOC block and the global anchor handler below.
+	// getStickyOffset() reads live DOM values so it's always accurate after
+	// font-load / resize / announcement-bar dismiss.
+
+	Utils.getStickyOffset = function () {
+		var headerHeight = document.querySelector( '.site-header' )?.offsetHeight ?? 64;
+		var barHeight    = parseFloat(
+			getComputedStyle( document.documentElement )
+				.getPropertyValue( '--announcement-bar-height' )
+		) || 0;
+		return headerHeight + barHeight;
+	};
+
+	// Smoothly scrolls `target` (an Element) into view below the sticky header.
+	// The extra 48 px (3 rem) gives a comfortable visual gap.
+	Utils.scrollToAnchor = function ( target ) {
+		var top = target.getBoundingClientRect().top + window.scrollY - Utils.getStickyOffset() - 48;
+		window.scrollTo( { top: top, behavior: 'smooth' } );
+	};
+
+	// ── Global same-page anchor handler ───────────────────────────────────────
+	// Intercepts every <a href="#…"> click on the page, replacing the browser's
+	// default instant-jump with the smooth, header-aware scroll above.
+	// .toc-link elements are excluded: toc.js wires its own handler that also
+	// manages history.pushState, and double-handling would cause a conflict.
+
+	Utils.initAnchorScroll = function () {
+		document.addEventListener( 'click', function ( e ) {
+			var link = e.target.closest( 'a[href^="#"]' );
+			if ( ! link ) return;
+			if ( link.classList.contains( 'toc-link' ) ) return;
+
+			var href = link.getAttribute( 'href' );
+			if ( ! href || href === '#' ) return;
+
+			var target;
+			try {
+				target = document.querySelector( href );
+			} catch ( _ ) {
+				return; // malformed selector — let browser handle it
+			}
+			if ( ! target ) return;
+
+			e.preventDefault();
+			Utils.scrollToAnchor( target );
+			history.pushState( null, null, href );
+		} );
+	};
+
 	// Subtle parallax for the "Glow Lights" dark-mode hero background
 	// (assets/sass/solutions-dark.scss, .is-style-bg-glow-lights) — nudges
 	// each glow blob vertically by a fraction of scroll distance via the
@@ -131,6 +181,7 @@
 		Utils.initLowerLabels( document );
 		Utils.initGlowParallax( document );
 		Utils.initScrollReveal();
+		Utils.initAnchorScroll();
 	} );
 
 } )( window );

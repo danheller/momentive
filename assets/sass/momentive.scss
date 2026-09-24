@@ -558,12 +558,20 @@ figure {
 	&.is-style-light {
 		a, button {
 			border: 1px solid var(--menu-border-color);
-			background: var(--light-color);
 			transition: box-shadow .3s ease;
 			color: var(--text-color);
-			&:hover {
-				box-shadow: inset 0 0 0 .1rem var(--text-color);
+			cursor: default;        /* Changes the hand cursor back to the standard arrow */
+			pointer-events: none;
+			background: #f8f8f8;
+			&[href] {
+				cursor: pointer;
+				pointer-events: auto;
+				background: var(--light-color);
+				&:hover {
+					box-shadow: inset 0 0 0 .1rem var(--text-color);
+				}
 			}
+
 		}
 		
 	}
@@ -1230,6 +1238,9 @@ figure {
 	&[data-menu=solutions] .columns-2 {
 		grid-template-rows: repeat(5, auto);  // ceil(15 / 3)
 		grid-auto-flow: column;
+		.icon-link.icon-link--small .icon-link__icon {
+			top: 0;
+		}
 	}
 	.columns-3 {
 		grid-template-columns: repeat(3, 1fr);
@@ -1744,7 +1755,7 @@ ul.is-style-circle-checks {
 		padding-left: 2rem;
 		
 		&:before {
-			top: .25em; //.45rem;
+			top: .375em; //.45rem;
 			left: .475rem;
 			width: .3125rem;
 			height: .6rem;
@@ -1754,7 +1765,7 @@ ul.is-style-circle-checks {
 			z-index: 1;
 		}
 		&:after {
-			top: -0.075em; // .2rem;
+			top: 0.125em; // .2rem;
 			left: 0;
 			width: 1.25rem;
 			height: 1.25rem;
@@ -2791,18 +2802,20 @@ body.home {
 		.page-header {
 			position: relative;
 			z-index: 1;
-			.wp-block-acf-hubspot-form {
-				margin: 0;
-			}
 		}
 		.blended-hero-image {
 			@media #{$medium-up} {
 				position: absolute;
-				top: 0;
+				top: 50%;
 				right: 0;
 				width: 52vw;
 				height: auto;
 				border-radius: 0;
+				transform: translateY(-50%);
+			}
+			@media #{$xxlarge-up} {
+				right: calc((100vw - var(--wp--style--global--content-size)) / 4);
+				max-width: calc(var(--wp--style--global--content-size) * 0.7);			
 			}
 		}
 	}	
@@ -3073,6 +3086,12 @@ body.home {
 	padding: 4.5rem 1rem;
 	max-width: none;
 	margin-top: 0;
+	// Defer rendering until near the viewport — prevents the dark background
+	// from flashing on screen while the rest of the page is still loading.
+	// contain-intrinsic-size gives the browser a size estimate so scroll position
+	// stays stable before the element is rendered.
+	content-visibility: auto;
+	contain-intrinsic-size: auto 300px;
 
 	h2, p, .wp-block-buttons {
 		max-width: var(--wp--custom--slim-size);

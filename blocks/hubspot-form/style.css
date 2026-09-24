@@ -1,6 +1,6 @@
 
 
-.hbspt-form { /* was .demo-form { */
+.hbspt-form, .hubspot-form__modal { /* was .demo-form { */
 	width: 100%;
 	max-width: none;
 	.wp-block-columns {
