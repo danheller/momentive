@@ -139,3 +139,50 @@
 		background: var(--wp--preset--color--superlight-accent, #f0f7ff);
 	}
 }
+
+.momentive-tabs.is-style-minimal .momentive-tabs__nav {
+	position: relative;
+	gap: 0;
+	
+}
+
+.momentive-tabs.is-style-minimal .momentive-tabs__nav:after {
+
+	position: absolute;
+	z-index: -1;
+	content: '';
+	background: var(--wp--preset--color--light-gray, #e0e0e0);
+	height: .1rem;
+	width: 100%;
+	bottom: 0;
+	left: 0;
+}
+
+.momentive-tabs.is-style-minimal .momentive-tabs__tab {
+	font-size: var(--wp--preset--font-size--regular);
+	flex: 0;
+	white-space: nowrap;
+	border-bottom: .1rem solid transparent;
+	opacity: .5;
+	transition: opacity .3s ease;
+	padding-left: 1.25rem;
+	padding-right: 1.25rem;
+
+}
+
+.momentive-tabs.is-style-minimal .momentive-tabs__tab:hover {
+	opacity: 1;
+}
+
+.momentive-tabs.is-style-minimal .momentive-tabs__tab.is-active {
+	opacity: 1;
+	border-bottom-color: var(--drk-color);
+}
+
+.momentive-tabs.is-style-minimal .momentive-tabs__tab svg {
+	color: var(--accent-color);
+}
+
+.momentive-tabs.is-style-minimal .momentive-tabs__nav {
+	margin-bottom: var(--wp--preset--spacing--xx-small, .5rem);
+}

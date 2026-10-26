@@ -342,12 +342,22 @@ function momentive_resource_filters_render( array $attributes, string $content )
 					aria-expanded="false"
 					aria-controls="filter-dropdown-panel-post_type"
 				>
-					<span class="filter-dropdown-label">All resources</span>
+					<span class="filter-dropdown-label">Type</span>
 					<span class="filter-count" hidden></span>
 				</button>
 				<div class="filter-dropdown-panel" id="filter-dropdown-panel-post_type" hidden>
 					<fieldset class="filter-group">
 						<div class="filter-group-items">
+							<label class="filter-item filter-item--all-types">
+								<input
+									type="checkbox"
+									class="post-type-all"
+									name="post_type_all"
+									value="1"
+									aria-label="All types"
+								>
+								<span class="filter-item-label">All</span>
+							</label>
 							<?php foreach ( $post_types as $pt ) : ?>
 							<label class="filter-item">
 								<input
@@ -373,7 +383,7 @@ function momentive_resource_filters_render( array $attributes, string $content )
 					aria-expanded="false"
 					aria-controls="filter-dropdown-panel-category"
 				>
-					<span class="filter-dropdown-label">All topics</span>
+					<span class="filter-dropdown-label">Topic</span>
 					<span class="filter-count" hidden></span>
 				</button>
 				<div class="filter-dropdown-panel" id="filter-dropdown-panel-category" hidden>

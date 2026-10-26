@@ -9,10 +9,29 @@ $is_preview = $is_preview ?? false;
 // The legacy form_source select field is no longer consulted; it remains in
 // the UI as a no-op for blocks that have it stored in their serialized data.
 $embed_code = (string) get_field( 'hubspot_embed_code' );
+$in_limbo   = false;
 
 if ( ! $embed_code ) {
-	$post_id    = $post_id ?? get_the_ID();
-	$embed_code = $post_id ? (string) momentive_resolve_webinar_form( $post_id ) : '';
+	$post_id = $post_id ?? get_the_ID();
+	if ( $post_id ) {
+		// Dead zone: event has ended but the recording is not yet available.
+		// Show a holding message instead of the upcoming form (which is now
+		// wrong) or the on-demand form (which would redirect to a recording
+		// that doesn't exist yet). The block-level embed code override above
+		// bypasses this check entirely — an explicit override is intentional.
+		$date_gated_types = [ 'webinar', 'product-overview' ];
+		if (
+			in_array( get_post_type( $post_id ), $date_gated_types, true )
+			&& function_exists( 'momentive_webinar_status' )
+			&& 'on-demand' === momentive_webinar_status( $post_id )
+			&& function_exists( 'momentive_recording_is_available' )
+			&& ! momentive_recording_is_available( $post_id )
+		) {
+			$in_limbo = true;
+		} else {
+			$embed_code = (string) momentive_resolve_webinar_form( $post_id );
+		}
+	}
 }
 
 // Strip any <br> tags that ACF's textarea new_lines setting may have injected
@@ -84,6 +103,15 @@ $wrapper_attrs = get_block_wrapper_attributes( [
 			?></strong>
 			<p><?php echo $embed_code ? 'Embed code set.' : 'No embed code — edit block to add.'; ?></p>
 		</div>
+
+	<?php elseif ( $in_limbo ) : ?>
+
+		<p class="hubspot-form__limbo-message"><?php
+			echo esc_html( apply_filters(
+				'momentive_webinar_limbo_message',
+				__( 'This live event has concluded. Check back here soon for the on-demand version.', 'momentive' )
+			) );
+		?></p>
 
 	<?php elseif ( $button_modal && $portal_id && $form_id ) : ?>
 
@@ -182,7 +210,11 @@ hbspt.forms.create({
 	inlineMessage: 'Thank you for contacting us. Your scheduler is loading.',
 	onFormSubmit: function( $form ) {
 		setTimeout( function() {
-			window.location = '/demo/thank-you/?' + $form.serialize();
+			// $form is unreliable across browsers — Safari rejects $form[0] as
+			// a non-HTMLFormElement. Query the rendered <form> directly instead.
+			var form   = document.querySelector( 'form.hs-form' );
+			var params = form ? new URLSearchParams( new FormData( form ) ).toString() : '';
+			window.location = '/demo/thank-you/?' + params;
 		}, 250 );
 	}
 });

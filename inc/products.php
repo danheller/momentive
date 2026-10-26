@@ -283,6 +283,32 @@ add_filter( 'momentive_product_marquee_query_args', function( array $args ): arr
 
 
 // ---------------------------------------------------------------------------
+// Product Card block: exclude Orphan products from Query Loop
+// ---------------------------------------------------------------------------
+//
+// The acf/product-card block is used inside a native Query Loop block.
+// To trigger this filter, add the class 'product-card-query' to the INNER
+// Post Template block (not the outer Query block) via its Advanced panel.
+// Applying the class to the outer Query block silently no-ops the filter —
+// this is a documented WP gotcha; see CLAUDE.md "Query filters".
+
+add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $block ): array {
+	$class = $block->parsed_block['attrs']['className'] ?? '';
+	if ( ! str_contains( $class, 'product-card-query' ) ) {
+		return $query;
+	}
+	$query['tax_query'] = [
+		[
+			'taxonomy' => 'product_type',
+			'field'    => 'slug',
+			'terms'    => 'active-product',
+		],
+	];
+	return $query;
+}, 10, 2 );
+
+
+// ---------------------------------------------------------------------------
 // Redirect-to-Solution: some legacy "products" are really Solution aliases
 // ---------------------------------------------------------------------------
 //

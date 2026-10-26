@@ -1,0 +1,31 @@
+{
+	"key": "group_product_card_block",
+	"title": "Product Card Block",
+	"fields": [
+		{
+			"key": "field_product_card_summary",
+			"label": "Summary",
+			"name": "card_summary",
+			"type": "textarea",
+			"instructions": "Optional. Overrides the product’s own summary field for this specific card instance. Leave blank to use the product’s default summary.",
+			"required": 0,
+			"rows": 3,
+			"new_lines": ""
+		}
+	],
+	"location": [
+		[
+			{
+				"param": "block",
+				"operator": "==",
+				"value": "acf/product-card"
+			}
+		]
+	],
+	"menu_order": 0,
+	"position": "normal",
+	"style": "default",
+	"label_placement": "top",
+	"instruction_placement": "label",
+	"active": true
+}

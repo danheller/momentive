@@ -52,12 +52,24 @@ add_filter( 'momentive_announcement_bar_args', function ( array $args ) : array 
 // ── Enabled check (called from momentive_render_announcement_bar) ─────────────
 
 /**
- * Returns false when the admin has explicitly toggled the bar off.
+ * Returns false when the admin has explicitly toggled the bar off,
+ * or when today falls outside the optional start/end date window.
  * Returns true in all other cases (field not yet saved = default on).
  */
 function momentive_announcement_bar_is_enabled() : bool {
 	if ( ! function_exists( 'get_field' ) ) return true;
+
 	// true_false field: returns 1 (on), 0 (off), or false (never saved → default on).
 	$value = get_field( 'announcement_bar_enabled', 'option' );
-	return ( $value !== 0 && $value !== '0' );
+	if ( $value === 0 || $value === '0' ) return false;
+
+	// Scheduling: ACF date_picker fields return 'Ymd' strings (e.g. '20260101'), or ''.
+	$today      = gmdate( 'Ymd' );
+	$start_date = get_field( 'announcement_bar_start_date', 'option' );
+	$end_date   = get_field( 'announcement_bar_end_date',   'option' );
+
+	if ( $start_date && $today < $start_date ) return false;
+	if ( $end_date   && $today > $end_date   ) return false;
+
+	return true;
 }

@@ -124,6 +124,46 @@
             "placeholder": "momentive_announcement_dismissed",
             "prepend": "",
             "append": ""
+        },
+        {
+            "key": "field_6abaa23dd6184",
+            "label": "Start Date",
+            "name": "announcement_bar_start_date",
+            "aria-label": "",
+            "type": "date_picker",
+            "instructions": "Optional",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "display_format": "F j, Y",
+            "return_format": "Ymd",
+            "first_day": 1,
+            "default_to_current_date": 1,
+            "allow_in_bindings": 0
+        },
+        {
+            "key": "field_6abaa286d6185",
+            "label": "End Date",
+            "name": "announcement_bar_end_date",
+            "aria-label": "",
+            "type": "date_picker",
+            "instructions": "Optional",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "display_format": "F j, Y",
+            "return_format": "Ymd",
+            "first_day": 1,
+            "default_to_current_date": 0,
+            "allow_in_bindings": 0
         }
     ],
     "location": [
@@ -147,5 +187,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1787239408
+    "modified": 1790616298
 }

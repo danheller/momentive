@@ -320,3 +320,19 @@ body.hubspot-modal-open {
 	}
 
 }
+
+.hubspot-form__limbo-message {
+	border-radius: 1.5rem;
+	font-size: var(--wp--preset--font-size--medium);
+	padding: var(--wp--preset--spacing--x-small);
+	background: var(--light-color);
+	border: 1px solid var(--light-accent-color);
+	margin: 0;
+}
+
+.submitted-message {
+	border-radius: 1.5rem;
+	padding: var(--wp--preset--spacing--x-small);
+	background: var(--superlight-accent-color);
+	border: 1px solid var(--light-accent-color);
+}

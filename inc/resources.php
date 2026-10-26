@@ -492,7 +492,13 @@ function momentive_resource_to_rest_item( WP_Post $post ): array {
 		'excerpt'        => wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post_id ) ), 30, '…' ),
 		'link'           => get_permalink( $post_id ),
 		'date'           => get_the_date( 'c', $post_id ),
-		'featured_image' => $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'large' ) : null,
-		'categories'     => $categories,
+		'featured_image'    => $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'large' ) : null,
+		'categories'        => $categories,
+		// Pre-computed card display data consumed by filters.js renderMultiTypeCard().
+		// Matches the shape of the resource_card_meta REST field registered in
+		// inc/resource-cta.php for single-type /wp/v2/{type} endpoints.
+		'resource_card_meta' => function_exists( 'momentive_resource_card_meta_callback' )
+			? momentive_resource_card_meta_callback( [ 'id' => $post_id ] )
+			: null,
 	];
 }

@@ -1,0 +1,16 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/resource-schedule",
+	"title": "Resource Schedule",
+	"category": "momentive",
+	"description": "Renders the date, time, and timezone for time-sensitive resources (webinars, product overviews, events) inside a Query Loop. Outputs nothing for post types that have no schedule.",
+	"keywords": [ "schedule", "date", "time", "webinar", "event", "resource" ],
+	"supports": {
+		"html": false
+	},
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	}
+}

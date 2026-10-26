@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "acf/overview-forms",
+	"title": "Overview Forms",
+	"description": "Product Overview registration. Shows the live-overview form and, when the product has an earlier recorded overview, a second \"watch on-demand\" button. Switches state automatically.",
+	"category": "momentive",
+	"icon": "media-interactive",
+	"keywords": [ "overview", "product", "form", "hubspot", "register", "on-demand" ],
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "overview-forms.php"
+	},
+	"supports": {
+		"align": false,
+		"mode": false,
+		"jsx": false
+	}
+}

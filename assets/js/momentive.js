@@ -285,6 +285,12 @@
 	updateFooterGradient();
 	window.addEventListener( 'resize', updateFooterGradient );
 
+	// Re-run whenever the document height changes (e.g. a HubSpot form in the
+	// hero loads late and pushes content down after the initial measurement).
+	if ( typeof ResizeObserver !== 'undefined' ) {
+		new ResizeObserver( updateFooterGradient ).observe( document.body );
+	}
+
 	// ── Mobile drawer navigation ───────────────────────────────────────────────
 	//
 	// On tablet/mobile the responsive overlay shows top-level nav items.

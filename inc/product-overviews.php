@@ -357,6 +357,41 @@ add_filter( 'redirect_canonical', function( $redirect_url ) {
 } );
 
 
+// 4b. Recording redirect — for archived/thin overview posts, forward the singular
+//     view straight to /recordings/{post-slug} so old links play the video rather
+//     than landing on an empty page.
+//
+//     Intentionally scoped to posts that have the hide_from_archives flag set.
+//     The migration script (migrate-asset-product-overview-recordings.php) sets
+//     this flag on every thin archived post it creates; real gated overview pages
+//     (which have hero copy, a HubSpot form, and sometimes a video embed too) do
+//     not have it set, so /products/path-lms/overview/ continues to show the gate
+//     rather than silently skipping it and forwarding to the player.
+//
+//     Only fires for product-overview views (not for /recordings/ views, which
+//     recordings.php handles independently).
+add_action( 'template_redirect', function(): void {
+	if ( ! get_query_var( 'product_overview_view' ) ) {
+		return;
+	}
+	$post_id = get_queried_object_id();
+	if ( ! $post_id ) {
+		return;
+	}
+	// Only redirect thin archived posts — not real gated overview pages.
+	if ( ! get_field( 'hide_from_archives', $post_id ) ) {
+		return;
+	}
+	if ( function_exists( 'momentive_recording_is_available' )
+		&& function_exists( 'momentive_recording_url' )
+		&& momentive_recording_is_available( $post_id )
+	) {
+		wp_safe_redirect( momentive_recording_url( $post_id ), 302 );
+		exit;
+	}
+} );
+
+
 // 5. template_include — force the singular template for derived-permalink views.
 //
 // The FSE block-template resolver selects a template before template_include
@@ -489,3 +524,56 @@ add_action( 'init', function() {
 		update_option( 'momentive_product_overview_rewrite_stamp', $stamp );
 	}
 }, 11 ); // after register_post_type + rewrite rule (both priority 10)
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Previous on-demand overview lookup
+//
+// Returns the ID of the most recent *earlier* overview for the same product that
+// can actually be offered as an on-demand option: a recording is available and
+// its on-demand HubSpot form is set. Returns 0 when there is none.
+//
+// Used by the acf/overview-forms block (second "Watch on-demand" button) and
+// by acf/webinar-form-heading (combined heading) so both agree on when the
+// two-option state applies. Cached per request.
+// ─────────────────────────────────────────────────────────────────────────────
+function momentive_get_previous_ondemand_overview( int $post_id ): int {
+	static $cache = [];
+	if ( isset( $cache[ $post_id ] ) ) {
+		return $cache[ $post_id ];
+	}
+	$cache[ $post_id ] = 0;
+
+	if ( 'product-overview' !== get_post_type( $post_id ) ) {
+		return 0;
+	}
+	$product_id = (int) get_field( 'linked_product', $post_id );
+	if ( ! $product_id ) {
+		return 0;
+	}
+
+	$candidates = get_posts( [
+		'post_type'        => 'product-overview',
+		'post_status'      => 'publish',
+		'posts_per_page'   => 10,
+		'fields'           => 'ids',
+		'orderby'          => 'date',
+		'order'            => 'DESC',
+		'post__not_in'     => [ $post_id ],
+		'no_found_rows'    => true,
+		'suppress_filters' => false,
+		'date_query'       => [ [ 'before' => get_post_field( 'post_date', $post_id ), 'inclusive' => false ] ],
+		'meta_query'       => [ [ 'key' => 'linked_product', 'value' => $product_id ] ],
+	] );
+
+	foreach ( $candidates as $candidate_id ) {
+		if ( function_exists( 'momentive_recording_is_available' )
+			&& momentive_recording_is_available( (int) $candidate_id )
+			&& '' !== trim( (string) get_field( 'form_ondemand', $candidate_id ) ) ) {
+			$cache[ $post_id ] = (int) $candidate_id;
+			break;
+		}
+	}
+
+	return $cache[ $post_id ];
+}

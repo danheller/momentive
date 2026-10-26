@@ -196,12 +196,53 @@
 			} );
 		} );
 
+		// ── "All types" checkbox ──────────────────────────────────────────────
+		// Separate input (name="post_type_all") so it never lands in state.postTypes.
+		// Checked  = all individual types selected.
+		// Indeterminate = some selected.
+		// Unchecked = none selected.
+
+		const allTypesInput = bar.querySelector( 'input.post-type-all' );
+
+		function syncAllTypesCheckbox() {
+			if ( ! allTypesInput ) return;
+			const inputs   = Array.from( bar.querySelectorAll( 'input[name="post_type"]' ) );
+			const checked  = inputs.filter( i => i.checked ).length;
+			const total    = inputs.length;
+			if ( checked === total && total > 0 ) {
+				allTypesInput.checked       = true;
+				allTypesInput.indeterminate = false;
+			} else if ( checked === 0 ) {
+				allTypesInput.checked       = false;
+				allTypesInput.indeterminate = false;
+			} else {
+				allTypesInput.checked       = false;
+				allTypesInput.indeterminate = true;
+			}
+		}
+
+		allTypesInput?.addEventListener( 'change', () => {
+			const inputs = Array.from( bar.querySelectorAll( 'input[name="post_type"]' ) );
+			if ( allTypesInput.checked ) {
+				inputs.forEach( el => { el.checked = true; } );
+				state.postTypes = inputs.map( el => el.value );
+			} else {
+				inputs.forEach( el => { el.checked = false; } );
+				state.postTypes = [];
+			}
+			allTypesInput.indeterminate = false;
+			state.page = 1;
+			syncUI();
+			fetchPosts();
+		} );
+
 		bar.querySelectorAll( 'input[name="post_type"]' ).forEach( input => {
 			input.addEventListener( 'change', () => {
 				state.postTypes = Array.from(
 					bar.querySelectorAll( 'input[name="post_type"]:checked' )
 				).map( el => el.value );
 				state.page = 1;
+				syncAllTypesCheckbox();
 				syncUI();
 				fetchPosts();
 			} );
@@ -235,6 +276,7 @@
 			state.orderby = orderby;
 			state.order   = order;
 			state.page    = 1;
+			updateURL();
 			fetchPosts();
 		} );
 
@@ -258,18 +300,50 @@
 			fetchPosts( true );
 		} );
 
-		// ── Auto-query on page load ────────────────────────────────────────────
-		// When the filter bar carries data-auto-query="true" (set by PHP when
-		// showPostTypes is true and multiple types are configured — see the
-		// Resources archive page), pre-select all post-type checkboxes and fire
-		// an initial multi-type fetch so the grid opens with all resource types
-		// rather than the server-rendered single-type Query Loop output.
-		if ( bar.dataset.autoQuery === 'true' ) {
-			const allTypeInputs = bar.querySelectorAll( 'input[name="post_type"]' );
-			allTypeInputs.forEach( el => { el.checked = true; } );
-			state.postTypes = Array.from( allTypeInputs ).map( el => el.value );
+		// ── Auto-query / deep-link boot ───────────────────────────────────────
+		// applyURLState() reads ?cat=&type=&search=&sort= from the URL, pre-
+		// checks the matching inputs, seeds state, and returns true when at
+		// least one param was found. URL params always take priority over the
+		// auto-query default so a shared link lands with the expected filters.
+		const hasURLState = applyURLState();
+
+		if ( hasURLState ) {
+			fetchPosts();
+		} else if ( bar.dataset.autoQuery === 'true' ) {
+			// No URL params: select all types (including the "All" checkbox) and
+			// fetch so the grid opens with the merged multi-type view.
+			const typeInputs = Array.from( bar.querySelectorAll( 'input[name="post_type"]' ) );
+			typeInputs.forEach( el => { el.checked = true; } );
+			state.postTypes = typeInputs.map( el => el.value );
+			if ( allTypesInput ) { allTypesInput.checked = true; allTypesInput.indeterminate = false; }
 			fetchPosts();
 		}
+
+		// Restore filter state when the user navigates back/forward.
+		window.addEventListener( 'popstate', () => {
+			bar.querySelectorAll( 'input[type="checkbox"]' ).forEach( el => { el.checked = false; } );
+			if ( allTypesInput ) { allTypesInput.checked = false; allTypesInput.indeterminate = false; }
+			if ( searchInput ) searchInput.value = '';
+			if ( sortSelect ) sortSelect.value = isAccordion ? 'menu_order-asc' : 'date-desc';
+			state.categories       = [];
+			state.postTypes        = [];
+			state.customTaxFilters = Object.fromEntries( customTaxonomies.map( t => [ t.slug, [] ] ) );
+			state.search           = '';
+			state.orderby          = isAccordion ? 'menu_order' : 'date';
+			state.order            = isAccordion ? 'asc' : 'desc';
+			state.page             = 1;
+			const urlRestored = applyURLState();
+			// If navigating back to the unfiltered state on an auto-query page,
+			// restore the "all types" selection the same way the initial boot does.
+			if ( ! urlRestored && bar.dataset.autoQuery === 'true' ) {
+				const typeInputs = Array.from( bar.querySelectorAll( 'input[name="post_type"]' ) );
+				typeInputs.forEach( el => { el.checked = true; } );
+				state.postTypes = typeInputs.map( el => el.value );
+				if ( allTypesInput ) { allTypesInput.checked = true; allTypesInput.indeterminate = false; }
+				syncUI();
+			}
+			fetchPosts();
+		} );
 
 		// ── Fetch ─────────────────────────────────────────────────────────────
 		async function fetchPosts( append = false ) {
@@ -421,20 +495,24 @@
 
 			const catLinks = cats.map( renderCategoryLink ).join( '<span class="wp-block-post-terms__separator"> </span>' );
 
-			const isPost = activePostType === 'post';
+			// resource_card_meta is a PHP-computed REST field (inc/resource-cta.php)
+			// that exposes the type-aware top label, schedule, CTA label/URL, and
+			// whether to show the publication date. Use it when available; fall back
+			// to the previous static-label / "Read more" behaviour otherwise.
+			const cardMeta = post.resource_card_meta;
 
-			// Top-label rule:
-			//   • press-article → first category name (its long-standing behavior)
-			//   • every other type, including post → the post type's SINGULAR
-			//     label (e.g. "Blog" for post, "Case Study" for case-study),
-			//     sourced from the PHP-localized map.
-			const topLabelText = activePostType === 'press-article'
-				? ( cats[0] ? cats[0].name : '' )
-				: postTypeSingular( activePostType );
+			const topLabel = cardMeta
+				? cardMeta.top_label_html
+				: ( activePostType === 'press-article'
+					? ( cats[0] ? `<p class="top-label wp-block-paragraph">${ esc( cats[0].name ) }</p>` : '' )
+					: ( postTypeSingular( activePostType )
+						? `<p class="top-label wp-block-paragraph">${ esc( postTypeSingular( activePostType ) ) }</p>`
+						: '' ) );
 
-			const topLabel = topLabelText
-				? `<p class="top-label wp-block-paragraph">${ esc( topLabelText ) }</p>`
-				: '';
+			const schedule = cardMeta?.schedule_html ?? '';
+			const ctaLabel = cardMeta?.cta_label ?? 'Read more';
+			const ctaUrl   = cardMeta?.cta_url   ?? post.link;
+			const showDate = cardMeta ? cardMeta.show_date : true;
 
 			return `<li class="wp-block-post">
 				<div class="wp-block-group story-card">
@@ -465,14 +543,17 @@
 						<div class="wp-block-post-excerpt">
 							<p>${ excerpt }…</p>
 						</div>
+
+						${ schedule }
+
 						<div class="wp-block-group meta">
-							<a class="wp-block-read-more" href="${ esc( post.link ) }">
-								Read more
+							<a class="wp-block-read-more resource-cta is-${ esc( activePostType ) }" href="${ esc( ctaUrl ) }">
+								${ esc( ctaLabel ) }
 								<span class="screen-reader-text">: ${ post.title.rendered }</span>
 							</a>
-							<div class="wp-block-post-date">
+							${ showDate ? `<div class="wp-block-post-date">
 								<time datetime="${ esc( post.date ) }">${ date }</time>
-							</div>
+							</div>` : '' }
 						</div>
 
 					</div>
@@ -564,9 +645,22 @@
 				.map( renderCategoryLink )
 				.join( '<span class="wp-block-post-terms__separator"> </span>' );
 
-			const topLabel = item.type_label
-				? `<p class="top-label wp-block-paragraph">${ esc( item.type_label ) }</p>`
-				: '';
+			// resource_card_meta is added to the /momentive/v1/resources response
+			// by momentive_resource_to_rest_item() (inc/resources.php). Use it for
+			// type-aware labels, schedule, CTA, and date visibility; fall back to
+			// the previous static type_label / "Read more" behaviour when absent.
+			const cardMeta = item.resource_card_meta;
+
+			const topLabel = cardMeta
+				? cardMeta.top_label_html
+				: ( item.type_label
+					? `<p class="top-label wp-block-paragraph">${ esc( item.type_label ) }</p>`
+					: '' );
+
+			const schedule = cardMeta?.schedule_html ?? '';
+			const ctaLabel = cardMeta?.cta_label ?? 'Read more';
+			const ctaUrl   = cardMeta?.cta_url   ?? item.link;
+			const showDate = cardMeta ? cardMeta.show_date : true;
 
 			return `<li class="wp-block-post">
 				<div class="wp-block-group story-card">
@@ -597,14 +691,17 @@
 						<div class="wp-block-post-excerpt">
 							<p>${ esc( item.excerpt ) }</p>
 						</div>
+
+						${ schedule }
+
 						<div class="wp-block-group meta">
-							<a class="wp-block-read-more" href="${ esc( item.link ) }">
-								Read more
+							<a class="wp-block-read-more resource-cta" href="${ esc( ctaUrl ) }">
+								${ esc( ctaLabel ) }
 								<span class="screen-reader-text">: ${ esc( item.title ) }</span>
 							</a>
-							<div class="wp-block-post-date">
+							${ showDate ? `<div class="wp-block-post-date">
 								<time datetime="${ esc( item.date ) }">${ date }</time>
-							</div>
+							</div>` : '' }
 						</div>
 
 					</div>
@@ -613,11 +710,108 @@
 		}
 
 
+		// ── URL deep-linking ──────────────────────────────────────────────────
+		// Serializes the current filter state into URL query params and updates
+		// the browser URL via replaceState (no history entry per filter change).
+		// Param names: cat=<id,id>, type=<slug,slug>, <tax_slug>=<id,id>,
+		//              search=<term>, sort=<orderby-order>.
+		// The sort param is omitted when it matches the archive's default so
+		// links stay clean for the common case.
+
+		function updateURL() {
+			const params      = new URLSearchParams( window.location.search );
+			const managed     = [ 'cat', 'type', 'search', 'sort' ];
+			customTaxonomies.forEach( t => managed.push( t.slug ) );
+			managed.forEach( k => params.delete( k ) );
+
+			if ( state.categories.length ) params.set( 'cat', state.categories.join( ',' ) );
+			// Omit ?type= when all configured types are selected — that's the
+			// default "no filter" state and the URL should stay clean.
+			if ( state.postTypes.length && ! allTypesInput?.checked ) {
+				params.set( 'type', state.postTypes.join( ',' ) );
+			}
+			customTaxonomies.forEach( t => {
+				const ids = state.customTaxFilters[ t.slug ] || [];
+				if ( ids.length ) params.set( t.slug, ids.join( ',' ) );
+			} );
+			if ( state.search ) params.set( 'search', state.search );
+			const defaultSort = isAccordion ? 'menu_order-asc' : 'date-desc';
+			const currentSort = `${ state.orderby }-${ state.order }`;
+			if ( currentSort !== defaultSort ) params.set( 'sort', currentSort );
+
+			const qs     = params.toString();
+			const newURL = window.location.pathname + ( qs ? '?' + qs : '' ) + window.location.hash;
+			history.replaceState( null, '', newURL );
+		}
+
+		// Reads URL params, pre-checks matching inputs, seeds state.
+		// Returns true when at least one filter param was present.
+
+		function applyURLState() {
+			const params  = new URLSearchParams( window.location.search );
+			let   changed = false;
+
+			const catParam = params.get( 'cat' );
+			if ( catParam ) {
+				state.categories = catParam.split( ',' ).filter( Boolean );
+				state.categories.forEach( id => {
+					const input = bar.querySelector( `input[name="category"][value="${ id }"]` );
+					if ( input ) input.checked = true;
+				} );
+				changed = true;
+			}
+
+			const typeParam = params.get( 'type' );
+			if ( typeParam ) {
+				state.postTypes = typeParam.split( ',' ).filter( Boolean );
+				state.postTypes.forEach( slug => {
+					const input = bar.querySelector( `input[name="post_type"][value="${ slug }"]` );
+					if ( input ) input.checked = true;
+				} );
+				changed = true;
+			}
+
+			customTaxonomies.forEach( tax => {
+				const taxParam = params.get( tax.slug );
+				if ( taxParam ) {
+					state.customTaxFilters[ tax.slug ] = taxParam.split( ',' ).filter( Boolean );
+					state.customTaxFilters[ tax.slug ].forEach( id => {
+						const input = bar.querySelector( `input[name="${ tax.slug }"][value="${ id }"]` );
+						if ( input ) input.checked = true;
+					} );
+					changed = true;
+				}
+			} );
+
+			const searchParam = params.get( 'search' );
+			if ( searchParam ) {
+				state.search = searchParam;
+				if ( searchInput ) searchInput.value = searchParam;
+				changed = true;
+			}
+
+			const sortParam = params.get( 'sort' );
+			if ( sortParam ) {
+				const parts = sortParam.match( /^(.+)-(asc|desc)$/ );
+				if ( parts ) {
+					state.orderby = parts[1];
+					state.order   = parts[2];
+					if ( sortSelect ) sortSelect.value = sortParam;
+					changed = true;
+				}
+			}
+
+			if ( changed ) syncUI();
+			return changed;
+		}
+
 		// ── UI sync ───────────────────────────────────────────────────────────
 
 		function syncUI() {
-			const customTaxActive = Object.values( state.customTaxFilters ).reduce( ( n, ids ) => n + ids.length, 0 );
-			const totalActive = state.categories.length + state.postTypes.length +
+			const customTaxActive  = Object.values( state.customTaxFilters ).reduce( ( n, ids ) => n + ids.length, 0 );
+			// When "All types" is checked, post-type selection isn't a real filter.
+			const postTypesActive  = allTypesInput?.checked ? 0 : state.postTypes.length;
+			const totalActive = state.categories.length + postTypesActive +
 								customTaxActive + ( state.search ? 1 : 0 );
 			const hasActive   = totalActive > 0;
 
@@ -631,7 +825,7 @@
 				const taxSlug = dropdown.dataset.tax;
 				let count;
 				if ( taxSlug === 'post_type' ) {
-					count = state.postTypes.length;
+					count = allTypesInput?.checked ? 0 : state.postTypes.length;
 				} else if ( taxSlug === 'category' ) {
 					count = state.categories.length;
 				} else {
@@ -647,6 +841,7 @@
 			if ( resetBtn ) resetBtn.hidden = ! hasActive;
 
 			renderActiveTags();
+			updateURL();
 		}
 
 		function renderActiveTags() {

@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "acf/product-card",
+	"title": "Product Card",
+	"description": "A single product card for use inside a Query Loop. Shows the product logo, name, and summary. Add the class 'product-card-query' to the inner Post Template block to exclude Orphan products from the query automatically.",
+	"category": "momentive",
+	"icon": "awards",
+	"keywords": [ "product", "card", "grid" ],
+	"style": "momentive-product-card",
+	"supports": {
+		"align": false,
+		"mode": false,
+		"jsx": false,
+		"customClassName": true
+	},
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "product-card.php"
+	}
+}

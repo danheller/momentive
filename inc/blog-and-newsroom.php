@@ -309,7 +309,7 @@ add_action( 'enqueue_block_editor_assets', function() {
 	wp_enqueue_script(
 		'momentive-press-article-editor',
 		get_theme_file_uri( 'assets/js/press-article-editor.js' ),
-		[ 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-blocks' ],
+		[ 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data', 'wp-blocks', 'momentive-last-modified-editor' ],
 		filemtime( get_theme_file_path( 'assets/js/press-article-editor.js' ) ),
 		true
 	);

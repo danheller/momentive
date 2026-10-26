@@ -403,10 +403,12 @@ require get_template_directory() . '/blocks/hubspot-form/block.php';
 require get_template_directory() . '/blocks/megamenu-panel/block.php';
 require get_template_directory() . '/blocks/solution-slide/block.php';
 require get_template_directory() . '/blocks/product-marquee/block.php';
+require get_template_directory() . '/blocks/product-card/block.php';
 require get_template_directory() . '/blocks/product-solution-tabs/block.php';
 require get_template_directory() . '/blocks/back-link/block.php';
 require get_template_directory() . '/blocks/webinar-cta/block.php';
 require get_template_directory() . '/blocks/webinar-form-heading/block.php';
+require get_template_directory() . '/blocks/overview-forms/block.php';
 require get_template_directory() . '/blocks/webinar-presenters/block.php';
 require get_template_directory() . '/blocks/webinar-schedule/block.php';
 require get_template_directory() . '/blocks/webinar-status/block.php';
@@ -429,6 +431,9 @@ require get_template_directory() . '/blocks/dynamic-post-link/block.php';
 require get_template_directory() . '/blocks/comparison-table/block.php';
 require get_template_directory() . '/blocks/featured-resource/block.php';
 require get_template_directory() . '/blocks/upcoming-events/block.php';
+require get_template_directory() . '/blocks/resource-card-label/block.php';
+require get_template_directory() . '/blocks/resource-schedule/block.php';
+require get_template_directory() . '/blocks/resource-cta/block.php';
 
 
 /*==============================================================================
@@ -465,6 +470,7 @@ require get_template_directory() . '/inc/resource-relevance.php'; // AI-assisted
 require get_template_directory() . '/inc/resource-relevance-browser.php'; // Solutions submenu + Tagged Solutions column/filter on resource list tables
 require get_template_directory() . '/inc/default-card-image.php'; // fallback image for posts with no featured image
 require get_template_directory() . '/inc/featured-resource.php';  // Settings → Featured Content options page + helper
+require get_template_directory() . '/inc/resource-cta.php';        // momentive_resource_cta_config() / momentive_resource_cta_html() shared helper
 
 /*==============================================================================
   5.0 - Query & Content Filters
@@ -647,6 +653,9 @@ require get_template_directory() . '/inc/header-footer-edit-buttons.php';
 // Landing page: simplified header / footer swap via ACF fields.
 require get_template_directory() . '/inc/landing-page.php';
 require get_template_directory() . '/inc/ams-quiz.php';
+
+// Last Modified Date: locked by default; editors can unlock per-save in the block editor.
+require get_template_directory() . '/inc/last-modified-editor.php';
 
 // Customize the dashboard sidebar menu order.
 require get_template_directory() . '/inc/custom-menu-order.php';

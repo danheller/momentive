@@ -19,8 +19,12 @@
 			<!-- wp:column {"width":"65%","className":"person-hero__info"} -->
 			<div class="wp-block-column person-hero__info" style="flex-basis:65%">
 				<!-- wp:post-title {"level":1,"className":"person-hero__name"} /-->
+				<!-- wp:group {"className":"person-hero__subtitle","layout":{"type":"constrained"}} -->
+				<div class="wp-block-group person-hero__subtitle">
 				<!-- wp:acf/person-position /-->
 				<!-- wp:acf/person-linkedin /-->
+				</div>
+				<!-- /wp:group -->
 				<!-- wp:acf/person-meta-strip /-->
 			</div>
 			<!-- /wp:column -->
@@ -46,10 +50,10 @@
 		<h2 class="wp-block-heading">Posts by this author</h2>
 		<!-- /wp:heading -->
 
-		<!-- wp:query {"query":{"perPage":6,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false},"className":"author-posts-loop"} -->
-		<div class="wp-block-query author-posts-loop">
+		<!-- wp:query {"query":{"perPage":6,"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":false}} -->
+		<div class="wp-block-query">
 
-			<!-- wp:post-template {"layout":{"type":"grid","columnCount":3}} -->
+			<!-- wp:post-template {"className":"author-posts-loop","layout":{"type":"grid","columnCount":3}} -->
 
 				<!-- wp:group {"className":"author-post-card","layout":{"type":"constrained"}} -->
 				<div class="wp-block-group author-post-card">
@@ -83,10 +87,10 @@
 		<h2 class="wp-block-heading has-text-align-center">Meet other Momentive writers</h2>
 		<!-- /wp:heading -->
 
-		<!-- wp:query {"query":{"perPage":4,"pages":0,"offset":0,"postType":"people","order":"asc","orderBy":"title","author":"","search":"","exclude":[],"sticky":"","inherit":false},"className":"other-writers-loop"} -->
-		<div class="wp-block-query other-writers-loop">
+		<!-- wp:query {"query":{"perPage":4,"pages":0,"offset":0,"postType":"people","order":"asc","orderBy":"title","author":"","search":"","exclude":[],"sticky":"","inherit":false}} -->
+		<div class="wp-block-query">
 
-			<!-- wp:post-template {"layout":{"type":"grid","columnCount":4}} -->
+			<!-- wp:post-template {"className":"other-writers-loop","layout":{"type":"grid","columnCount":4}} -->
 
 				<!-- wp:group {"className":"person-writer-card","layout":{"type":"constrained"}} -->
 				<div class="wp-block-group person-writer-card">

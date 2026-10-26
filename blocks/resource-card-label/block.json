@@ -1,0 +1,16 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/resource-card-label",
+	"title": "Resource Card Label",
+	"category": "momentive",
+	"description": "Type-aware top label for resource story cards inside a Query Loop. Renders the webinar upcoming/on-demand badge, event type, press-article category, or post-type singular name depending on the current post.",
+	"keywords": [ "label", "badge", "status", "resource", "card" ],
+	"supports": {
+		"html": false
+	},
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	}
+}

@@ -124,7 +124,7 @@ if ( ! $query->have_posts() ) {
 }
 
 $anchor     = ! empty( $block['anchor'] ) ? ' id="' . esc_attr( $block['anchor'] ) . '"' : '';
-$col_class  = 'upcoming-events-grid is-layout-grid columns-3';
+$col_class  = 'upcoming-events-grid is-layout-grid columns-3 wp-block-post-template';
 ?>
 <div class="upcoming-events-block"<?php echo $anchor; ?>>
 

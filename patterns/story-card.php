@@ -120,18 +120,32 @@ $title         = get_the_title();
             <p><?php echo wp_trim_words( get_the_excerpt(), 20, '…' ); ?></p>
         </div>
 
-		<?php if ( 'webinar' === $post_type ) : 
+		<?php
+		// Schedule: date / time / timezone for time-sensitive post types.
+		// webinar-schedule.php renders nothing for on-demand posts.
+		if ( in_array( $post_type, [ 'webinar', 'product-overview' ], true ) ) :
 			get_template_part( 'blocks/webinar-schedule/webinar-schedule' );
-		 endif; ?>
+		endif;
+		?>
 
         <div class="meta">
-        	<?php if ( 'webinar' === $post_type ) : 
-				get_template_part( 'blocks/webinar-cta/webinar-cta' );
-			else : ?>
-				<a class="wp-block-read-more" href="<?php echo esc_url( $permalink ); ?>">
-					Read more
-					<span class="screen-reader-text">: <?php echo esc_html( $title ); ?></span>
-				</a>
+        	<?php
+			// CTA — type-aware label and URL via the shared helper in
+			// inc/resource-cta.php. Includes a screen-reader title suffix so
+			// assistive tech can distinguish repeated "Register now" links.
+			if ( function_exists( 'momentive_resource_cta_html' ) ) {
+				echo momentive_resource_cta_html( get_the_ID(), $title );
+			} else {
+				// Fallback when inc/resource-cta.php isn't loaded yet.
+				echo '<a class="wp-block-read-more" href="' . esc_url( $permalink ) . '">'
+					. 'Read more'
+					. '<span class="screen-reader-text">: ' . esc_html( $title ) . '</span>'
+					. '</a>';
+			}
+
+			// Date: suppress for webinars/product-overviews (schedule block handles it)
+			// and for events (no publish date is meaningful as a "post date" for events).
+			if ( ! in_array( $post_type, [ 'webinar', 'product-overview', 'event' ], true ) ) : ?>
 				<div class="wp-block-post-date">
 					<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>">
 						<?php echo esc_html( get_the_date( 'F j, Y' ) ); ?>

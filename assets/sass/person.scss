@@ -1,3 +1,5 @@
+@use 'config' as *;
+
 /**
  * momentive/person styles.
  *
@@ -17,17 +19,16 @@
 
 		// Keyboard focus must be visible (quality floor).
 		&:focus-visible {
-			outline: 2px solid var(--wp--preset--color--secondary, #2563eb);
+			outline: 2px solid var(--secondary-color, #2563eb);
 			outline-offset: 3px;
 			border-radius: var(--wp--custom--radius--medium, 12px);
 		}
 	}
 
 	&__photo {
+		border-radius: 3rem;
 		display: block;
-		overflow: hidden;
-		border-radius: var(--wp--custom--radius--medium, 12px);
-		background: var(--wp--preset--color--superlight-accent, #e6e9f5);
+		background: var(--superlight-accent-color);
 		aspect-ratio: 1 / 1;
 
 		img {
@@ -54,7 +55,6 @@
 	&__position {
 		display: block;
 		margin-top: 0.25rem;
-		color: var(--wp--preset--color--contrast-2, #555);
 		font-size: var(--wp--preset--font-size--medium, 1.05rem);
 	}
 
@@ -62,11 +62,11 @@
 	 * Lightbox dialog
 	 * ------------------------------------------------------------------- */
 	&__dialog {
+		@include round;
 		width: min(960px, 92vw);
 		max-height: 88vh;
 		padding: 0;
 		border: 0;
-		border-radius: var(--wp--custom--radius--large, 16px);
 		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
 		overflow: hidden;
 
@@ -110,7 +110,7 @@
 		gap: clamp(1.5rem, 4vw, 3rem);
 		align-items: start;
 
-		@media (max-width: 781px) {
+		@media #{$medium-below} {
 			grid-template-columns: 1fr;
 		}
 	}
@@ -169,28 +169,53 @@
 
 .person-meta-strip {
 	display: flex;
+	width: 100%;
+	justify-content: space-between;
 	flex-wrap: wrap;
 	gap: var(--wp--preset--spacing--small, 1.25rem);
 	margin-top: var(--wp--preset--spacing--small, 1.25rem);
+	
+	&:has(> .person-meta-strip__item:last-child:nth-child(-n+2)) {
+		width: auto;
+		.person-meta-strip__item {
+			width: calc(50% - var(--wp--preset--spacing--small, 1.25rem) / 2);
+		}
+		@media (min-width: 1188px) {
+			margin-right: 0 !important;
+			width: calc( ( var(--wp--style--global--content-size) - var(--wp--preset--spacing--x-large) ) * .6667 );
+			margin-left: calc( 50vw - var(--wp--style--global--content-size) * .1667 + var(--wp--preset--spacing--x-large) * .6667 ) !important;
+		}
+	}
 
 	&__item {
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;
-		padding-left: 0.75rem;
-		border-left: 2px solid var(--accent-color, #0078ff);
+		padding: 1rem 0 1rem .75rem;
+		border-left: .2rem solid var(--accent-color, #0078ff);
+		width: 100%;
+		@media #{$small-up} {
+			width: calc(50% - var(--wp--preset--spacing--small, 1.25rem) / 2);
+		}
+		@media #{$medium-up} {
+			width: auto;
+		}
+		// Four distinct accent colors, one per item in source order.
+		&:nth-child(1) { border-left-color: var(--accent-color, #0078ff); }        // blue   — Credentials
+		&:nth-child(2) { border-left-color: #2DBF9A; }                             // teal   — Specialization
+		&:nth-child(3) { border-left-color: #8B5CF6; }                             // purple — Previous Role
+		&:nth-child(4) { border-left-color: var(--button-background, #f26522); }   // orange — Founded
 	}
-
 	&__label {
-		font-size: 0.65rem;
-		font-weight: 700;
+		font-size: var(--wp--preset--font-size--small, .75rem);
+		font-weight: 400;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
 		color: var(--wp--preset--color--contrast-2, #666);
 	}
 
 	&__value {
-		font-size: var(--wp--preset--font-size--small, 0.9rem);
+		font-size: var(--wp--preset--font-size--large, 1.75rem);
 		font-weight: 600;
 		line-height: 1.3;
 	}
@@ -205,90 +230,76 @@
 	padding-top: var(--wp--preset--spacing--x-large, 4rem);
 	padding-bottom: var(--wp--preset--spacing--x-large, 4rem);
 
-	&__photo {
-		// Clip the featured image to a circle. The core/post-featured-image
-		// block doesn't support is-style-round directly, so we apply the same
-		// overflow + border-radius treatment here.
-		overflow: hidden;
-		border-radius: 50%;
-		aspect-ratio: 1 / 1;
-		background: var(--wp--preset--color--neutral, #eef1f7);
-
-		img {
-			display: block;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-		}
-	}
-
 	// Stack photo above text on mobile.
 	&__inner {
-		@media (max-width: 781px) {
+		padding-top: var(--wp--preset--spacing--x-large);
+		@media #{$medium-below} {
 			flex-direction: column;
+		}
+		@media #{$large-up} {
+			display: grid;
+			grid-template-columns: 1fr 2fr;
+			gap: var(--wp--preset--spacing--x-large);
 		}
 	}
 
 	&__photo-col {
-		@media (max-width: 781px) {
+		// Blobs are absolutely positioned relative to this column, so they
+		// can peek outside its edges regardless of the photo's opacity.
+		position: relative;
+		overflow: visible; // let blobs peek beyond the column boundary
+		align-self: start;
+		// Teal blob — top-left corner
+		&::before {
+			content: '';
+			position: absolute;
+			top: -6%;
+			right: -10%;
+			width: 65%;
+			aspect-ratio: 1;
+			background: #7ED4C9;
+			border-radius: 50%;
+			filter: blur(4rem);
+			z-index: 0;
+			pointer-events: none;
+			opacity: .7;
+		}
+
+		// Blue blob — bottom-right corner
+		&::after {
+			content: '';
+			position: absolute;
+			bottom: -6%;
+			left: -10%;
+			width: 65%;
+			aspect-ratio: 1;
+			background: color-mix(in oklab, var(--brand-color) 70%, white);
+			border-radius: 50%;
+			filter: blur(4rem);
+			z-index: 0;
+			pointer-events: none;
+			opacity: .7;
+		}
+
+		@media #{$medium-below} {
 			flex-basis: 100% !important;
 			max-width: 220px;
 			margin-inline: auto;
 		}
 	}
 
-	&__info {
-		@media (max-width: 781px) {
-			flex-basis: 100% !important;
-		}
-	}
-
-	&__name {
-		margin-bottom: 0.25rem !important;
-	}
-}
-
-// Posts by this author — simple card grid.
-.author-post-card {
-	display: flex;
-	flex-direction: column;
-	gap: 0.5rem;
-
-	// Keep the title from pushing the date out of alignment.
-	.wp-block-post-title {
-		font-size: var(--wp--preset--font-size--medium, 1.1rem);
-		font-weight: 700;
-		line-height: 1.25;
-		margin: 0;
-	}
-
-	.wp-block-post-date {
-		font-size: var(--wp--preset--font-size--x-small, 0.8rem);
-		color: var(--wp--preset--color--contrast-2, #666);
-		margin-top: auto;
-		padding-top: 0.5rem;
-	}
-
-	// Category pills — reuse the story-card convention.
-	&__cats {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem;
-		font-size: var(--wp--preset--font-size--x-small, 0.75rem);
-	}
-}
-
-// Meet other writers — small person cards inside the Query Loop.
-.person-writer-card {
-	display: flex;
-	flex-direction: column;
-	gap: 0.4rem;
-
-	&__photo {
+	figure.wp-block-image, figure.wp-block-post-featured-image {
+		// Rounded card — editorial choice whether the photo has a transparent
+		// background. If opaque, blobs peek around the corners; if transparent
+		// they show through. Both look intentional.
+		position: relative;
+		z-index: 1; // sits above the ::before/::after blobs
 		overflow: hidden;
-		border-radius: 50%;
+		border-radius: 3rem;
 		aspect-ratio: 1 / 1;
-		background: var(--wp--preset--color--neutral, #eef1f7);
+		background: rgba(255,255,255,.3);
+		backdrop-filter: blur(1rem);
+		box-shadow: 0 8px 32px rgba(0, 60, 120, 0.10);
 
 		img {
 			display: block;
@@ -298,19 +309,150 @@
 		}
 	}
 
-	.wp-block-post-title {
-		font-size: var(--wp--preset--font-size--small, 0.9rem);
-		font-weight: 700;
+	&__info {
+		&.wp-block-column {
+			row-gap: 0;
+		}
+		p { 
+			font-size: var(--wp--preset--font-size--regular);
+		}
+		@media #{$medium-below} {
+			flex-basis: 100% !important;
+		}
+	}
+	
+	.quote {
+		@include rounder;
+		background: var(--light-color);
+		padding: var(--wp--preset--spacing--x-small, 1rem);
+		box-shadow: rgba(0, 0, 0, 0.05) 0 1rem 2rem 0;
+		p {
+			font-size: var(--wp--preset--font-size--medium, 1.1rem);
+			font-style: italic;
+		}
+	}
+	
+	.person-position {
+		font-size: var(--wp--preset--font-size--large);
+		font-weight: 600;
+		display: inline-block;
+		margin: 0 .25rem 1rem 0 !important;
+	}
+	
+	.momentive-person__linkedin {
 		margin: 0;
+		vertical-align: -0.4em;
+		svg {
+			color: var(--button-background);
+			transition: color .3s ease;
+		}
+		&:hover svg {
+			color: color-mix(in srgb, var(--button-background), black 20%);
+		}
+	}
+
+	&__subtitle {
+		margin: 1rem 0;
+	}
+	&__name {
+		font-size: var(--wp--preset--font-size--display-large);
+		margin-bottom: 0.25rem !important;
+	}
+}
+
+.wp-block-columns {
+	.person-hero__info {
+		&.wp-block-column {
+			row-gap: 0;
+		}
+	}
+}
+
+.other-writers-loop ul, .other-presenters-loop ul {
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+// Meet other writers — small person cards inside the Query Loop.
+.person-writer-card {
+	@include rounder;
+	display: grid;
+	align-items: center;
+	border: 1px solid color-mix(in oklab, var(--brand-color) 50%, white);
+	padding: 1.25rem;
+	transition: border-color .3s ease;
+	&:hover {
+		border-color: var(--brand-color);
+	}
+	@media #{$large-up} {
+		height: 100%;
+	}
+	&__photo {
+		overflow: hidden;
+		border-radius: 50%;
+		aspect-ratio: 1 / 1;
+		background: var(--wp--preset--color--neutral, #eef1f7);
+		width: 4rem;
+		height: 4rem;
+		grid-area: Photo;
+		img {
+			display: block;
+			width: 4rem;
+			height: 4rem;
+			object-fit: cover;
+		}
+	}
+	
+	.person-writer-name-title {
+		margin: 0 !important;
+		position: static;
+	}
+	&:has(figure) {
+		gap: .75rem;
+		grid-template-areas: "Photo Details";
+		grid-template-columns: 4rem 1fr;
+		.person-writer-name-title {
+			grid-area: Details;
+		}	
+	}
+	.wp-block-post-title {
+		font-size: var(--wp--preset--font-size--medium, 1.25rem);
+		font-weight: 600;
+		margin: 0;
+		a {
+			color: var(--text-color);
+			&:after {
+				content: '';
+				position: absolute;
+				inset: 0;
+			}
+		}
 	}
 
 	.person-position {
-		font-size: var(--wp--preset--font-size--x-small, 0.8rem);
-		color: var(--wp--preset--color--contrast-2, #666);
+		font-size: var(--wp--preset--font-size--small, 0.9rem);
+		color: var(--light-text-color);
 		margin: 0;
 	}
 }
 
+.person-posts {
+	.featured-blogs .columns-3 {
+		gap: 1.5rem;
+		.wp-block-post:first-child {
+			@media #{$large-up} {
+				margin-bottom: 1.5rem;
+			}
+		}
+	}
+	.load-more-wrapper {
+		padding: 1rem 0;
+		margin: 0;
+	}
+	.wp-block-buttons {
+		margin: 0;
+	}
+}
 
 /* Editor preview tweaks */
 .momentive-person.is-editor {

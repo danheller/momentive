@@ -1229,26 +1229,26 @@ figure {
 	.columns-2, .columns-3 {
 		display: grid;
 	}
-
-	.columns-2 {
-		grid-template-columns: repeat(2, 1fr);
-		gap: .5rem 1rem;
-		
-	}
-	&[data-menu=solutions] .columns-2 {
-		grid-template-rows: repeat(5, auto);  // ceil(15 / 3)
-		grid-auto-flow: column;
-		.icon-link.icon-link--small .icon-link__icon {
-			top: 0;
+	@media #{$medium-up} {
+		.columns-2 {
+			grid-template-columns: repeat(2, 1fr);
+			gap: .5rem 1rem;
+			
+		}
+		&[data-menu=solutions] .columns-2 {
+			grid-template-rows: repeat(5, auto);  // ceil(15 / 3)
+			grid-auto-flow: column;
+			.icon-link.icon-link--small .icon-link__icon {
+				top: 0;
+			}
+		}
+		.columns-3 {
+			grid-template-columns: repeat(3, 1fr);
+			grid-template-rows: repeat(5, auto);  // ceil(15 / 3)
+			grid-auto-flow: column;
+			gap: 0 1rem;
 		}
 	}
-	.columns-3 {
-		grid-template-columns: repeat(3, 1fr);
-		grid-template-rows: repeat(5, auto);  // ceil(15 / 3)
-		grid-auto-flow: column;
-		gap: 0 1rem;
-	}
-	
 	.wp-block-group {
 		margin: 0;	
 	}
@@ -1433,6 +1433,9 @@ figure {
 				color: var(--secondary-color); 
 			}
 		}
+	}
+	&.accent a {
+		color: var(--accent-color);	
 	}
 	&.secondary a {
 		color: var(--secondary-color);	
@@ -2185,6 +2188,15 @@ ul.is-style-circle-checks {
 	}
 }
 
+.quarter-width {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: 1.25rem;
+	li {
+		margin-top: 0;
+	}
+}
+
 /*==============================================================
   5.0 - Site Structure
 ==============================================================*/
@@ -2372,7 +2384,7 @@ body.admin-bar {
 		}
 		&:has(.announcement-bar) {
 			.site-header {
-				top: 3.5rem;
+				top: var(--announcement-bar-height,3.5rem);
 			}
 			.announcement-bar {
 				top: 0;
@@ -2407,6 +2419,8 @@ body.admin-bar {
 
 main.site-content {
 	margin-top: -0.375rem; //0;
+	position: relative;
+	z-index: 0;
 	.breadcrumb-bar {
 		padding-top: .75rem;
 	}
@@ -2420,7 +2434,6 @@ main.site-content {
 	color: var(--light-color);
 	padding: 3rem 0 1.5rem;
 	@include has-before;
-
 	// Full-bleed background gradient SVG, positioned behind the footer content.
 	// --gradient-overshoot is set by JS to extend the gradient up over the
 	// pre-footer CTA section, creating a seamless visual join.
@@ -2428,6 +2441,7 @@ main.site-content {
 		bottom: 0;
 		left: 0;
 		right: 0;
+		max-height: 80rem;
 		height: var(--gradient-overshoot, 100%);
 		background: url(../images/ms-footer-bg-double-gradient.svg);
 		background-size: cover;
@@ -3091,7 +3105,7 @@ body.home {
 	// contain-intrinsic-size gives the browser a size estimate so scroll position
 	// stays stable before the element is rendered.
 	content-visibility: auto;
-	contain-intrinsic-size: auto 300px;
+	contain-intrinsic-size: auto 32rem;
 
 	h2, p, .wp-block-buttons {
 		max-width: var(--wp--custom--slim-size);
@@ -3357,7 +3371,7 @@ body.home {
 .related-posts {
 	max-width: var(--wp--style--global--content-size);
 	margin: 0 auto;
-	padding: 2rem 0 4rem;
+	padding: 2rem var(--wp--style--root--padding-left) 4rem;
 	&__heading {
 		font-size: var(--wp--preset--font-size--xxx-large);
 		margin: 0 0 2rem;
@@ -3383,6 +3397,10 @@ body.home {
 	&__footer {
 		margin: 4rem auto 2rem;
 		width: fit-content;
+	}
+	@media #{$large-up} {
+		padding-left: 0;
+		padding-right: 0;
 	}
 }
 
@@ -3518,10 +3536,16 @@ body.single-article {
 		.header-inner {
 			position: relative;
 			z-index: 1;
+			padding-left: var(--wp--style--root--padding-left);
+			padding-right: var(--wp--style--root--padding-right);
+			display: flex;
+			flex-direction: column-reverse;
+			gap: var(--wp--preset--spacing--small);
 		}
 		.header-media {
 			width: 100%;
-			figure {				
+			figure {
+				width: fit-content;		
 				img {
 					max-height: 21.875rem;
 					object-fit: contain !important; // override WP adding inline object-fit: cover
@@ -3543,6 +3567,8 @@ body.single-article {
 				grid-template-columns: 1fr calc(40% - 1.5rem);
 				align-items: center;
 				gap: 3rem;
+				padding-left: 0;
+				padding-right: 0;
 				.header-media {
 					order: 1;
 				}
@@ -3609,11 +3635,20 @@ body.single-press-article {
 			line-height: 1.5;
 		}
 	}
+	@media #{$large-below} {
+		flex-direction: column;
+		.toc-block {
+			display: none;
+		}
+	}
 }
 .post-content.wp-block-column {
 	max-width: 48.5rem;
 	width: 66%;
 	line-height: 1.5;
+	@media #{$large-below} {
+		width: auto;
+	}
 	h2 {
 		font-size: var(--wp--preset--font-size--xx-large);
 	}
@@ -3645,7 +3680,7 @@ body.single-press-article {
 
 #reading-progress {
 	position: fixed;
-	top: calc( var(--announcement-bar-height, 0px) + /* header height */ 4rem );
+	top: calc( var(--announcement-bar-height, 0px) + /* header height */ 3.125rem );
 	left: 0;
 	width: calc( var(--progress, 0) * 100% );
 	height: .25rem;
@@ -3653,6 +3688,9 @@ body.single-press-article {
 	z-index: 9997;
 	transition: width 0.1s linear;
 	pointer-events: none;
+	@media #{$large-up} {
+		top: calc( var(--announcement-bar-height, 0px) + /* header height */ 4rem );
+	}
 }
 
 .wp-block-query-pagination {
@@ -3700,8 +3738,8 @@ body.single-solutions, body.single-product {
 		background: color-mix(in oklch, var(--page-accent-color) 15%, white) !important;
 	}
 	
-	.is-style-eyebrow, .is-color-accent {
-		color: var(--page-accent-color);
+	.is-style-eyebrow, .breadcrumb-bar .breadcrumb-item--current, .is-color-accent {
+		color: color-mix(in oklch, var(--page-accent-color) 88%, black);
 	}
 	
 	.is-style-pill.wp-block-momentive-icon-link .icon-link__icon {
@@ -3796,6 +3834,9 @@ body.single-solutions, body.single-product {
 	// Cascade light text color down to headings and links
 	h1, h2, h3, h4, h5, h6 { color: var(--light-color); }
 	a { color: var(--light-color); }
+	.story-content, .story-content a {
+		color: var(--text-color);
+	}
 }
 
 .is-style-bg-light {
@@ -4336,4 +4377,116 @@ body.single-solutions, body.single-product {
 		font-size: var(--wp--preset--font-size--regular);
 		color: var(--wp--preset--color--primary-text, #666);
 	}
+}
+
+.osano-cm-window {
+    .osano-cm-dialog--position_bottom.osano-cm-dialog--type_bar {
+        max-width: 1331px;
+        margin: 0 16px 16px;
+        box-shadow: 0px 4px 24px rgba(34, 34, 34, 0.16);
+        border-radius: 24px;
+        padding: 24px;
+        border: 1px solid #DBE1F3;
+
+        @media (min-width: 768px) {
+            padding: 24px 32px;
+            margin: 0 16px 16px;
+        }
+
+        @media (min-width: 1025px) {
+            margin: 0 80px 32px;
+        }
+
+        @media (min-width: 1367px) {
+            margin: 0 auto 32px;
+        }
+    }
+
+    .osano-cm-content {
+        // Body/Small/Regular
+        font-family: 'Figtree';
+        font-style: normal;
+        font-weight: 400;
+        font-size: 14px;
+        line-height: 24px;
+        color: #222222;
+        flex: 1 1 100%;
+
+        a {
+            font-weight: 600;
+            color: #222222;
+        }
+    }
+
+    // Buttons
+    .osano-cm-button {
+        font-family: 'Figtree';
+        font-style: normal;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 20px;
+        border-radius: 100px;
+        border: none;
+
+        @media (min-width: 768px) {
+            font-size: 16px;
+            line-height: 28px;
+        }
+
+        @media (min-width: 769px) and (max-width: 1366px) {
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+
+    .osano-cm-buttons {
+        flex: 1 1 40%;
+
+        @media (min-width: 769px) and (max-width: 1366px) {
+            margin-top: 30px;
+            margin-left: 0px;
+        }
+    }
+
+    .osano-cm-widget,
+    .osano-cm-widget:hover,
+    .osano-cm-close,
+    .osano-cm-close:hover {
+        background-color: transparent !important;
+        border: none;
+    }
+
+    .osano-cm-close {
+        color: #8e8e8e;
+        stroke: #8e8e8e;
+        stroke-width: 2;
+        top: .25rem;
+		right: .25rem;
+
+        &:hover {
+            stroke: #363636;
+        }
+    }
+}
+
+// Osano Info Drawer
+.osano-cm-info {
+    box-shadow: 0 0 0px 1px #DBE1F3;
+
+    * {
+        font-family: 'Figtree';
+    }
+
+    .osano-cm-header,
+    .osano-cm-label {
+        font-weight: 600;
+    }
+
+    .osano-cm-disclosure__list {
+        background-color: rgba(0, 0, 0, .05);
+    }
+}
+
+.osano-cm-powered-by {
+    display: none;
 }

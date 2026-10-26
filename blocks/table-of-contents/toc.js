@@ -2,13 +2,13 @@
 	'use strict';
 
 	// ── Shared scroll helpers (delegated to SiteUtils) ───────────────────────
-	// getStickyOffset / scrollToAnchor live in site-utils.js (always loaded)
-	// so they're available here without redefinition.
+	// getStickyOffset / scrollToAnchor live in site-utils.js (always loaded).
+	// Read window.SiteUtils lazily at call time — capturing it into a local
+	// variable at script-parse time can snapshot an empty {} if toc.js runs
+	// before site-utils.js has finished populating window.SiteUtils.
 
-	var SiteUtils = window.SiteUtils || {};
-
-	function getStickyOffset() { return SiteUtils.getStickyOffset(); }
-	function scrollToTarget( target ) { SiteUtils.scrollToAnchor( target ); }
+	function getStickyOffset() { return window.SiteUtils.getStickyOffset(); }
+	function scrollToTarget( target ) { window.SiteUtils.scrollToAnchor( target ); }
 
 	// ── Initialise each TOC instance independently ────────────────────────────
 	// Multiple instances can exist on one page (e.g. split around a full-width

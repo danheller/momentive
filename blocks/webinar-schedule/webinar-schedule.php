@@ -109,6 +109,16 @@ if ( ! $date_display && ! $time_display ) {
 
 // ── Normal render ───────────────────────────────────────────────────────────
 $wrapper_attrs = get_block_wrapper_attributes( [ 'class' => 'webinar-schedule' ] );
+
+// Product overviews get an eyebrow above the date. Built in here (rather than a
+// separate paragraph block) so it disappears together with the schedule once the
+// overview is on-demand. Filterable; return '' to suppress.
+if ( 'product-overview' === get_post_type( $post_id ) ) {
+	$eyebrow = (string) apply_filters( 'momentive_overview_schedule_eyebrow', __( 'Next Live Demo', 'momentive' ), $post_id );
+	if ( '' !== $eyebrow ) {
+		printf( '<p class="is-style-eyebrow has-small-font-size">%s</p>', esc_html( $eyebrow ) );
+	}
+}
 ?>
 <div <?php echo $wrapper_attrs; ?>>
 	<?php if ( $date_display ) : ?>

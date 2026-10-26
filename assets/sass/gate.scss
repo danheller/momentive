@@ -19,6 +19,9 @@ body.single {
 	.post-content.wp-block-column {
 		width: 50%;
 		flex-basis: 0;
+		@media #{$large-below} {
+			width: 100%;
+		}
 	}
 
 
@@ -97,6 +100,11 @@ body.single {
 		background: var(--superlight-accent-color);	
 		box-shadow: var(--wp--preset--shadow--card);
 		padding: 3rem 1.5rem;
+		align-self: start;
+		@media #{$large-below} {
+			overflow: visible;
+			width: 100%;
+		}
 		.wistia-popover {
 			@include rounder;
 		}

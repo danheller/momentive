@@ -325,11 +325,52 @@ add_action( 'restrict_manage_posts', function ( $post_type ) {
 } );
 
 /**
+ * "Meet other presenters" Query Loop.
+ *
+ * Apply class "other-presenters-loop" to a Query Loop block to show published
+ * People posts with the presenter role, excluding the current person.
+ * Counterpart to "other-writers-loop" for presenter-role profiles.
+ */
+add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $block ): array {
+	$class = $block->parsed_block['attrs']['className'] ?? '';
+	if ( ! str_contains( $class, 'other-presenters-loop' ) ) {
+		return $query;
+	}
+
+	$query['post_type'] = 'people';
+	$query['orderby']   = 'rand';
+	$query['tax_query'] = [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+		'relation' => 'AND',
+		[
+			'taxonomy' => 'person_role',
+			'field'    => 'slug',
+			'terms'    => 'presenter',
+		],
+		[
+			'taxonomy' => 'person_role',
+			'field'    => 'slug',
+			'terms'    => 'organization',
+			'operator' => 'NOT IN',
+		],
+	];
+
+	$person_id = get_queried_object_id();
+	if ( $person_id ) {
+		$query['post__not_in'] = [ $person_id ];
+	}
+
+	return $query;
+}, 10, 2 );
+
+
+/**
  * "Posts by this author" Query Loop.
  *
  * Apply class "author-posts-loop" to a Query Loop block to restrict it to
  * published posts where post_author_ref equals the current queried person.
- * Used on the single-people template to list that author's blog posts.
+ * Only fires for people who have the 'author' person_role term — returns
+ * nothing for pure presenters/leaders so the no-results block is a safe
+ * fallback even if the block is accidentally included on the wrong profile.
  */
 add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $block ): array {
 	$class = $block->parsed_block['attrs']['className'] ?? '';
@@ -338,12 +379,58 @@ add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $bl
 	}
 
 	$person_id = get_queried_object_id();
-	if ( ! $person_id ) {
+	if ( ! $person_id || ! has_term( 'author', 'person_role', $person_id ) ) {
+		$query['post__in'] = [ 0 ]; // returns nothing cleanly
 		return $query;
 	}
 
-	$query['post_type']  = 'post';
+	$query['post_type']  = [ 'post', 'press-article' ];
 	$query['meta_query'] = [ [ 'key' => 'post_author_ref', 'value' => $person_id ] ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+	return $query;
+}, 10, 2 );
+
+
+/**
+ * "Presentations" Query Loop.
+ *
+ * Apply class "presenter-webinars-loop" to a Query Loop block to show webinars
+ * where the current person appears in the 'presenters' ACF field. Only fires
+ * for people with the 'presenter' person_role term.
+ *
+ * ACF stores a multi-value post_object field as a serialized PHP array of
+ * integer IDs (e.g. a:2:{i:0;i:123;i:1;i:456;}). A REGEXP match on the
+ * literal pattern i:{id}[;] safely finds the person ID inside that string
+ * without false-positives from IDs that are numeric substrings of one another.
+ */
+add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $block ): array {
+	$class = $block->parsed_block['attrs']['className'] ?? '';
+	if ( ! str_contains( $class, 'presenter-webinars-loop' ) ) {
+		return $query;
+	}
+
+	$person_id = (int) get_queried_object_id();
+	if ( ! $person_id || ! has_term( 'presenter', 'person_role', $person_id ) ) {
+		$query['post__in'] = [ 0 ];
+		return $query;
+	}
+
+	global $wpdb;
+	// ACF stores the multi-value post_object field as a JSON-encoded array of
+	// quoted string IDs: ["10548","12580"]. Matching on "10548" (with both
+	// surrounding quotes) is safe — it won't false-positive against "105481"
+	// since the closing quote anchors the match.
+	$ids = $wpdb->get_col( $wpdb->prepare(
+		"SELECT post_id FROM {$wpdb->postmeta}
+		 WHERE meta_key = 'presenters'
+		 AND meta_value LIKE %s",
+		'%' . $wpdb->esc_like( '"' . $person_id . '"' ) . '%'
+	) );
+
+	$query['post_type'] = 'webinar';
+	$query['post__in']  = $ids ?: [ 0 ];
+	$query['orderby']   = 'date';
+	$query['order']     = 'DESC';
+
 	return $query;
 }, 10, 2 );
 
@@ -362,11 +449,19 @@ add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $bl
 	}
 
 	$query['post_type'] = 'people';
+	$query['orderby']   = 'rand';
 	$query['tax_query'] = [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+		'relation' => 'AND',
 		[
 			'taxonomy' => 'person_role',
 			'field'    => 'slug',
 			'terms'    => 'author',
+		],
+		[
+			'taxonomy' => 'person_role',
+			'field'    => 'slug',
+			'terms'    => 'organization',
+			'operator' => 'NOT IN',
 		],
 	];
 
@@ -377,6 +472,36 @@ add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $bl
 
 	return $query;
 }, 10, 2 );
+
+
+/**
+ * Block Bindings: momentive/person-section-heading
+ *
+ * Generates a heading like "Webinars by Tirrah Switzer" from the queried
+ * person's post title. Use in a heading block with a "prefix" source arg:
+ *
+ *   <!-- wp:heading {"metadata":{"bindings":{"content":{"source":"momentive/person-section-heading","args":{"prefix":"Webinars by"}}}}} -->
+ *   <h2 class="wp-block-heading">Webinars by Tirrah Switzer</h2>
+ *   <!-- /wp:heading -->
+ *
+ * The static inner HTML acts as the editor display / fallback; the binding
+ * replaces it on the front end.
+ */
+add_action( 'init', function (): void {
+	if ( ! function_exists( 'register_block_bindings_source' ) ) {
+		return; // WP < 6.5 — degrade gracefully to static text
+	}
+
+	register_block_bindings_source( 'momentive/person-section-heading', [
+		'label'              => __( 'Person Section Heading', 'momentive' ),
+		'get_value_callback' => function ( array $source_args ): string {
+			$name   = get_the_title( get_queried_object_id() );
+			$prefix = trim( $source_args['prefix'] ?? '' );
+			return $prefix ? "$prefix $name" : $name;
+		},
+		'uses_context' => [],
+	] );
+} );
 
 
 /**

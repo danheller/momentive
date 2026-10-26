@@ -179,7 +179,9 @@
 						} );
 						if ( redirectToThankYou ) {
 							setTimeout( function () {
-								window.location = '/demo/thank-you/?' + $form.serialize();
+								var form   = modal.querySelector( 'form.hs-form' );
+								var params = form ? new URLSearchParams( new FormData( form ) ).toString() : '';
+								window.location = '/demo/thank-you/?' + params;
 							}, 250 );
 						}
 					},
@@ -274,7 +276,9 @@
 						} );
 						if ( redirectToThankYou ) {
 							setTimeout( function () {
-								window.location = '/demo/thank-you/?' + $form.serialize();
+								var form   = modal.querySelector( 'form.hs-form' );
+								var params = form ? new URLSearchParams( new FormData( form ) ).toString() : '';
+								window.location = '/demo/thank-you/?' + params;
 							}, 250 );
 						}
 					},

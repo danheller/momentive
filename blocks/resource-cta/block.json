@@ -1,0 +1,16 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/resource-cta",
+	"title": "Resource CTA",
+	"category": "momentive",
+	"description": "Post-type-aware CTA link for resource story cards. Replaces the generic wp:read-more block in archive Query Loops with the correct label: 'Register now', 'Watch now', 'Get the guide', 'Download now', 'Get started', 'Learn more', or 'Read more'.",
+	"keywords": [ "cta", "read more", "register", "watch", "download", "resource" ],
+	"supports": {
+		"html": false
+	},
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	}
+}
