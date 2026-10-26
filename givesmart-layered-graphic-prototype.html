@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layered graphic prototype — donation card</title>
+<style>
+@font-face{font-family:Figtree;src:url(assets/fonts/Figtree-Variable.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{
+  --primary:#68419E; --light:#DBD1E8; --extralight:#EDE8F3; --superlight:#F6F4F9;
+  --secondary:#f26522; --dark:#1D122C; --brand:#AC96CA; --violet:#7B61FF; --ink:#1D122C; --muted:#5b5268;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.note{background:var(--dark);color:#fff;font-size:13px;text-align:center;padding:8px 16px}
+.note b{color:var(--brand)}
+.sec{padding:72px 0}
+.sec.alt{background:var(--superlight)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--violet)}
+h2{font-size:clamp(28px,3.4vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:12px 0 14px}
+p.lead{color:var(--muted);font-size:18px;max-width:30em}
+.btn{display:inline-flex;margin-top:24px;border-radius:999px;padding:14px 26px;font-weight:600;background:var(--secondary);color:#fff;text-decoration:none}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.split.flip .copy{order:2}
+.spacer{height:40vh}
+
+/* =====================================================================
+   .layered-graphic  — the proposed block.
+   The photo is a plain image with its own rounded corners. Overlays are
+   absolutely positioned HTML. Shadows are box-shadow, so no transparent
+   padding is baked into the bitmap and the photo can fill the column.
+   Parallax: JS sets --p (-1…1) on the block; each layer reads it with
+   its own --depth. No JS = layers sit at rest.
+   ===================================================================== */
+.layered-graphic{position:relative;isolation:isolate;--p:0;aspect-ratio:1.18;width:100%;container-type:inline-size;--inset-r:0%}
+.lg-photo{position:absolute;inset:0 var(--inset-r) 0 var(--inset-l,0%);border-radius:32px;overflow:hidden;
+  box-shadow:0 40px 80px -40px rgba(29,18,44,.45);
+  translate:0 calc(var(--p) * -6px);will-change:translate}
+.lg-photo img,.lg-photo .ph{width:100%;height:100%;object-fit:cover;display:block;scale:1.08;
+  translate:0 calc(var(--p) * 10px)}
+/* Placeholder until the clean (card-free) photo is dropped in */
+.ph{background:
+  radial-gradient(circle at 35% 38%,#f3d9c4 0 9%,transparent 9.5%),
+  radial-gradient(ellipse at 38% 78%,#d9b6f0 0 24%,transparent 24.5%),
+  linear-gradient(135deg,#b99f86,#7d6a5a 60%,#4e4036);
+  position:relative}
+.ph:after{content:"Drop clean photo here (no baked-in card or shadow)";position:absolute;left:18px;top:16px;font-size:12px;font-weight:600;color:rgba(255,255,255,.8);letter-spacing:.02em}
+
+.lg-card{position:absolute;background:#fff;border-radius:22px;
+  box-shadow:0 30px 60px -20px rgba(29,18,44,.35),0 8px 18px -8px rgba(29,18,44,.18),0 0 0 1px rgba(104,65,158,.06);
+  translate:0 calc(var(--p) * var(--depth,-24) * 1px);will-change:translate}
+.donate{--depth:-38;right:0;bottom:12%;width:40%;overflow:hidden;
+  opacity:0;transform:translateY(24px) scale(.97);transition:opacity .7s ease .15s,transform .7s cubic-bezier(.2,.7,.2,1) .15s}
+.in-view .donate{opacity:1;transform:none}
+.donate .thumb{position:relative;height:15cqw;background:#cdb7e6}
+.donate .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+
+.donors{position:absolute;left:50%;bottom:-1.8cqw;font-size:max(10px,2.1cqw)!important;translate:-50% 0;background:var(--violet);color:#fff;font-size:12px;font-weight:700;padding:4px 14px;border-radius:99px;box-shadow:0 6px 14px -6px rgba(123,97,255,.8);white-space:nowrap}
+.donate .body{padding:4cqw 3.4cqw 3.4cqw;text-align:center}
+.raised{font-size:5.6cqw;font-weight:800;letter-spacing:-.02em;color:var(--primary);font-variant-numeric:tabular-nums}
+.sub{font-size:max(11px,2.5cqw);color:var(--muted)}
+.meter{height:8px;border-radius:99px;background:var(--extralight);margin:16px 0 8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--violet));transition:width 1.6s cubic-bezier(.2,.7,.2,1) .4s}
+.in-view .meter i{width:71%}
+.goal{font-size:max(11px,2.5cqw);color:var(--primary);font-weight:600;margin-bottom:16px}
+.cta{display:block;background:var(--primary);color:#fff;border-radius:2cqw;padding:2cqw;font-weight:700;font-size:max(12px,2.7cqw);text-align:center;position:relative;overflow:hidden}
+.cta:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);translate:-120% 0;animation:shine 5s ease-in-out 2.4s infinite}
+@keyframes shine{30%,100%{translate:120% 0}}
+
+
+/* Stat card with animated bar chart (second overlay type) */
+.events{--depth:-34;left:0;bottom:6%;width:58%;padding:3.6cqw 4cqw;display:grid;grid-template-columns:1fr 1.15fr;gap:2cqw 3cqw;
+  opacity:0;transform:translateY(24px) scale(.97);transition:opacity .7s ease .15s,transform .7s cubic-bezier(.2,.7,.2,1) .15s}
+.in-view .events{opacity:1;transform:none}
+.events header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:max(13px,2.7cqw);font-weight:600}
+.events .dots{display:grid;gap:3px}.events .dots i{display:block;width:3px;height:3px;border-radius:50%;background:var(--muted)}
+.events .big{font-size:8.4cqw;font-weight:500;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2.4cqw}
+.events .range{font-size:max(11px,2.5cqw);color:#9a93a5;margin-top:3.4cqw}
+.chart{position:relative;height:12.5cqw;display:flex;align-items:flex-end;gap:1.6cqw;align-self:end}
+.bar{position:relative;flex:1;height:100%}
+.bar i{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:1.4cqw 1.4cqw 0 0;background:var(--c);
+  transition:height 1.1s cubic-bezier(.2,.8,.2,1) calc(.7s + var(--d) * .12s)}
+.bar i.f{transition-delay:calc(.95s + var(--d) * .12s)}
+.in-view .bar i{height:var(--h)}
+.chart:after{content:"";position:absolute;left:-2%;right:-2%;bottom:52%;border-top:max(1.5px,.4cqw) dashed #14d68a;
+  clip-path:inset(0 100% 0 0);transition:clip-path 1s ease 2s}
+.in-view .chart:after{clip-path:inset(0)}
+
+/* Second overlay: live gift toast, enters after the card */
+.toast{--depth:-60;left:-3%;top:8%;display:flex;gap:1.8cqw;align-items:center;padding:1.8cqw 3cqw 1.8cqw 1.8cqw;border-radius:99px;font-size:max(12px,2.6cqw);
+  opacity:0;transform:translateX(-16px);transition:opacity .6s ease 1.6s,transform .6s cubic-bezier(.2,.7,.2,1) 1.6s}
+.in-view .toast{opacity:1;transform:none}
+.toast .av{width:5.6cqw;height:5.6cqw;min-width:28px;min-height:28px;border-radius:50%;background:linear-gradient(135deg,var(--secondary),#f7a073);display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.toast b{font-weight:700}.toast em{font-style:normal;color:var(--primary);font-weight:800}
+
+@media (prefers-reduced-motion:reduce){
+  .lg-card,.lg-photo,.lg-photo img,.lg-photo .ph{translate:none}
+  .donate,.toast{opacity:1;transform:none;transition:none}
+  .meter i{width:71%;transition:none}.cta:after{animation:none}
+  .events{opacity:1;transform:none;transition:none}.bar i{height:var(--h);transition:none}.chart:after{clip-path:none;transition:none}
+}
+@media (max-width:860px){
+  .split{grid-template-columns:1fr;gap:32px}.split.flip .copy{order:0}
+  .toast{left:1%}
+}
+
+/* Block-structure notes */
+.notes{background:var(--dark);color:#d8cfe6;padding:56px 0;font-size:15px}
+.notes h3{color:#fff;font-size:22px;margin-bottom:12px}
+.notes code,.notes pre{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.notes pre{background:rgba(255,255,255,.07);padding:18px;border-radius:12px;overflow:auto;margin:14px 0;color:#fff}
+.notes ul{padding-left:20px;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<div class="note"><b>Prototype.</b> One graphic rebuilt as a layered block: scroll to see parallax, count-up and entrance animations.</div>
+
+<section class="sec">
+  <div class="wrap split">
+    <div class="copy">
+      <span class="eyebrow">Online giving</span>
+      <h2>Make giving feel effortless</h2>
+      <p class="lead">Donation pages that load fast, work on any device, and show supporters their impact in real time.</p>
+      <a class="btn" href="#">Request a Demo</a>
+    </div>
+    <div class="layered-graphic" id="lg1" style="--inset-r:16%;aspect-ratio:1.226">
+      <div class="lg-photo"><img src="assets/images/woman-smiling-at-her-phone.webp" width="890" height="864" alt="Woman smiling at her phone"></div>
+      <div class="lg-card toast" aria-hidden="true"><span class="av">MS</span><span><b>Maria S.</b> just gave <em>$250</em></span></div>
+      <div class="lg-card donate" aria-hidden="true">
+        <div class="thumb"><img src="assets/images/clothing-drive.webp" alt="" loading="lazy"><span class="donors"><span data-count="416">0</span> Donors</span></div>
+        <div class="body">
+          <div class="raised">$<span data-count="106464.90" data-dec="2">0</span></div>
+          <div class="sub">Total Raised</div>
+          <div class="meter"><i></i></div>
+          <div class="goal">Goal: $150,000</div>
+          <span class="cta">Make a Donation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="spacer" aria-hidden="true"></div>
+
+<section class="sec alt">
+  <div class="wrap split flip">
+    <div class="copy">
+      <span class="eyebrow">Same block, second use</span>
+      <h2>Same block, different overlay</h2>
+      <p class="lead">Each instance sets its own photo, overlay content and anchor positions. The photo can run a little larger than before because the shadow no longer needs bitmap padding.</p>
+    </div>
+    <div class="layered-graphic" id="lg2" style="--inset-l:12%;aspect-ratio:1.28">
+      <div class="lg-photo"><img src="assets/images/conference-check-in.webp" width="1068" height="840" alt="Event staff member greeting attendees at check-in" loading="lazy"></div>
+      <div class="lg-card events" aria-hidden="true">
+        <header>Live Events <span class="dots"><i></i><i></i><i></i></span></header>
+        <div>
+          <div class="big"><span data-count="178">0</span></div>
+          <div class="range">Aug – Sep</div>
+        </div>
+        <div class="chart">
+          <div class="bar" style="--d:0"><i style="--h:63%;--c:#6c4bff"></i><i class="f" style="--h:41%;--c:#f56522"></i></div>
+          <div class="bar" style="--d:1"><i class="f" style="--h:79%;--c:#b388ff"></i></div>
+          <div class="bar" style="--d:2"><i style="--h:57%;--c:#b388ff"></i><i class="f" style="--h:41%;--c:#7650ff"></i></div>
+          <div class="bar" style="--d:3"><i style="--h:71%;--c:#6b4fd8"></i><i class="f" style="--h:41%;--c:#f56522"></i></div>
+          <div class="bar" style="--d:4"><i style="--h:100%;--c:#74c0ec"></i><i class="f" style="--h:79%;--c:#9b84ee"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="spacer" aria-hidden="true"></div>
+
+<section class="notes">
+  <div class="wrap">
+    <h3>How this maps to WordPress</h3>
+    <p>A no-build ACF block (<code>momentive/layered-graphic</code>) following the house conventions. The photo is a block field or a nested <code>core/image</code>; overlays are InnerBlocks so editors keep native blocks for content, and a small field set handles position and motion.</p>
+    <pre>&lt;div class="layered-graphic" data-parallax&gt;
+  &lt;figure class="lg-photo"&gt;&lt;img …&gt;&lt;/figure&gt;
+  &lt;!-- InnerBlocks: each child is a .lg-card with
+       data-x / data-y / data-depth / data-enter --&gt;
+&lt;/div&gt;</pre>
+    <ul>
+      <li>Sits inside a normal <code>core/columns</code> next to the copy, or inside Media &amp; Text's content side. No change to existing layouts.</li>
+      <li>Parallax is ~20 lines of JS in <code>site-utils.js</code>, one passive scroll listener with IntersectionObserver gating, skipped under <code>prefers-reduced-motion</code>, same pattern as <code>initGlowParallax</code>.</li>
+      <li>Overlay text is real DOM text: crisp at any size, translatable, readable by screen readers (or <code>aria-hidden</code> when decorative, as here).</li>
+      <li>Shadows are <code>box-shadow</code>, not transparent bitmap padding, so the photo can be exported tight and the graphic reads larger in the same column.</li>
+      <li>Fallback: with no JS, layers sit at rest and numbers show their final values (set in markup, count-up only enhances).</li>
+    </ul>
+  </div>
+</section>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var blocks = [].slice.call(document.querySelectorAll('.layered-graphic'));
+
+  function fmt(n,d){return n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+  function countUp(el){
+    var end=parseFloat(el.dataset.count), d=parseInt(el.dataset.dec||0,10);
+    if(reduce){el.textContent=fmt(end,d);return;}
+    var t0=performance.now(), dur=1800;
+    (function tick(t){
+      var k=Math.min((t-t0)/dur,1), e=1-Math.pow(1-k,3);
+      el.textContent=fmt(end*e,d);
+      if(k<1)requestAnimationFrame(tick);
+    })(t0);
+  }
+
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting && !e.target.classList.contains('in-view')){
+        e.target.classList.add('in-view');
+        [].forEach.call(e.target.querySelectorAll('[data-count]'),countUp);
+      }
+    });
+  },{threshold:.35});
+  blocks.forEach(function(b){io.observe(b)});
+
+  if(reduce)return;
+  var ticking=false;
+  function update(){
+    ticking=false;
+    var vh=innerHeight;
+    blocks.forEach(function(b){
+      var r=b.getBoundingClientRect();
+      if(r.bottom<0||r.top>vh)return;
+      var p=((r.top+r.height/2)-vh/2)/(vh/2+r.height/2); // -1 (below centre) … 1 (above)
+      b.style.setProperty('--p',Math.max(-1,Math.min(1,p)).toFixed(3));
+    });
+  }
+  addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
+  addEventListener('resize',update);
+  update();
+})();
+</script>
+</body>
+</html>

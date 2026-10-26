@@ -111,7 +111,30 @@ function momentive_render_person( array $block, string $content = '', bool $is_p
 		[ 'loading' => 'lazy', 'decoding' => 'async', 'alt' => esc_attr( $name ) ]
 	);
 
-	$profile_content = apply_filters( 'the_content', get_post_field( 'post_content', $person_id ) );
+	// Lightbox bio source. People with a full-layout profile page have a
+	// post_content that IS that page layout (hero, Query Loops…), which can't
+	// live in a modal — so those use the optional `simple_profile` field instead.
+	// Everyone else (the original leadership profiles) keeps using post_content,
+	// so nothing changes until someone is converted.
+	$simple_profile = trim( (string) get_field( 'simple_profile', $person_id ) );
+	$raw_content    = (string) get_post_field( 'post_content', $person_id );
+	if ( '' !== $simple_profile ) {
+		$profile_content = $simple_profile;
+	} elseif ( false !== strpos( $raw_content, 'person-hero' ) ) {
+		$profile_content = ''; // full-layout page with no simple profile yet: never dump the layout into the modal.
+	} else {
+		$profile_content = apply_filters( 'the_content', $raw_content );
+	}
+
+	// "Did you know?" box — a field now (it used to be a group block appended to
+	// post_content). Rendered with the same classes the block version carried.
+	$did_you_know = trim( (string) get_field( 'did_you_know', $person_id ) );
+	if ( '' !== $did_you_know ) {
+		$profile_content .= '<div class="wp-block-group round has-superlight-accent-background-color has-background has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding:var(--wp--preset--spacing--x-small);">'
+			. '<span class="svg-icon shape-none bg-none is-color-secondary bx-bulb-icon inline-block"><svg aria-hidden="true" focusable="false"><use href="#icon-bx-bulb"></use></svg></span><p class="has-medium-font-size"><strong>' . esc_html__( 'Did you know?', 'momentive' ) . '</strong></p>'
+			. wp_kses_post( wpautop( $did_you_know ) )
+			. '</div>';
+	}
 
 	$wrapper_attrs = get_block_wrapper_attributes( [ 'class' => 'momentive-person' ] );
 

@@ -1,7 +1,7 @@
 /**
  * momentive/solution-resources
  *
- * Grid wrapper only — the cards themselves reuse the global .story-card
+ * Grid wrapper only â€” the cards themselves reuse the global .story-card
  * styling (momentive.scss, "7.1 Story Card"), same as .related-posts__grid
  * and the resource-filters Query Loop grid. Mirrors .related-posts__grid's
  * 3-column layout for visual consistency across the site's "here are some
@@ -44,3 +44,90 @@
 
 /* Editor placeholder shown when there's no host Solution, or no resources yet. */
 /* Placeholder styles: see .momentive-block-placeholder in momentive.scss */
+
+
+@media (min-width: 782px) {
+	.featured .solution-resources .solution-resources__grid {
+		grid-template-columns: repeat(2, 1fr);
+		grid-template-areas: "Featured Second"
+			"Featured Third";
+	}
+	
+	
+	.featured .solution-resources .solution-resources__grid .solution-resources__item:nth-child(1) {
+		grid-area: Featured;
+	}
+	
+	.featured .solution-resources .solution-resources__grid .solution-resources__item:nth-child(n+2) {
+		figure {
+			display: none;
+		}
+		.story-card p.top-label {
+			position: relative;
+		}
+		/* With no image, the type label joins the category chips in one row:
+		   show the copy inside .lower-label and hide the original. Scoped with
+		   :has() so a card with no categories (hence no copy) keeps its
+		   original label. The copy sits in .lower-label, so the existing
+		   one-line clamp and "More tags" expander cover overflow. */
+		.story-card:has(.top-label--inline) > .top-label {
+			display: none;
+		}
+		.story-card .lower-label .top-label--inline {
+			display: inline-block;
+			position: static;
+			vertical-align: top;
+			margin: 0 0 .375rem;
+		}
+	}
+	.featured .solution-resources .solution-resources__grid .solution-resources__item:nth-child(2) {
+		grid-area: Second;
+	}
+	
+	.featured .solution-resources .solution-resources__grid .solution-resources__item:nth-child(3) {
+		grid-area: Third;
+	}
+}
+
+.webinar-schedule {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .25rem 1.25rem;
+	margin-block: 1rem;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.3;
+
+}
+
+.webinar-schedule__date,
+.webinar-schedule__time {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	font-weight: 600;
+}
+
+.webinar-schedule__icon {
+	width: 1.25em;
+	height: 1.25em;
+	color: var(--page-accent-color, var(--text-color));
+	flex-shrink: 0;
+	margin-top: .125rem;
+    margin-bottom: .125rem;
+}
+
+.story-card .webinar-schedule {
+	margin: .75rem 0 0;
+	flex-direction: column;
+	align-items: start;
+	width: 100%;
+}
+
+.story-card .webinar-schedule + .meta {
+	margin-top: 0;
+}
+
+.story-card:has(.webinar-schedule) .is-style-eyebrow {
+	display: none;
+}

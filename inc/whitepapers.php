@@ -150,15 +150,7 @@ add_action( 'init', function() {
 // Solutions children. The native multi-select category panel handles the
 // general case and is left unfiltered (see case-studies.php for rationale).
 
-add_filter( 'acf/fields/taxonomy/query/name=whitepaper_solution', function( array $args ): array {
-	$parent = get_term_by( 'slug', 'solutions', 'category' );
-	if ( $parent ) {
-		$args['parent']  = $parent->term_id;
-		$args['orderby'] = 'name';
-		$args['order']   = 'ASC';
-	}
-	return $args;
-} );
+add_filter( 'acf/fields/taxonomy/query/name=whitepaper_solution', 'momentive_scope_category_picker_args' );
 
 
 // ─────────────────────────────────────────────────────────────────────────────

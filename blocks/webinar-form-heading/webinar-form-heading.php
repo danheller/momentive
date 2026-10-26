@@ -45,6 +45,8 @@ if ( $override ) {
 	$text = __( 'Save your spot for the upcoming live overview or watch the latest on-demand overview.', 'momentive' );
 } elseif ( 'upcoming' === $status ) {
 	$text = __( 'Save your spot', 'momentive' );
+} elseif ( 'product-overview' === get_post_type( $post_id ) ) {
+	$text = __( 'Fill out the form to watch this overview', 'momentive' );
 } else {
 	$text = __( 'Fill out the form to watch this webinar', 'momentive' );
 }

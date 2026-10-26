@@ -30,7 +30,9 @@ $anchor       = $attributes['anchor']           ?? '';
 $show_name    = ! empty( $attributes['showName'] );
 $faded_logos  = ! empty( $attributes['fadedLogos'] );
 $two_row      = ! empty( $attributes['twoRow'] );
-$show_mask       = $attributes['showMask']       ?? true;
+// Mobile-only two-row (< 560px). Redundant when two rows are already on everywhere.
+$mobile_two_row = ! $two_row && ! empty( $attributes['mobileTwoRow'] );
+$show_mask      = $attributes['showMask']       ?? true;
 $grayscale_hover = ! empty( $attributes['grayscaleHover'] );
 
 // ── Query ─────────────────────────────────────────────────────────────────────
@@ -163,7 +165,12 @@ if ( $anchor ) {
 if ( 'marquee' === $mode ) {
 	$logos_per_row = $two_row ? (int) ceil( count( $items ) / 2 ) : count( $items );
 	$duration      = max( 10, (int) round( $logos_per_row * 3.5 ) );
-	$wrapper_attrs .= ' style="--marquee-duration:' . $duration . 's"';
+	$style_vars    = '--marquee-duration:' . $duration . 's';
+	if ( $mobile_two_row ) {
+		$mobile_duration = max( 10, (int) round( ceil( count( $items ) / 2 ) * 3.5 ) );
+		$style_vars     .= ';--marquee-duration-mobile:' . $mobile_duration . 's';
+	}
+	$wrapper_attrs .= ' style="' . $style_vars . '"';
 }
 
 echo '<div ' . $wrapper_attrs . '>';
@@ -200,12 +207,23 @@ if ( 'marquee' === $mode ) {
 		echo '</div>'; // .client-marquee__viewport
 	};
 
+	$render_two_rows = function () use ( $items, $render_row ): void {
+		$mid = (int) ceil( count( $items ) / 2 );
+		$render_row( array_slice( $items, 0, $mid ), false );
+		$render_row( array_slice( $items, $mid ), true );
+	};
+
 	if ( $two_row ) {
-		$mid   = (int) ceil( count( $items ) / 2 );
-		$row1  = array_slice( $items, 0, $mid );
-		$row2  = array_slice( $items, $mid );
-		$render_row( $row1, false );
-		$render_row( $row2, true );
+		$render_two_rows();
+	} elseif ( $mobile_two_row ) {
+		// Both layouts are output; CSS shows one per breakpoint (split at 560px).
+		// display:none removes the hidden layout from the accessibility tree.
+		echo '<div class="client-marquee__layout client-marquee__layout--desktop">';
+		$render_row( $items, false );
+		echo '</div>';
+		echo '<div class="client-marquee__layout client-marquee__layout--mobile">';
+		$render_two_rows();
+		echo '</div>';
 	} else {
 		$render_row( $items, false );
 	}

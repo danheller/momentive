@@ -1,0 +1,45 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/layered-graphic",
+	"title": "Layered Graphic",
+	"category": "momentive",
+	"icon": "images-alt2",
+	"description": "A photo or screenshot with overlay cards (stats, toasts, pills, charts) built from real HTML. Scales with its column, animates on scroll, and replaces pre-composed bitmap graphics.",
+	"keywords": [ "graphic", "overlay", "card", "parallax", "hero image", "toast" ],
+	"attributes": {
+		"mediaId":     { "type": "integer", "default": 0 },
+		"mediaUrl":    { "type": "string",  "default": "" },
+		"mediaAlt":    { "type": "string",  "default": "" },
+		"mediaWidth":  { "type": "integer", "default": 0 },
+		"mediaHeight": { "type": "integer", "default": 0 },
+		"inset":       { "type": "string",  "enum": [ "none", "left", "right" ], "default": "none" },
+		"parallax":    { "type": "boolean", "default": true },
+		"photoParallax": { "type": "boolean", "default": true }
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"color": {
+			"background": true,
+			"gradients": true,
+			"text": false
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		},
+		"border": {
+			"radius": true,
+			"color": true,
+			"width": true,
+			"style": true,
+			"__experimentalDefaultControls": { "radius": true }
+		},
+		"shadow": true
+	},
+	"editorScript": "momentive-layered-graphic-editor",
+	"editorStyle": "momentive-layered-graphic-editor",
+	"style": "momentive-layered-graphic",
+	"render": "file:./render.php"
+}

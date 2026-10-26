@@ -14,6 +14,7 @@
 	2.2  Visibility Utilities
 	2.3  Spacing Utilities
 	2.4  Shape Utilities (.round, .rounder)
+	2.5  Mobile Slider (.mobile-slider)
 
 	3.0  Global Block Overrides (core WordPress blocks)
 	3.1  Buttons (.wp-block-button, .is-style-button, .button-arrows)
@@ -25,7 +26,7 @@
 	4.2  Heading Size Classes (.h2, .h3)
 	4.3  Quote Style (.is-style-quote)
 	4.4  Read More and Back Links (.read-more, .back-link)
-	4.5  Animated Swoop Underline (.is-style-has-swoop)
+	4.5  Animated Swoop Underline, Gradient Heading
 	4.6  List and Table Styles
 	4.7  Media-Text Blocks
 	4.8  Content Collage (text followed by three overlapping images)
@@ -40,10 +41,8 @@
 	6.0  Homepage
 	6.1  Hero (.hero)
 	6.2  Trust / Logo Ticker (.trust)
-	6.3  Constellation / Icon Grid (.constellation)
-	6.4  Product Suite (.product-suite)
-	6.5  Featured Item
-	6.6  Pre-footer CTA (.prefooter)
+	6.3  Featured Item
+	6.4  Pre-footer CTA (.prefooter)
 
 	7.0  News / Blog
 	7.1  Story Card (.story-card)
@@ -79,18 +78,19 @@
 	--contrast-text-color:        var(--dark-color);
 	--tag-color:                  rgb(166 166 166);
 
-	// Accent — primary brand blue
-	// NOTE: consider deriving the lighter variants via color-mix()
-	// rather than hardcoding them, so a single token change cascades.
-	--brand-color:                rgb(110 193 228);
-	--dark-brand-color:           rgb(20 29 60);
-	--accent-color:               rgb(0 120 255);
-	--light-accent-color:         rgb(193 230 247);
-	--extralight-accent-color:    rgb(224 243 251);
-	--superlight-accent-color:    rgb(239 249 253);
-	--aqua-color:                 #daf7fb;
+	// Accent / brand colors. These read the theme.json palette presets (with the
+	// original value as fallback) so a site profile's theme.json overlay
+	// (config/profiles/{profile}.theme.json) re-colors the whole site, not just
+	// blocks that use palette classes. Edit values in theme.json, not here.
+	--brand-color:                var(--wp--preset--color--brand, rgb(110 193 228));
+	--dark-brand-color:           var(--wp--preset--color--dark, rgb(20 29 60));
+	--accent-color:               var(--wp--preset--color--primary, rgb(0 120 255));
+	--light-accent-color:         var(--wp--preset--color--light-accent, rgb(193 230 247));
+	--extralight-accent-color:    var(--wp--preset--color--extralight-accent, rgb(224 243 251));
+	--superlight-accent-color:    var(--wp--preset--color--superlight-accent, rgb(239 249 253));
+	--aqua-color:                 var(--wp--preset--color--aqua, #daf7fb);
 	--navy-color:                 #172459;
-	--secondary-color:            #f26522; // orange
+	--secondary-color:            var(--wp--preset--color--secondary, #f26522); // orange
 	--midtone-color:              rgb(100 107 133);
 
 	// page-level accent colors allow for overrides
@@ -345,6 +345,18 @@ figure {
 	}
 }
 
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border-width: 0;
+}
+
 // figure captions
 
 .wp-block-gallery.has-nested-images figure.wp-block-image figcaption {
@@ -352,8 +364,19 @@ figure {
 	color: var(--text-color);
 	text-shadow: none;
 	position: relative;
-	padding: .5rem 0 0;
+	padding: .5rem 0 1rem;
 	font-size: var(--wp--preset--font-size--regular);
+	// Core gives captions max-height:100% + overflow:auto, so in a column flex
+	// figure they can shrink to 0 (seen in Firefox). Never let them collapse.
+	flex: 0 0 auto;
+	max-height: none;
+	overflow: visible;
+}
+
+// Firefox: Smush's lazyload sizing + core's `.is-cropped img { flex: 1 }` collapses
+// the image in the gallery's column-flex figure. Pin it to its own size once loaded.
+.wp-block-gallery .lazyloaded {
+	flex: none !important;
 }
 
 /*==============================================================
@@ -364,6 +387,13 @@ figure {
 	@include to-edge;
 	width: 100vw;
 	max-width: 100vw;
+}
+
+.to-edge-on-mobile {
+	@media #{$medium-below} {
+		margin-left:  calc(50% - 50vw) !important;
+		margin-right: calc(50% - 50vw) !important;
+	}
 }
 
 .full-width {
@@ -418,24 +448,82 @@ figure {
  * position: fixed keeps it out of the document flow entirely, so its
  * DOM position doesn't affect layout or the timing of the animation.
  */
-.sticks-to-bottom {
-    position:   fixed;
-    bottom:     3rem;
-    left:       50%;
-    transform:  translateX(-50%) translateY(calc(100% + 3rem)); // hidden below viewport
-    transition: transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1); // spring slide-in
-    z-index:    200;
-    width:      100%;
-    max-width:  min(var(--wp--custom--narrow-size), calc(100vw - var(--wp--preset--spacing--medium) * 2));
+.is-style-sticky-bar {
+	--image-size: 2rem;
+    width:      fit-content;
+    max-width: var(--wp--style--global--content-size);
     pointer-events: none; // ignored while hidden
-	&.content-width {
-		max-width: var(--wp--style--global--content-size);
+    box-shadow: 0 0 3rem rgba(0,0,0,.15);
+    border-radius: 3rem;
+    padding: .625rem .75rem .625rem 1.25rem;
+    gap: .75rem;
+    @media #{$medium-up} {
+		position:   fixed;
+		bottom:     3rem;
+		left:       50%;
+		transform:  translateX(-50%) translateY(calc(100% + 3rem)); // hidden below viewport
+		transition: transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1); // spring slide-in
+		z-index:    200;
+		&.is-stuck {
+			transform:      translateX(-50%) translateY(0);
+			pointer-events: auto;
+		}
+		p, .wp-block-button a {
+			white-space: nowrap;
+		}
+    }
+	&.smaller-logos {
+		--image-size: 1.75rem;
+	}
+	.wp-block-buttons {
+		margin-left: var(--wp--preset--spacing--x-small);
+//		margin-right: var(--wp--preset--spacing--x-small);
+	}
+	.svg-icon {
+		height: calc( var(--image-size) * 1.5 );
+		width: calc( var(--image-size) * 1.5 );
+	}
+	figure {
+		height: var(--image-size);
+		flex-shrink: 0; // flex items shrink by default; keep the logo at full size
+		img {
+			max-width: none; // core's img { max-width: 100% } squeezes it as the figure shrinks
+			height: var(--image-size);
+			width: auto;
+		}
+	}
+	@media #{$medium-below} {
+		--image-size: 2rem;
+		flex-wrap: wrap;
+		flex-direction: column;
+		padding: 1rem;
+		border-radius: 1rem;
+		display: block;
+		text-align: center;
+		.svg-icon, figure {
+			display: inline-block;
+		}
+		.svg-icon svg {
+			height: var(--image-size);
+			width:  var(--image-size);
+		}
+		p {
+			width: 100%;
+			text-align: center;
+		}
+		.wp-block-buttons {
+			margin: 0;
+			width: 100%;
+			justify-content: center;
+		}
 	}
 }
 
-.sticks-to-bottom.is-stuck {
-    transform:      translateX(-50%) translateY(0);
-    pointer-events: auto;
+@media #{$medium-below} {
+	.is-style-center-mobile {
+		text-align: center;
+		justify-content: center;
+	}
 }
 
 /*==============================================================
@@ -508,6 +596,159 @@ figure {
 	height: fit-content;
 }
 
+/*--------------------------------------------------------------
+  2.5 - Mobile Slider (.mobile-slider)
+--------------------------------------------------------------*/
+
+// Turns any row of siblings into a swipeable scroll-snap carousel below the
+// medium breakpoint (782px — the same point core/columns stack). Above it the
+// class does nothing, so the element keeps whatever desktop layout it has and
+// the markup never changes between breakpoints.
+//
+// Apply `mobile-slider` to the element whose DIRECT CHILDREN are the slides:
+// a core/columns block, a Query Loop's post-template <ul>, a Group set to
+// Flex, etc. (Advanced → Additional CSS class). Blocks that render their own
+// list in PHP (e.g. latest-resources) add the class themselves.
+//
+// Pagination dots are built by Utils.initMobileSliders() (site-utils.js) and
+// shown only below the breakpoint. Add `has-arrows` alongside `mobile-slider`
+// to also get prev/next arrow buttons flanking the dots.
+//
+// Tunable per instance via custom properties:
+//   --mobile-slider-item-width   slide width (default 85%, leaves a peek)
+//   --mobile-slider-bleed        how far the track runs past the right edge
+//                                of its container, to reach the viewport
+//                                edge (default: the root side padding)
+//
+// !important is deliberate on the layout properties: this has to beat
+// core's own columns/flex/grid rules, and block stylesheets that load after
+// this file (e.g. .latest-resources__grid { display: grid }).
+.mobile-slider__dots {
+	display: none;
+}
+
+@media #{$medium-below} {
+	.mobile-slider {
+		display: flex !important;
+		flex-direction: row !important;
+		flex-wrap: nowrap !important;
+		overflow-x: auto !important;
+		overflow-y: hidden;
+		scroll-snap-type: x mandatory;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none; // dots replace the scrollbar
+		overscroll-behavior-x: contain;
+		// The track bleeds out to the viewport edges (negative margin) and
+		// gives that space back as padding, so slides start and end on the
+		// content edge but scroll through the gutters. scroll-padding makes
+		// snapping/scrollIntoView stop at the content edge, not the viewport
+		// edge. Percentage flex-bases resolve against the content box, i.e.
+		// the original content width (viewport minus both gutters).
+		--_bleed-l: var(--mobile-slider-bleed, var(--wp--style--root--padding-left, 1rem));
+		--_bleed-r: var(--mobile-slider-bleed, var(--wp--style--root--padding-right, 1rem));
+		margin-left: calc( -1 * var(--_bleed-l) );
+		margin-right: calc( -1 * var(--_bleed-r) );
+		padding-left: var(--_bleed-l);
+		padding-right: var(--_bleed-r);
+		padding-bottom: .5rem; // avoids clipping hovered slides
+		scroll-padding-left: var(--_bleed-l);
+		scroll-padding-right: var(--_bleed-r);
+		gap: var(--mobile-slider-gap, .75rem) !important;
+		&::-webkit-scrollbar {
+			display: none;
+		}
+		> * {
+			flex: 0 0 var(--mobile-slider-item-width, 85%) !important;
+			width: auto !important;
+			max-width: none !important;
+			scroll-snap-align: start;
+			box-sizing: border-box;
+		}
+		// Full content-width slides; the peek of the next slide is then
+		// (gutter - gap), with no calculation. Keep gap smaller than gutter.
+		&.reveal-next-slide {
+			--mobile-slider-item-width: 100%;
+		}
+		&.animate-on-scroll--stagger > * {
+			opacity: 1;
+			transform: none;
+			transition: none
+		}
+		&.reveal-next-slide.wp-block-columns:not(.is-not-stacked-on-mobile)>.wp-block-column { 
+			flex-basis: var(--mobile-slider-item-width, 85%) !important; // override WP default and reveal the left side of the next card
+		}
+	}
+
+	// `has-arrows` on the slider wraps the dots in .mobile-slider__nav with
+	// prev/next buttons either side. The nav owns the top margin then.
+	.mobile-slider__nav {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--wp--preset--spacing--x-small, 1rem);
+		margin-top: var(--wp--preset--spacing--x-small, 1rem);
+		&[hidden] {
+			display: none;
+		}
+		.mobile-slider__dots {
+			margin-top: 0;
+		}
+	}
+
+	.mobile-slider__arrow {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+		border: 1px solid var(--button-background, currentColor);
+		border-radius: 50%;
+		background: var(--button-background, currentColor);
+		color: var(--light-color, #fff);
+		cursor: pointer;
+		transition: opacity .2s ease, border-color .2s ease, background-color .2s ease;
+		&--prev svg {
+			transform: scaleX(-1);
+		}
+		&:hover:not(:disabled) {
+			background: color-mix(in srgb, var(--button-background), black 20%);
+		}
+		&:disabled {
+			opacity: .35;
+			cursor: default;
+			border: 1px solid var(--menu-border-color, #d0d5dd);
+			background: var(--light-color);
+			color: var(--dark-color);
+		}
+	}
+
+	.mobile-slider__dots {
+		display: flex;
+		justify-content: center;
+		gap: .5rem;
+		margin-top: 1rem; //var(--wp--preset--spacing--xx-small, 1rem);
+		&[hidden] {
+			display: none;
+		}
+		button {
+			width: .625rem;
+			height: .625rem;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: var(--menu-border-color, #d0d5dd);
+			cursor: pointer;
+			transition: background-color .2s ease, transform .2s ease;
+			&[aria-current="true"] {
+				background: var(--button-background);
+				transform: scale(1.1);
+			}
+		}
+	}
+	
+}
+
 /*==============================================================
   3.0 - Global Block Overrides
 ==============================================================*/
@@ -574,6 +815,23 @@ figure {
 
 		}
 		
+	}
+	// No fill, no border; inherits the surrounding text color so it works on
+	// light and dark backgrounds. Hover adds a subtle tint.
+	&.is-style-transparent {
+		color: inherit;
+		&.secondary {
+			color: var(--secondary-color);
+		}
+		a, button {
+			background: transparent;
+			border: 1px solid transparent;
+			color: inherit;
+			transition: background .3s ease, box-shadow .3s ease;
+			&:hover {
+				background: var(--light-color); // color-mix(in srgb, currentColor 10%, transparent)
+			}
+		}
 	}
 	&.is-style-superlight {
 		a {
@@ -643,7 +901,7 @@ figure {
 	--_s: var(--solution, var(--tag-color));
 	display: inline-block;
 	font-size: .75rem;
-	padding: .375rem .75rem;
+	padding: .2rem .75rem;
 	border-radius: 3rem;
 	margin-bottom: .375rem;
 	text-decoration: none;
@@ -657,7 +915,7 @@ figure {
   3.2 - Columns
 ==============================================================*/
 
-.column-bottom {
+.column-bottom, .is-layout-flow>p.column-bottom {
 	margin-top: auto;
 }
 
@@ -709,6 +967,20 @@ figure {
 				width: 100%;
 			}
 		}
+	}
+	@media #{$medium-up} {
+		&.columns-2 {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			.wp-block-column {
+			}
+		}
+	}
+}
+
+@media #{$medium-below} {
+	:where(.wp-block-columns.has-background) {
+		padding: 1.25em;
 	}
 }
 
@@ -1437,7 +1709,13 @@ figure {
 	&.accent a {
 		color: var(--accent-color);	
 	}
-	&.secondary a {
+	&.accent-dark a {
+		color: color-mix(in oklch, var(--accent-color) 88%, black);
+	}
+	&.light-text-color a {
+		color: var(--light-color);	
+	}
+	&.secondary a, &.hover-secondary a:hover {
 		color: var(--secondary-color);	
 	}
 }
@@ -1486,6 +1764,10 @@ figure {
 		}
 		&.upward a {
 			color: var(--light-color);
+		}
+		&.down a:after {
+			font-size: 1.375rem;
+			transform: rotate(90deg);
 		}
 	}
 	&.wrapped a {
@@ -1536,8 +1818,43 @@ a.read-more {
 	}
 }
 
+.link-with-tagline {
+	border-radius: .5rem;
+	padding: var(--wp--preset--spacing--xx-small) var(--wp--preset--spacing--small) var(--wp--preset--spacing--xx-small) var(--wp--preset--spacing--xx-small);
+	position: relative;
+	margin: 0 0 .375rem;
+	transition: background-color .2s ease, box-shadow .2s ease;
+	width: fit-content;
+	&:hover {
+		background: var(--light-color);
+		box-shadow: 0 .25rem .875rem rgba(0, 0, 0, .05);
+	}
+	a {
+		position: static;
+		&:before {
+			content: '';
+			position: absolute;
+			inset: 0;
+		}
+	}
+
+	// The link's :before is the stretched click target, so `a` must stay
+	// position: static — which means its absolutely-positioned :after chevron
+	// would resolve against the whole box. Put the chevron in flow instead.
+	.read-more.chevron a:after {
+		position: relative;
+		display: inline-block;
+		vertical-align: middle;
+		top: -.0625rem;
+	}
+	&:hover .read-more.chevron a:after {
+		transform: translateX(.25rem) rotate(-45deg);
+	}
+}
+
 /*--------------------------------------------------------------
-  4.5 - Animated Swoop Underline (.is-style-has-swoop)
+  4.5 - Animated Swoop Underline (.is-style-has-swoop) 
+  		Gradient Heading (.is-style-gradient-heading)
 --------------------------------------------------------------*/
 
 // Draws an SVG curved underline beneath a <strong> word or phrase
@@ -1620,6 +1937,33 @@ a.read-more {
 	}
 }
 
+// The dark-mode gradient headline (.is-style-gradient-heading below)
+// uses a blue that doesn't match any existing token (--accent-color is
+// #0078FF, --light-accent-color is #C1E6F7) — it's a distinct one-off
+// for this specific text-clip treatment, not a general brand color, so
+// it's scoped here rather than promoted to a global :root token in
+// momentive.scss. Confirm against the live legacy page before treating
+// as final, same caveat as the rest of this file's starter values.
+
+// Gradient text-clip headline. The `-webkit-linear-gradient()`/
+// `-moz-linear-gradient()` duplicate declarations on the legacy site are
+// dead weight, not a real fallback: those old vendor-prefixed gradient
+// functions never supported the "to bottom right" directional syntax
+// (they predate it, using a different corner/angle syntax entirely), so
+// they'd have been no-ops in any browser that actually needed them.
+// Standard unprefixed linear-gradient() alone covers every current
+// browser. `-webkit-background-clip`/`-webkit-text-fill-color`, on the
+// other hand, are NOT legacy cruft — background-clip:text still needs
+// the -webkit- prefix in most engines today, so both stay. The
+// unprefixed `background-clip: text` is added alongside as forward
+// compat for the (currently few) engines that support it unprefixed.
+.is-style-gradient-heading {
+	--gradient-heading-color: #39F;
+	background: var(--light-color) linear-gradient(to bottom right, var(--light-color) 0%, var(--gradient-heading-color) 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
 
 /*--------------------------------------------------------------
   4.6 - List and Table Styles
@@ -1775,6 +2119,16 @@ ul.is-style-circle-checks {
 			border-radius: 50%;
 			background: var(--page-accent-color);
 			z-index: 0;
+		}
+	}
+	
+	&.outline li {
+		&:before {
+			border-color: var(--dark-color);
+		}
+		&:after {
+			background: transparent;
+			border: 1px solid var(--dark-color);
 		}
 	}
 }
@@ -1936,9 +2290,20 @@ ul.is-style-circle-checks {
 			}
 		}
 	}
+	@media #{$small-below} {
+		&.hide-image-on-mobile figure.wp-block-media-text__media {
+			display: none;
+		}
+	}
 	@media #{$medium-below} {
-		&.has-media-on-the-right {
+		&.image-after-on-mobile {
 			flex-direction: column-reverse;			
+		}
+		&.has-media-on-the-right {
+			flex-direction: column-reverse;
+			&.image-after-on-mobile {
+				flex-direction: column;
+			}
 		}
 	}
 	@media #{$medium-up} {
@@ -2107,6 +2472,30 @@ ul.is-style-circle-checks {
 			background: none;
 			box-shadow: none;
 		}
+		// Decorative "go" chevron in the bottom-right corner. Drawn on the
+		// column's ::after (same border technique as .read-more.chevron) so no
+		// icon element is needed; padding-right keeps text clear of it.
+		// Turns secondary on hover when the card has a heading link.
+		&.card-chevron {
+			@include has-after;
+			--card-chevron-color: #d6d6d6;
+			padding-right: 2.5rem;
+			&:after {
+				right: 1.25rem;
+				bottom: 1.25rem;
+				width: .75rem;
+				height: .75rem;
+				border-right: .125rem solid var(--card-chevron-color);
+				border-bottom: .125rem solid var(--card-chevron-color);
+				transform: rotate(-45deg);
+				transition: transform .3s, border-color .3s;
+				pointer-events: none;
+			}
+			&:has(.wp-block-heading a):hover:after {
+				border-color: var(--secondary-color);
+				transform: rotate(-45deg) translate(.125rem, .125rem);
+			}
+		}
 		&.center {
 			justify-content: center;
 		}
@@ -2123,6 +2512,13 @@ ul.is-style-circle-checks {
 					&:after {
 						transform: translateX(.25rem);
 					}		
+				}
+				&.chevron {
+					a {
+						&:after {
+							transform: rotate(-45deg) translate( .25rem, .25rem );
+						}
+					}
 				}
 				&.has-arrow.upward {
 					a {
@@ -2152,6 +2548,8 @@ ul.is-style-circle-checks {
 	&.separator {
 		.wp-block-column {
 			border: none;
+			border-radius: 0;
+			background: none;
 			padding: 0 1.25rem;
 			&:has(.wp-block-heading a) {
 				&:hover {
@@ -2414,15 +2812,24 @@ body.admin-bar {
 		background-image: url(../images/momentive-logo.svg);
 		background-size: contain;
 		background-repeat: no-repeat;
+		margin-top: -0.25rem;
+	}
+	&.givesmart a {
+		background-image: url(../images/givesmart-logo.svg);
+		height: 3rem;
 	}
 }
 
+main {
+	overflow: clip;
+}
+
 main.site-content {
-	margin-top: -0.375rem; //0;
+	margin-top: -0.375rem; //to move back up behind the header, which overhangs by 3/8 rem;
 	position: relative;
 	z-index: 0;
 	.breadcrumb-bar {
-		padding-top: .75rem;
+		padding-top: .375rem;
 	}
 }
 
@@ -2432,7 +2839,6 @@ main.site-content {
 
 .site-footer {
 	color: var(--light-color);
-	padding: 3rem 0 1.5rem;
 	@include has-before;
 	// Full-bleed background gradient SVG, positioned behind the footer content.
 	// --gradient-overshoot is set by JS to extend the gradient up over the
@@ -2441,12 +2847,14 @@ main.site-content {
 		bottom: 0;
 		left: 0;
 		right: 0;
-		max-height: 80rem;
 		height: var(--gradient-overshoot, 100%);
 		background: url(../images/ms-footer-bg-double-gradient.svg);
 		background-size: cover;
 		z-index: -1;
 		transition: height .5s ease;
+		@media #{$medium-up} {
+			max-height: 80rem;
+		}
 	}
 
 	a {
@@ -2648,6 +3056,10 @@ main.site-content {
 				text-indent: 0;
 			}
 		}
+		&.givesmart a:before {
+			background-image: url(../images/givesmart-logo-white.svg);
+			background-size: contain;
+		}
 	}
 }
 
@@ -2674,7 +3086,7 @@ main.site-content {
 		width: 100%;
 		max-width: var(--wp--style--global--content-size);
 		margin: 0 auto;
-		padding: 0 0 .75rem;
+		padding: .375rem 0 .75rem;
 	}
 	.breadcrumb-item a:hover, .breadcrumb-item--current {
 		color: var(--page-accent-color);
@@ -2896,49 +3308,21 @@ body.home {
 // so the loop doesn't have a hard cut.
 .trust {
 	margin-top: var(--wp--preset--spacing--medium);
-	.splide__track {
-		mask-image: linear-gradient(
-			to right,
-			transparent 0%,
-			black 5%,
-			black 95%,
-			transparent 100%
-		);
-		-webkit-mask-image: linear-gradient(
-			to right,
-			transparent 0%,
-			black 5%,
-			black 95%,
-			transparent 100%
-		);
-	}
 	.logos {
 		margin: 0;
 	}
-	figure {
-		width: 12rem;
-		height: 6rem;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		img { object-fit: contain; max-width: 100%; max-height: 100%; width: 100%; height: auto; }
-	}
-	&.gray-out {
-		.splide__list {
-			gap: 1.5rem;
-		}
-		figure {
-			width: 10rem;
-			height: 4rem;
-			filter: grayscale(1);
-			opacity: .7;
-			padding: 0 .5rem;
-			img { width: auto; }
+	@media #{$small-below} {
+		p {
+			padding-right: var(--wp--style--root--padding-right);
+			padding-left: var(--wp--style--root--padding-left);
 		}
 	}
-
+	@media #{$medium-below} {
+		padding-left: 0;
+		padding-right: 0;
+		margin-left:  calc(50% - 50vw) !important;
+		margin-right: calc(50% - 50vw) !important;
+	}
 }
 
 .logos.grid {
@@ -2958,7 +3342,7 @@ body.home {
 
 
 /*--------------------------------------------------------------
-  6.5 - Featured Item
+  6.3 - Featured Item
 --------------------------------------------------------------*/
 
 // Single large featured post card used at the bottom of the homepage.
@@ -3081,7 +3465,7 @@ body.home {
 
 
 /*--------------------------------------------------------------
-  6.6 - Pre-footer CTA
+  6.4 - Pre-footer CTA
 --------------------------------------------------------------*/
 
 // Full-width CTA band that sits above the footer, sharing its background gradient.
@@ -3197,7 +3581,12 @@ body.home {
 		margin: 0;
 		overflow: clip;
 		width: 100%;
+		aspect-ratio: 16/9;	
 		img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			aspect-ratio: 16/9;
 			transition-duration: .5s;
 			transition-property: transform;
 			transition-timing-function: ease;
@@ -3238,7 +3627,12 @@ body.home {
 	}
 
 	.lower-label {
-		max-height: 3.3em; // shows roughly one line of tags
+		max-height: 3.125em; // shows roughly one line of tags
+		// Copy of the top label emitted by story-card.php when a layout opts
+		// in with the inline_label arg. Hidden unless that layout reveals it.
+		.top-label--inline {
+			display: none;
+		}
 	}
 	
 	.wp-block-post-excerpt { 
@@ -3370,7 +3764,7 @@ body.home {
 
 .related-posts {
 	max-width: var(--wp--style--global--content-size);
-	margin: 0 auto;
+	margin: var(--wp--preset--spacing--large) auto 0;
 	padding: 2rem var(--wp--style--root--padding-left) 4rem;
 	&__heading {
 		font-size: var(--wp--preset--font-size--xxx-large);
@@ -3467,7 +3861,9 @@ body.home {
 					grid-template-columns: repeat(2, 1fr);
 					figure {
 						object-fit: cover;
+						aspect-ratio: auto;
 						img {
+							aspect-ratio: auto;
 							height: 100%;
 						}
 					}
@@ -3738,8 +4134,12 @@ body.single-solutions, body.single-product {
 		background: color-mix(in oklch, var(--page-accent-color) 15%, white) !important;
 	}
 	
-	.is-style-eyebrow, .breadcrumb-bar .breadcrumb-item--current, .is-color-accent {
+	.is-style-eyebrow, .breadcrumb-bar .breadcrumb-item--current, .is-color-accent:not(.svg-icon) {
 		color: color-mix(in oklch, var(--page-accent-color) 88%, black);
+	}
+	
+	.is-color-accent.svg-icon {
+		color: var(--page-accent-color);
 	}
 	
 	.is-style-pill.wp-block-momentive-icon-link .icon-link__icon {
@@ -3759,7 +4159,11 @@ body.single-solutions, body.single-product {
 			background-color: color-mix(in oklch, var(--page-accent-color) 20%, white);		
 		}
 	}
-	
+	.is-style-motion-blur {
+		&::after {
+			--motion-blur-color: var(--page-accent-color);	
+		}
+	}	
 	.is-style-bg-ellipse, .single-slide .splide__list {
 		&::after {
 			--page-accent-color-bg: color-mix(in oklab, var(--page-accent-color) 50%, white);		
@@ -3885,6 +4289,10 @@ body.single-solutions, body.single-product {
 	}
 }
 
+.has-dark-navy-gradient-background {
+	--menu-border-color: #DCE1F1;
+}
+
 .has-light-to-superlight-horizontal-gradient-background {
 	&:before {
 		background: linear-gradient(
@@ -3942,15 +4350,28 @@ body.single-solutions, body.single-product {
 	&:after {
 		left: auto;
 		right: 0;
-		background: url(../images/our-approach-graphic.svg);
-		background-position: right bottom;
-		background-size: 30%;
-		background-repeat: no-repeat;
+		// shape + fade come from the SVG's alpha; color comes from here
+		background-color: var(--motion-blur-color, #46ADC7); // current color as default
+		mask-image: url(../images/our-approach-graphic.svg);
+		mask-position: right bottom;
+		mask-repeat: no-repeat;
+		mask-size: 70%;
+		-webkit-mask-size: 70%;		
+		-webkit-mask-image: url(../images/our-approach-graphic.svg);
+		-webkit-mask-position: right bottom;
+		-webkit-mask-repeat: no-repeat;
 		pointer-events: none;
+		@media #{$medium-up} {
+			mask-size: 30%;
+			-webkit-mask-size: 30%;		
+		}
 	}
 	&.top:after {
 		right: 1rem;
-		background-position: right top;
+		mask-position: right top;
+	}
+	&.right:after {
+		right: 0;
 	}
 }
 
@@ -3996,7 +4417,9 @@ body.single-solutions, body.single-product {
 	inset: 0;
 	pointer-events: none;
 	overflow: hidden;
-
+	@media #{$medium-below} {
+		display: none;
+	}
 	svg {
 		position: absolute;
 		width: 135vw;

@@ -78,12 +78,13 @@
 			queryPostsPerPage:  { type: 'number',  default: 9 },
 			queryCategory:      { type: 'string',  default: '' },
 			faqSchema:          { type: 'boolean', default: false },
+			headingLevel:       { type: 'number',  default: 3 },
 		},
 
 		edit( { attributes, setAttributes } ) {
 			const {
 				style, closeOthers, openFirst, queryMode,
-				items, queryPostsPerPage, queryCategory, faqSchema,
+				items, queryPostsPerPage, queryCategory, faqSchema, headingLevel,
 			} = attributes;
 
 			const blockProps = useBlockProps( {
@@ -138,6 +139,13 @@
 							{ label: __( 'With icons',  'momentive' ), value: 'icon'        },
 						],
 						onChange: ( val ) => setAttributes( { style: val } ),
+					} ),
+					el( SelectControl, {
+						label:   __( 'Question heading level', 'momentive' ),
+						help:    __( 'Match the page outline: use H3 when the accordion sits under an H2 section heading.', 'momentive' ),
+						value:   String( headingLevel ),
+						options: [ 2, 3, 4, 5, 6 ].map( ( n ) => ( { label: 'H' + n, value: String( n ) } ) ),
+						onChange: ( val ) => setAttributes( { headingLevel: parseInt( val, 10 ) } ),
 					} ),
 					el( ToggleControl, {
 						label:    __( 'Open first item by default', 'momentive' ),

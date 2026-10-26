@@ -80,7 +80,8 @@
 	grid-column: 1 / -1;
 }
 
-.no-border.impact-stat, .wp-block-columns .wp-block-column .no-border.impact-stat {
+.no-border.impact-stat, .wp-block-columns .wp-block-column .no-border.impact-stat,
+.has-no-line.impact-stat, .wp-block-columns .wp-block-column .has-no-line.impact-stat {
 	.impact-stat__border {
 		display: none;
 	}

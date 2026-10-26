@@ -1,5 +1,14 @@
 @use 'config' as *;
 
+// Self-hosted (was Google Fonts) — avoids a third-party stylesheet with no SRI.
+@font-face {
+	font-family: 'Reenie Beanie';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('../fonts/ReenieBeanie-Regular.woff2') format('woff2');
+}
+
 /*--------------------------------------------------------------
  * Webinar Series — series.scss
  * Compiled to assets/css/series.css

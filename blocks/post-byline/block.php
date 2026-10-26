@@ -59,21 +59,8 @@ function momentive_post_byline_render( $attributes, $content, $block ): string {
 	$author_avatar = '';
 
 	$author_post = get_post_meta( $post_id, 'post_author_ref', true );
-	
-	// Fallback to the "Momentive Software" author CPT entry if no author is assigned.
 
-	if ( ! $author_post ) {
-		$default_author = get_page_by_title(
-			'Momentive Software',
-			OBJECT,
-			'authors'
-		);
-		if ( $default_author ) {
-			$author_post = $default_author->ID;
-		}
-	}
-	
-	// Build author data from the authors CPT	
+	// Build author data from the People CPT entry referenced by post_author_ref.
 
 	if ( $author_post ) {
 		$author_name = get_the_title( $author_post );
@@ -95,21 +82,16 @@ function momentive_post_byline_render( $attributes, $content, $block ): string {
 	}
 
 	// ── Modified date ─────────────────────────────────────────────────────────
-	// Only shown when the modified date is more than 24 hours after publish,
-	// to avoid showing "Last updated" on posts edited minutes after publishing.
+	// Always shown when enabled. For never-edited posts the modified date equals
+	// the publish date, matching the legacy site's behavior.
 
 	$modified_html = '';
 	if ( $show_modified ) {
-		$published = get_post_field( 'post_date_gmt', $post_id );
-		$modified  = get_post_field( 'post_modified_gmt', $post_id );
-
-		if ( strtotime( $modified ) - strtotime( $published ) > DAY_IN_SECONDS ) {
-			$modified_html = sprintf(
-				'<span class="byline__updated">Last updated: <time datetime="%s">%s</time></span>',
-				esc_attr( get_the_modified_date( 'c', $post_id ) ),
-				esc_html( get_the_modified_date( 'F j, Y', $post_id ) )
-			);
-		}
+		$modified_html = sprintf(
+			'<span class="byline__updated">Last updated: <time datetime="%s">%s</time></span>',
+			esc_attr( get_the_modified_date( 'c', $post_id ) ),
+			esc_html( get_the_modified_date( 'F j, Y', $post_id ) )
+		);
 	}
 
 	// ── Reading time ──────────────────────────────────────────────────────────

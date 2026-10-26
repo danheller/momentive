@@ -120,15 +120,7 @@ function momentive_products_setup(): void {
 // category. This filter restricts the category metabox / block panel on
 // product posts to only show those children, keeping the UI uncluttered.
 
-add_filter( 'acf/fields/taxonomy/query/name=product_category', function( array $args ): array {
-	$parent = get_term_by( 'slug', 'solutions', 'category' );
-	if ( $parent ) {
-		$args['parent']  = $parent->term_id;
-		$args['orderby'] = 'name';
-		$args['order']   = 'ASC';
-	}
-	return $args;
-} );
+add_filter( 'acf/fields/taxonomy/query/name=product_category', 'momentive_scope_category_picker_args' );
 
 // hide the default category panel
 
@@ -297,16 +289,55 @@ add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $bl
 	if ( ! str_contains( $class, 'product-card-query' ) ) {
 		return $query;
 	}
-	$query['tax_query'] = [
+
+	$existing = $query['tax_query'] ?? [];
+	$query['tax_query'] = array_merge(
+		[ 'relation' => 'AND' ],
+		$existing,
 		[
-			'taxonomy' => 'product_type',
-			'field'    => 'slug',
-			'terms'    => 'active-product',
-		],
-	];
+			[
+				'taxonomy' => 'product_type',
+				'field'    => 'slug',
+				'terms'    => [ 'orphan-product', 'unlisted' ],
+				'operator' => 'NOT IN',
+			],
+		]
+	);
 	return $query;
 }, 10, 2 );
 
+// ---------------------------------------------------------------------------
+// Post Template "View all" card
+// ---------------------------------------------------------------------------
+//
+// core/post-template only repeats its inner blocks per post, so a static
+// trailing card can't be added in the editor. Opt in by adding the class
+// 'has-view-all' to the INNER Post Template block (same block as
+// 'product-card-query'). The link goes to the queried post type's archive.
+// Front end only; the editor preview doesn't show it.
+
+add_filter( 'render_block_core/post-template', function ( string $html, array $block, WP_Block $instance ): string {
+	$class = $block['attrs']['className'] ?? '';
+	if ( ! str_contains( $class, 'has-view-all' ) || ! str_contains( $html, '<li' ) ) {
+		return $html; // opt-in only; nothing extra for an empty loop
+	}
+
+	$post_type = $instance->context['query']['postType'] ?? 'post';
+	$url       = get_post_type_archive_link( $post_type );
+	if ( ! $url ) {
+		return $html;
+	}
+
+	$card = sprintf(
+		'<li class="wp-block-post view-all-card"><a class="view-all-card__link" href="%s">%s</a></li>',
+		esc_url( $url ),
+		esc_html__( 'View all products', 'momentive' )
+	);
+
+	// Insert before the last closing </ul>.
+	$pos = strrpos( $html, '</ul>' );
+	return $pos === false ? $html : substr_replace( $html, $card, $pos, 0 );
+}, 10, 3 );
 
 // ---------------------------------------------------------------------------
 // Redirect-to-Solution: some legacy "products" are really Solution aliases

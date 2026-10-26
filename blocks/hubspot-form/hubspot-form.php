@@ -28,7 +28,8 @@ if ( ! $embed_code ) {
 			&& ! momentive_recording_is_available( $post_id )
 		) {
 			$in_limbo = true;
-		} else {
+		} elseif ( function_exists( 'momentive_resolve_webinar_form' ) ) {
+			// Guarded: the webinars module can be switched off per site profile.
 			$embed_code = (string) momentive_resolve_webinar_form( $post_id );
 		}
 	}

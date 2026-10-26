@@ -219,6 +219,103 @@ function momentive_resource_schedule_html( int $post_id ): string {
 	return '<div class="webinar-schedule">' . implode( '', $parts ) . '</div>';
 }
 
+/**
+ * Formats a Ymd start/end pair as a display string ("June 21–23, 2026").
+ *
+ * @param string $start_raw Ymd.
+ * @param string $end_raw   Ymd or ''.
+ */
+function momentive_format_ymd_range( string $start_raw, string $end_raw = '' ): string {
+	$start = DateTime::createFromFormat( 'Ymd', $start_raw );
+	if ( ! $start ) return '';
+	$end = $end_raw ? DateTime::createFromFormat( 'Ymd', $end_raw ) : false;
+
+	if ( ! $end || $end->format( 'Ymd' ) === $start->format( 'Ymd' ) ) {
+		return $start->format( 'F j, Y' );
+	}
+	if ( $start->format( 'Y-m' ) === $end->format( 'Y-m' ) ) {
+		return $start->format( 'F j' ) . '–' . $end->format( 'j, Y' );
+	}
+	if ( $start->format( 'Y' ) === $end->format( 'Y' ) ) {
+		return $start->format( 'F j' ) . ' – ' . $end->format( 'F j, Y' );
+	}
+	return $start->format( 'F j, Y' ) . ' – ' . $end->format( 'F j, Y' );
+}
+
+/**
+ * Corner date for time-sensitive resource cards, shown beside the CTA.
+ *
+ * Instead of the post's modified/published date (meaningless for these types),
+ * each shows the date that matters:
+ *   - event            → event start date (range if multi-day)
+ *   - webinar          → original air date, on-demand only (upcoming webinars
+ *                        already show their date in the schedule block)
+ *   - product-overview → last-modified date, bare (these are refreshed regularly,
+ *                        so freshness is the useful signal; "Last updated" is
+ *                        screen-reader-only)
+ *
+ * @return array{text:string,iso:string,sr:string}|null  null = show no date.
+ */
+function momentive_resource_card_date( int $post_id ): ?array {
+	switch ( get_post_type( $post_id ) ) {
+		case 'event':
+			$start = (string) get_field( 'event_start_date', $post_id );
+			$text  = momentive_format_ymd_range( $start, (string) get_field( 'event_end_date', $post_id ) );
+			if ( ! $text ) return null;
+			return [
+				'text' => $text,
+				'iso'  => DateTime::createFromFormat( 'Ymd', $start )->format( 'Y-m-d' ),
+				'sr'   => 'Event date: ',
+			];
+
+		case 'webinar':
+			$status = function_exists( 'momentive_webinar_status' ) ? momentive_webinar_status( $post_id ) : '';
+			if ( 'on-demand' !== $status ) return null;
+			$start = (string) get_field( 'webinar_date', $post_id );
+			$text  = momentive_format_ymd_range( $start );
+			if ( ! $text ) return null;
+			return [
+				'text' => $text,
+				'iso'  => DateTime::createFromFormat( 'Ymd', $start )->format( 'Y-m-d' ),
+				'sr'   => 'Originally aired: ',
+			];
+
+		case 'product-overview':
+			// An upcoming live demo already shows its own date/time in the
+			// schedule block, so a second (modified) date would be redundant
+			// and confusing. Only show this when there's no upcoming session.
+			$status = function_exists( 'momentive_webinar_status' ) ? momentive_webinar_status( $post_id ) : '';
+			if ( 'on-demand' !== $status ) return null;
+			return [
+				'text' => get_the_modified_date( 'F j, Y', $post_id ),
+				'iso'  => get_the_modified_date( 'c', $post_id ),
+				'sr'   => 'Last updated: ',
+			];
+
+		default:
+			// Everything else (blog, case study, whitepaper, …): last-updated date,
+			// matching the archive's sort-by-modified order.
+			return [
+				'text' => get_the_modified_date( 'F j, Y', $post_id ),
+				'iso'  => get_the_modified_date( 'c', $post_id ),
+				'sr'   => 'Last updated: ',
+			];
+	}
+	return null;
+}
+
+/**
+ * Echoes the corner date markup for a card, or nothing.
+ */
+function momentive_resource_card_date_html( int $post_id ): string {
+	$d = momentive_resource_card_date( $post_id );
+	if ( ! $d ) return '';
+	return '<div class="wp-block-post-date">'
+		. ( $d['sr'] ? '<span class="screen-reader-text">' . esc_html( $d['sr'] ) . '</span>' : '' )
+		. '<time datetime="' . esc_attr( $d['iso'] ) . '">' . esc_html( $d['text'] ) . '</time>'
+		. '</div>';
+}
+
 // ── REST field ────────────────────────────────────────────────────────────────
 // Exposes resource_card_meta on all resource post types so filters.js can
 // produce type-aware badges, schedules, and CTAs for AJAX-rendered cards
@@ -252,7 +349,9 @@ function momentive_resource_card_meta_callback( array $post_data ): array {
 	$post_id   = (int) $post_data['id'];
 	$post_type = (string) get_post_type( $post_id );
 	$config    = momentive_resource_cta_config( $post_id );
-	$show_date = ! in_array( $post_type, [ 'webinar', 'product-overview', 'event' ], true );
+	// Every type now gets its date via card_date_html (see momentive_resource_card_date),
+	// so the legacy publish-date slot is off.
+	$show_date = false;
 
 	return [
 		'top_label_html' => momentive_resource_top_label_html( $post_id ),
@@ -261,6 +360,9 @@ function momentive_resource_card_meta_callback( array $post_data ): array {
 		'cta_url'        => $config['url'],
 		'show_date'      => $show_date,
 		'date_formatted' => get_the_date( 'F j, Y', $post_id ),
+		// Type-specific corner date (event / on-demand webinar / product overview).
+		// null for other types, which use show_date + the post date as before.
+		'card_date_html' => momentive_resource_card_date_html( $post_id ),
 	];
 }
 

@@ -95,9 +95,9 @@ function momentive_render_product_marquee( array $attributes ): string {
 				: '';
 
 			return sprintf(
-				'<li class="splide__slide product-card product-card--logo"%s>' .
-				'<a class="product-card__link" href="%s">' .
-				'<img class="product-card__logo" src="%s" alt="%s"%s loading="lazy" />' .
+				'<li class="splide__slide product-marquee__card product-marquee__card--logo"%s>' .
+				'<a class="product-marquee__card-link" href="%s">' .
+				'<img class="product-marquee__card-logo" src="%s" alt="%s"%s loading="lazy" />' .
 				'</a>' .
 				'</li>',
 				$style_attr,
@@ -113,7 +113,7 @@ function momentive_render_product_marquee( array $attributes ): string {
 		if ( $icon_slug ) {
 			momentive_use_icon( $icon_slug );
 			$icon_html = sprintf(
-				'<span class="product-card__icon" aria-hidden="true">' .
+				'<span class="product-marquee__card-icon" aria-hidden="true">' .
 				'<svg focusable="false"><use href="#icon-%s"></use></svg>' .
 				'</span>',
 				esc_attr( $icon_slug )
@@ -121,10 +121,10 @@ function momentive_render_product_marquee( array $attributes ): string {
 		}
 
 		return sprintf(
-			'<li class="splide__slide product-card"%s>' .
-			'<a class="product-card__link" href="%s">' .
+			'<li class="splide__slide product-marquee__card"%s>' .
+			'<a class="product-marquee__card-link" href="%s">' .
 			'%s' .
-			'<span class="product-card__title">%s</span>' .
+			'<span class="product-marquee__card-title">%s</span>' .
 			'</a>' .
 			'</li>',
 			$style_attr,

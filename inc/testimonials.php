@@ -70,15 +70,7 @@ add_action( 'init', function () {
 
 // add solution categories as options for the testimonial solution select field
 
-add_filter( 'acf/fields/taxonomy/query/name=testimonial_solution', function( $args ) {
-	$parent = get_term_by( 'slug', 'solutions', 'category' );
-	if ( $parent ) {
-		$args['parent']  = $parent->term_id;
-		$args['orderby'] = 'name';
-		$args['order']   = 'ASC';
-	}
-	return $args;
-} );
+add_filter( 'acf/fields/taxonomy/query/name=testimonial_solution', 'momentive_scope_category_picker_args' );
 
 
 // hide the default category panel

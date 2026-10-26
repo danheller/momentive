@@ -26,16 +26,6 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-// TEMP DEBUG — remove after finding the culprit
-add_action( 'load_textdomain', function ( string $domain ) {
-    if ( $domain !== 'momentive' ) {
-        return;
-    }
-    if ( did_action( 'init' ) ) {
-        return; // loaded at the right time, not interesting
-    }
-    error_log( 'momentive textdomain loaded early. Backtrace: ' . wp_debug_backtrace_summary() );
-}, 1, 1 );
 
 /*==============================================================================
   1.0 - Theme Setup
@@ -84,6 +74,10 @@ add_action( 'init', function () {
 /*==============================================================================
   2.0 - Asset Enqueuing
 ==============================================================================*/
+
+add_action( 'wp_head', function (): void {
+	echo '<link rel="preconnect" href="https://cmp.osano.com">' . "\n";
+}, 1 );
 
 add_action( 'wp_enqueue_scripts', 'momentive_enqueue' );
 
@@ -186,6 +180,13 @@ require get_template_directory() . '/inc/defer-styles.php';
 // doesn't belong in the global stylesheet. See the file for the convention.
 require get_template_directory() . '/inc/page-styles.php';
 
+// Content-Security-Policy (Report-Only until tuned). See the file header.
+require get_template_directory() . '/inc/security-headers.php';
+
+// Site profile + module manifest (feature switches, per-site config). Must load
+// before the module loops below. See the file header.
+require get_template_directory() . '/inc/site-config.php';
+
 /*==============================================================================
   3.0 - Block System
 ==============================================================================*/
@@ -232,6 +233,7 @@ function momentive_register_block_styles() {
 			// applying this class outside a dark-mode page currently does
 			// nothing, since no light-mode version of this treatment exists.
 			'bg-glow-lights'       => __( 'Glow Lights (dark mode)', 'momentive' ),
+			'sticky-bar'           => __( 'Sticky Bar', 'momentive' ),
 		],
 
 		'core/list' => [
@@ -278,7 +280,8 @@ function momentive_register_block_styles() {
 		],
 
 		'core/button' => [
-			'superlight' => __( 'Superlight',  'momentive' ), // blue pill
+			'superlight'  => __( 'Superlight',  'momentive' ), // blue pill
+			'transparent' => __( 'Transparent', 'momentive' ), // no fill, no border
 		],
 
 		'core/social-links' => [
@@ -355,6 +358,17 @@ add_action( 'enqueue_block_editor_assets', function() {
 	);
 
 } );
+// Hide row-only Group styles (e.g. Sticky Bar) unless the selected Group is a Row.
+add_action( 'enqueue_block_editor_assets', function() {
+	wp_enqueue_script(
+		'momentive-group-style-visibility',
+		get_theme_file_uri( 'assets/js/group-style-visibility.js' ),
+		[ 'wp-data', 'wp-dom-ready', 'wp-blocks', 'wp-block-editor' ],
+		filemtime( get_theme_file_path( 'assets/js/group-style-visibility.js' ) ),
+		true
+	);
+} );
+
 /*------------------------------------------------------------------------------
   3.2 - Block Pattern Categories
   These appear as filter tabs in the block inserter's Patterns panel.
@@ -387,53 +401,11 @@ function momentive_register_block_pattern_categories() {
   and enqueued automatically by WordPress only on pages that use the block.
 ------------------------------------------------------------------------------*/
 
-require get_template_directory() . '/blocks/breadcrumbs/block.php';
-require get_template_directory() . '/blocks/icon-shuffle/block.php';
-require get_template_directory() . '/blocks/resource-filters/block.php';
-require get_template_directory() . '/blocks/table-of-contents/block.php';
-require get_template_directory() . '/blocks/social-share/block.php';
-require get_template_directory() . '/blocks/post-byline/block.php';
-require get_template_directory() . '/blocks/post-cta-button/block.php';
-require get_template_directory() . '/blocks/related-posts/block.php';
-require get_template_directory() . '/blocks/impact-stat/block.php';
-require get_template_directory() . '/blocks/stat-columns/block.php';
-require get_template_directory() . '/blocks/testimonial/block.php';
-require get_template_directory() . '/blocks/accordion/block.php';
-require get_template_directory() . '/blocks/hubspot-form/block.php';
-require get_template_directory() . '/blocks/megamenu-panel/block.php';
-require get_template_directory() . '/blocks/solution-slide/block.php';
-require get_template_directory() . '/blocks/product-marquee/block.php';
-require get_template_directory() . '/blocks/product-card/block.php';
-require get_template_directory() . '/blocks/product-solution-tabs/block.php';
-require get_template_directory() . '/blocks/back-link/block.php';
-require get_template_directory() . '/blocks/webinar-cta/block.php';
-require get_template_directory() . '/blocks/webinar-form-heading/block.php';
-require get_template_directory() . '/blocks/overview-forms/block.php';
-require get_template_directory() . '/blocks/webinar-presenters/block.php';
-require get_template_directory() . '/blocks/webinar-schedule/block.php';
-require get_template_directory() . '/blocks/webinar-status/block.php';
-require get_template_directory() . '/blocks/recording/block.php';
-require get_template_directory() . '/blocks/person/block.php';
-require get_template_directory() . '/blocks/person-metadata/block.php';
-require get_template_directory() . '/blocks/linked-products/block.php';
-require get_template_directory() . '/blocks/icon-list/block.php';
-require get_template_directory() . '/blocks/solution-resources/block.php';
-require get_template_directory() . '/blocks/tabs/block.php';
-require get_template_directory() . '/blocks/tab-panel/block.php';
-require get_template_directory() . '/blocks/fundraiser-list/block.php';
-require get_template_directory() . '/blocks/previous-studies/block.php';
-require get_template_directory() . '/blocks/wistia-popover/block.php';
-require get_template_directory() . '/blocks/reviews/block.php';
-require get_template_directory() . '/blocks/integration-list/block.php';
-require get_template_directory() . '/blocks/award-recipient-list/block.php';
-require get_template_directory() . '/blocks/client-marquee/block.php';
-require get_template_directory() . '/blocks/dynamic-post-link/block.php';
-require get_template_directory() . '/blocks/comparison-table/block.php';
-require get_template_directory() . '/blocks/featured-resource/block.php';
-require get_template_directory() . '/blocks/upcoming-events/block.php';
-require get_template_directory() . '/blocks/resource-card-label/block.php';
-require get_template_directory() . '/blocks/resource-schedule/block.php';
-require get_template_directory() . '/blocks/resource-cta/block.php';
+// Load order and per-feature gating live in momentive_module_registry()
+// (inc/site-config.php). Looped at file scope so each block keeps global scope.
+foreach ( momentive_module_files( 'blocks' ) as $momentive_module_file ) {
+	require $momentive_module_file;
+}
 
 
 /*==============================================================================
@@ -441,36 +413,10 @@ require get_template_directory() . '/blocks/resource-cta/block.php';
   Each post type is registered and configured in its own file under /inc/.
 ==============================================================================*/
 
-require get_template_directory() . '/inc/icons.php';
-require get_template_directory() . '/inc/solutions.php';
-require get_template_directory() . '/inc/blog-and-newsroom.php';
-require get_template_directory() . '/inc/people.php';
-require get_template_directory() . '/inc/testimonials.php';
-require get_template_directory() . '/inc/faq.php';
-require get_template_directory() . '/inc/products.php';
-require get_template_directory() . '/inc/webinars.php';
-require get_template_directory() . '/inc/recordings.php'; // not a post type, but a passthrough to what were formerly "assets"
-require get_template_directory() . '/inc/case-studies.php';
-require get_template_directory() . '/inc/whitepapers.php';
-require get_template_directory() . '/inc/videos.php';
-require get_template_directory() . '/inc/infographics.php';
-require get_template_directory() . '/inc/events.php';
-require get_template_directory() . '/inc/interactive-tools.php';
-require get_template_directory() . '/inc/toolkits.php';
-require get_template_directory() . '/inc/guides.php';
-require get_template_directory() . '/inc/integrations.php';
-require get_template_directory() . '/inc/fundraisers.php';
-require get_template_directory() . '/inc/product-overviews.php';
-require get_template_directory() . '/inc/award-recipients.php';
-require get_template_directory() . '/inc/who-we-serve.php';
-require get_template_directory() . '/inc/clients.php';
-require get_template_directory() . '/inc/resources.php'; // cross-CPT "Resources" query layer + REST endpoint
-require get_template_directory() . '/inc/archive-visibility.php'; // hide_from_archives / hide_from_resource_center ACF toggles
-require get_template_directory() . '/inc/resource-relevance.php'; // AI-assisted per-child-Solution relevance tagging
-require get_template_directory() . '/inc/resource-relevance-browser.php'; // Solutions submenu + Tagged Solutions column/filter on resource list tables
-require get_template_directory() . '/inc/default-card-image.php'; // fallback image for posts with no featured image
-require get_template_directory() . '/inc/featured-resource.php';  // Settings → Featured Content options page + helper
-require get_template_directory() . '/inc/resource-cta.php';        // momentive_resource_cta_config() / momentive_resource_cta_html() shared helper
+// Load order and per-feature gating live in momentive_module_registry().
+foreach ( momentive_module_files( 'content' ) as $momentive_module_file ) {
+	require $momentive_module_file;
+}
 
 /*==============================================================================
   5.0 - Query & Content Filters
@@ -645,40 +591,13 @@ add_action( 'wp_enqueue_scripts', function () {
   7.0 - Developer Experience
 ==============================================================================*/
 
-// "Edit Header" and "Edit Footer" hover buttons visible to logged-in editors.
-require get_template_directory() . '/inc/announcement-bar-settings.php';
-require get_template_directory() . '/inc/webinar-promo.php';
-require get_template_directory() . '/inc/header-footer-edit-buttons.php';
-
-// Landing page: simplified header / footer swap via ACF fields.
-require get_template_directory() . '/inc/landing-page.php';
-require get_template_directory() . '/inc/ams-quiz.php';
-
-// Last Modified Date: locked by default; editors can unlock per-save in the block editor.
-require get_template_directory() . '/inc/last-modified-editor.php';
-
-// Customize the dashboard sidebar menu order.
-require get_template_directory() . '/inc/custom-menu-order.php';
-
-// Pattern setup
-require get_template_directory() . '/inc/patterns.php';
-
-// Check for a block recursively within content (including within patterns)
-require get_template_directory() . '/inc/check-content-for-block.php';
-
-// Normalize stray &nbsp; inside is-style-has-swoop headings at save time
-// (prevents pasted-in nbsp from breaking the swoop underline's word wrap).
-require get_template_directory() . '/inc/swoop-heading-cleanup.php';
-require get_template_directory() . '/inc/bg-rings-animation.php';
-
-// Removes all comment-related UI, menus, and dashboard widgets.
-require get_template_directory() . '/inc/disable-comments.php';
-
-// Admin list table customizations (e.g. Last Modified column).
-require get_template_directory() . '/inc/admin-columns.php';
-
-// Admin dashboard widgets (content overview, featured content, quick links, duplicate images).
-require get_template_directory() . '/inc/admin-dashboard.php';
+// Editor/admin tooling and small global behaviors (edit-header buttons, landing
+// page swap, last-modified lock, menu order, swoop cleanup, comment removal,
+// list-table and dashboard customizations). Registry: momentive_module_registry().
+foreach ( momentive_module_files( 'admin' ) as $momentive_module_file ) {
+	require $momentive_module_file;
+}
+unset( $momentive_module_file );
 
 
 

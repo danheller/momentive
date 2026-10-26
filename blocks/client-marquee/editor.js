@@ -20,7 +20,7 @@
 			const blockProps = useBlockProps();
 			const {
 				mode, logoVariant, gridSize,
-				count, showName, fadedLogos, twoRow, showMask, grayscaleHover,
+				count, showName, fadedLogos, twoRow, mobileTwoRow, showMask, grayscaleHover,
 				filterByCategory, filterByTag,
 			} = attributes;
 
@@ -74,7 +74,14 @@
 							onChange: function ( v ) { setAttributes( { twoRow: v } ); },
 						} ),
 
-						( mode === 'marquee' || mode === 'static' ) && el( ToggleControl, {
+						mode === 'marquee' && ! twoRow && el( ToggleControl, {
+								label:    'Two rows on mobile only',
+								checked:  mobileTwoRow,
+								help:     'Splits logos across two rows below 560px. Desktop stays a single row.',
+								onChange: function ( v ) { setAttributes( { mobileTwoRow: v } ); },
+							} ),
+
+							( mode === 'marquee' || mode === 'static' ) && el( ToggleControl, {
 							label:    mode === 'static' ? 'Fade right edge' : 'Fade edges',
 							checked:  showMask,
 							help:     mode === 'static'
@@ -173,7 +180,7 @@
 						el( 'strong', null, 'Client Marquee' ),
 						el( 'p', null,
 							'Up to ' + count + ' logos · ' +
-							( mode === 'grid' ? 'grid' : mode === 'static' ? 'static row' : ( twoRow ? 'two-row marquee' : 'marquee' ) ) +
+							( mode === 'grid' ? 'grid' : mode === 'static' ? 'static row' : ( twoRow ? 'two-row marquee' : mobileTwoRow ? 'marquee (two rows on mobile)' : 'marquee' ) ) +
 							' · preview on the front end'
 						),
 					),

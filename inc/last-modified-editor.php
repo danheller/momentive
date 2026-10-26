@@ -2,222 +2,192 @@
 /**
  * Last Modified Date editor controls.
  *
- * Adds a "Last Modified Date" panel in the block-editor sidebar.
+ * Adds a "Last Modified Date" panel to the block-editor sidebar.
  *
- * Default behaviour: the modified date is LOCKED — it will not auto-update on
- * save. This is the SEO-preferred state (minor edits don't push a fresh
- * "last modified" signal to search engines).
+ * Default: the modified date is LOCKED — saving from the editor does not change it
+ * (SEO-friendly: minor edits don't signal a fresh "last modified"). In the panel an
+ * editor can, for ONE save, either set it to "now" or pick any specific date/time
+ * (including earlier ones). The choice is never persisted: the next save re-locks.
  *
- * Editors can toggle "Update on this save" to update the date — either to the
- * current time or to a specific date/time they choose. The toggle is
- * one-time: it resets to OFF automatically after each save.
- *
- * Implementation notes
- * --------------------
- * WordPress's block editor saves posts via the REST API. The save sequence is:
- *   1. wp_update_post()          — sets post_modified to "now"
- *   2. update_additional_fields  — saves REST-registered post meta
- *   3. rest_after_insert_{type}  — our hook, fires after meta is in the DB
- *
- * We capture the pre-save modified date in `pre_post_update` (step 0), then
- * use it in step 3 to either restore the locked date or write the custom one.
- * A direct $wpdb->update() is used because wp_update_post() would just set
- * modified to "now" again.
+ * How it works
+ * ------------
+ * - `rest_request_before_callbacks` spots every REST update of a single post
+ *   (PUT/POST/PATCH /wp/v2/{type}/{id}), reads the transient panel flags from the request
+ *   (absent unless the panel was touched), and stashes them. This is route-based rather
+ *   than per-post-type so it covers every post type regardless of when it was registered.
+ * - `wp_insert_post_data` then sets post_modified to the chosen date, or restores the
+ *   stored one (lock). It also covers the block editor's follow-up meta-box save
+ *   (POST post.php?meta-box-loader=1, sent whenever ACF meta boxes exist).
+ * - A `shutdown` safety net re-checks the DB row and restores the intended value if some
+ *   later wp_update_post() call in the same request bumped it.
+ * - The transient meta is deleted after the REST request.
  */
 
 class Momentive_Last_Modified_Editor {
 
-	/** Keyed by post ID; stores the modified date captured before each save. */
-	private static array $pre_save = [];
+	/** post_id => [ 'update' => bool, 'custom' => string ] for the REST save in flight. */
+	private static array $pending = [];
+
+	/** post_id => [ 'local' => string, 'gmt' => string ] the value this request intends to leave in the DB. */
+	private static array $intended = [];
 
 	public static function init(): void {
-		// Late init so all CPTs are registered first.
-		add_action( 'init', [ self::class, 'late_init' ], 99 );
-
-		// Capture the existing modified date before WordPress overwrites it.
-		add_action( 'pre_post_update', [ self::class, 'capture_pre_save' ], 5, 2 );
-
-		// Enqueue the sidebar panel JS in the block editor.
+		add_action( 'init', [ self::class, 'register_meta' ] );
+		add_filter( 'rest_request_before_callbacks', [ self::class, 'stash_request' ], 10, 3 );
+		add_filter( 'rest_request_after_callbacks', [ self::class, 'cleanup' ], 10, 3 );
+		add_filter( 'wp_insert_post_data', [ self::class, 'filter_post_data' ], 99, 4 );
+		add_action( 'shutdown', [ self::class, 'enforce_at_shutdown' ], 0 );
 		add_action( 'enqueue_block_editor_assets', [ self::class, 'enqueue_editor_assets' ] );
 	}
 
-	// -------------------------------------------------------------------------
-	// Initialisation (runs late on init, after CPTs are registered)
-	// -------------------------------------------------------------------------
-
-	public static function late_init(): void {
-		self::register_meta();
-		self::hook_rest_after_insert();
-	}
-
-	/**
-	 * Register the two one-time flag meta fields for REST API access.
-	 * These are written by the block editor JS and read (then deleted) by PHP.
-	 */
+	/** One-shot flags the panel sends with a save. Empty post type = every post type. */
 	public static function register_meta(): void {
-		$types = get_post_types( [ 'show_in_rest' => true ], 'names' );
-		foreach ( $types as $type ) {
-			register_post_meta( $type, '_momentive_update_modified', [
-				'show_in_rest'      => true,
-				'single'            => true,
-				'type'              => 'boolean',
-				'default'           => false,
-				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
-			] );
-			register_post_meta( $type, '_momentive_custom_modified', [
-				'show_in_rest'      => true,
-				'single'            => true,
-				'type'              => 'string',
-				'default'           => '',
-				'sanitize_callback' => 'sanitize_text_field',
-				'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
-			] );
-		}
+		register_post_meta( '', '_momentive_update_modified', [
+			'show_in_rest'  => true,
+			'single'        => true,
+			'type'          => 'boolean',
+			'default'       => false,
+			'auth_callback' => fn() => current_user_can( 'edit_posts' ),
+		] );
+		register_post_meta( '', '_momentive_custom_modified', [
+			'show_in_rest'      => true,
+			'single'            => true,
+			'type'              => 'string',
+			'default'           => '',
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+		] );
 	}
 
-	/**
-	 * Register rest_after_insert_{type} for every REST-enabled post type.
-	 * This fires after both post data AND meta have been saved.
-	 */
-	public static function hook_rest_after_insert(): void {
-		$types = get_post_types( [ 'show_in_rest' => true ], 'names' );
-		foreach ( $types as $type ) {
-			add_action(
-				"rest_after_insert_{$type}",
-				[ self::class, 'apply_after_rest_insert' ],
-				10,
-				3
-			);
+	/** Is this REST request an update of a single existing post? Returns the post ID or 0. */
+	private static function updated_post_id( WP_REST_Request $request ): int {
+		if ( ! in_array( $request->get_method(), [ 'PUT', 'POST', 'PATCH' ], true ) ) {
+			return 0;
 		}
+		if ( ! preg_match( '#^/wp/v2/[^/]+/(\d+)$#', $request->get_route(), $m ) ) {
+			return 0;
+		}
+		$post = get_post( (int) $m[1] );
+		if ( ! $post || in_array( $post->post_type, [ 'attachment', 'revision' ], true ) ) {
+			return 0;
+		}
+		return (int) $post->ID;
 	}
 
-	// -------------------------------------------------------------------------
-	// Save hooks
-	// -------------------------------------------------------------------------
-
-	/**
-	 * Fired at the very start of wp_insert_post() for updates.
-	 * We read the current modified date here before WP overwrites it.
-	 */
-	public static function capture_pre_save( int $post_id, array $data ): void {
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
-			return;
-		}
-		if ( wp_is_post_revision( $post_id ) ) {
-			return;
-		}
-
-		$existing = get_post_field( 'post_modified', $post_id );
-		if ( $existing && '0000-00-00 00:00:00' !== $existing ) {
-			self::$pre_save[ $post_id ] = [
-				'local' => $existing,
-				'gmt'   => get_post_field( 'post_modified_gmt', $post_id ),
+	/** Read the transient flags from the REST request before the post is written. */
+	public static function stash_request( $response, $handler, WP_REST_Request $request ) {
+		$post_id = self::updated_post_id( $request );
+		if ( $post_id ) {
+			// The editor only sends `meta` when the panel was touched, so a plain save has no
+			// flags — and must still be locked.
+			$meta = $request->get_param( 'meta' );
+			$meta = is_array( $meta ) ? $meta : [];
+			self::$pending[ $post_id ] = [
+				'update' => ! empty( $meta['_momentive_update_modified'] ),
+				'custom' => (string) ( $meta['_momentive_custom_modified'] ?? '' ),
 			];
 		}
+		return $response;
 	}
 
-	/**
-	 * Fired after the REST API has saved both the post and its meta.
-	 * Applies the lock (restore pre-save date) or the custom date override,
-	 * then clears the one-time flags.
-	 */
-	public static function apply_after_rest_insert(
-		WP_Post $post,
-		WP_REST_Request $request,
-		bool $creating
-	): void {
-		if ( $creating ) {
-			return;
+	/** The flags are one-shot: drop them once the REST request has finished. */
+	public static function cleanup( $response, $handler, WP_REST_Request $request ) {
+		$post_id = self::updated_post_id( $request );
+		if ( $post_id ) {
+			delete_post_meta( $post_id, '_momentive_update_modified' );
+			delete_post_meta( $post_id, '_momentive_custom_modified' );
+			unset( self::$pending[ $post_id ] );
 		}
-		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
-			return;
-		}
-
-		$post_id         = $post->ID;
-		$update_modified = (bool) get_post_meta( $post_id, '_momentive_update_modified', true );
-		$custom_modified = (string) get_post_meta( $post_id, '_momentive_custom_modified', true );
-
-		self::write_modified( $post_id, $update_modified, $custom_modified );
+		return $response;
 	}
 
-	/**
-	 * Core logic: lock the date or apply the override, then clean up.
-	 */
-	private static function write_modified(
-		int $post_id,
-		bool $update_modified,
-		string $custom_modified
-	): void {
-		global $wpdb;
+	/** Set or lock post_modified as the post row is written. */
+	public static function filter_post_data( array $data, array $postarr, array $unsanitized = [], bool $update = false ): array {
+		$post_id = (int) ( $postarr['ID'] ?? 0 );
+		if ( ! $post_id ) {
+			return $data;
+		}
+		if ( in_array( $data['post_type'] ?? '', [ 'revision', 'auto-draft' ], true ) || ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) ) {
+			return $data;
+		}
 
-		if ( $update_modified ) {
-			// Editor requested an update.
-			if ( $custom_modified ) {
-				// Write the editor-chosen specific date.
-				$ts = strtotime( $custom_modified );
-				if ( $ts ) {
-					$local = gmdate( 'Y-m-d H:i:s', $ts );
-					$gmt   = get_gmt_from_date( $local );
-					$wpdb->update(
-						$wpdb->posts,
-						[
-							'post_modified'     => $local,
-							'post_modified_gmt' => $gmt,
-						],
-						[ 'ID' => $post_id ]
-					);
-					clean_post_cache( $post_id );
-				}
+		$is_rest_save = isset( self::$pending[ $post_id ] );
+		// The block editor's follow-up meta-box save (post.php?meta-box-loader=1) or a classic editor save.
+		$action          = $_POST['action'] ?? $_REQUEST['action'] ?? ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$is_metabox_save = is_admin() && ( 'editpost' === $action || isset( $_REQUEST['meta-box-loader'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+
+		if ( ! $is_rest_save && ! $is_metabox_save ) {
+			return $data; // Programmatic / WP-CLI / quick edit saves behave as normal.
+		}
+
+		$local = '';
+		if ( $is_rest_save && self::$pending[ $post_id ]['update'] ) {
+			$custom = self::$pending[ $post_id ]['custom'];
+			$local  = $custom ? self::parse_local_date( $custom ) : current_time( 'mysql' );
+		}
+
+		if ( $local ) {
+			$data['post_modified']     = $local;
+			$data['post_modified_gmt'] = get_gmt_from_date( $local );
+		} else {
+			// Lock: keep whatever is stored.
+			$existing = get_post_field( 'post_modified', $post_id, 'raw' );
+			if ( $existing && '0000-00-00 00:00:00' !== $existing ) {
+				$data['post_modified']     = $existing;
+				$data['post_modified_gmt'] = get_post_field( 'post_modified_gmt', $post_id, 'raw' );
 			}
-			// If no custom date, WP already set modified to "now" — correct.
-
-		} elseif ( isset( self::$pre_save[ $post_id ] ) ) {
-			// Lock: restore the pre-save modified date.
-			$wpdb->update(
-				$wpdb->posts,
-				[
-					'post_modified'     => self::$pre_save[ $post_id ]['local'],
-					'post_modified_gmt' => self::$pre_save[ $post_id ]['gmt'],
-				],
-				[ 'ID' => $post_id ]
-			);
-			clean_post_cache( $post_id );
 		}
 
-		// Clear one-time flags and static store.
-		delete_post_meta( $post_id, '_momentive_update_modified' );
-		delete_post_meta( $post_id, '_momentive_custom_modified' );
-		unset( self::$pre_save[ $post_id ] );
+		self::$intended[ $post_id ] = [
+			'local' => $data['post_modified'],
+			'gmt'   => $data['post_modified_gmt'],
+		];
+		return $data;
 	}
 
-	// -------------------------------------------------------------------------
-	// Editor assets
-	// -------------------------------------------------------------------------
+	/**
+	 * Safety net: if anything later in this request bumped post_modified again, put it back.
+	 */
+	public static function enforce_at_shutdown(): void {
+		global $wpdb;
+		foreach ( self::$intended as $post_id => $want ) {
+			$have = $wpdb->get_var( $wpdb->prepare( "SELECT post_modified FROM {$wpdb->posts} WHERE ID = %d", $post_id ) );
+			if ( $have && $have !== $want['local'] ) {
+				$wpdb->update(
+					$wpdb->posts,
+					[ 'post_modified' => $want['local'], 'post_modified_gmt' => $want['gmt'] ],
+					[ 'ID' => $post_id ]
+				);
+				clean_post_cache( $post_id );
+			}
+		}
+	}
+
+	/** Parse a date string (site-local if it has no offset) into 'Y-m-d H:i:s' in the site timezone. */
+	private static function parse_local_date( string $str ): string {
+		try {
+			$dt = new DateTime( $str, wp_timezone() );
+			$dt->setTimezone( wp_timezone() );
+			return $dt->format( 'Y-m-d H:i:s' );
+		} catch ( Exception $e ) {
+			return '';
+		}
+	}
 
 	public static function enqueue_editor_assets(): void {
 		$file = get_template_directory() . '/assets/js/last-modified-editor.js';
 		if ( ! file_exists( $file ) ) {
 			return;
 		}
-
 		wp_enqueue_script(
 			'momentive-last-modified-editor',
 			get_template_directory_uri() . '/assets/js/last-modified-editor.js',
-			[
-				'wp-plugins',
-				'wp-edit-post',
-				'wp-element',
-				'wp-components',
-				'wp-data',
-				'wp-i18n',
-			],
+			[ 'wp-plugins', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-i18n' ],
 			filemtime( $file ),
 			true
 		);
 
-		// Push the panel to the top of the Document sidebar by applying a
-		// negative flex order.  The sidebar panels live in a flex column, and
-		// PluginDocumentSettingPanel forwards className to the panel's root node.
+		// Keep the panel above "Layout tools", and put its icon before the title.
 		wp_add_inline_style(
 			'wp-edit-post',
 			'.momentive-last-modified-panel { order: -1; }

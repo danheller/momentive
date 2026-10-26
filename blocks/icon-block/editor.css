@@ -58,6 +58,7 @@
 
 .editor-styles-wrapper .svg-icon.shape-circle::before,
 .editor-styles-wrapper .svg-icon.shape-square::before,
+.editor-styles-wrapper .svg-icon.shape-squircle::before,
 .editor-styles-wrapper .svg-icon.shape-tilted-square::before {
 	content: '';
 	position: absolute;
@@ -68,28 +69,41 @@
 .editor-styles-wrapper .svg-icon.shape-circle::before        { border-radius: 50%;                            }
 .editor-styles-wrapper .svg-icon.shape-square::before        { border-radius: 0.5rem;                         }
 .editor-styles-wrapper .svg-icon.shape-tilted-square::before { border-radius: 0.75rem; transform: rotate(-22deg); }
+.editor-styles-wrapper .svg-icon.shape-squircle::before      { border-radius: 0.5rem; }
+
+@supports (corner-shape: squircle) {
+	.editor-styles-wrapper .svg-icon.shape-squircle::before {
+		border-radius: 1.5rem;
+		corner-shape: squircle;
+	}
+}
 
 
 /* ── Background color modifiers ───────────────────────────────────────────── */
 
 .editor-styles-wrapper .svg-icon.shape-circle.bg-light::before,
 .editor-styles-wrapper .svg-icon.shape-square.bg-light::before,
+.editor-styles-wrapper .svg-icon.shape-squircle.bg-light::before,
 .editor-styles-wrapper .svg-icon.shape-tilted-square.bg-light::before      { background-color: var(--light-accent-color);      }
 
 .editor-styles-wrapper .svg-icon.shape-circle.bg-extralight::before,
 .editor-styles-wrapper .svg-icon.shape-square.bg-extralight::before,
+.editor-styles-wrapper .svg-icon.shape-squircle.bg-extralight::before,
 .editor-styles-wrapper .svg-icon.shape-tilted-square.bg-extralight::before { background-color: var(--extralight-accent-color); }
 
 .editor-styles-wrapper .svg-icon.shape-circle.bg-white::before,
 .editor-styles-wrapper .svg-icon.shape-square.bg-white::before,
+.editor-styles-wrapper .svg-icon.shape-squircle.bg-white::before,
 .editor-styles-wrapper .svg-icon.shape-tilted-square.bg-white::before      { background-color: #ffffff;                        }
 
 .editor-styles-wrapper .svg-icon.shape-circle.bg-accent::before,
 .editor-styles-wrapper .svg-icon.shape-square.bg-accent::before,
+.editor-styles-wrapper .svg-icon.shape-squircle.bg-accent::before,
 .editor-styles-wrapper .svg-icon.shape-tilted-square.bg-accent::before     { background-color: var(--accent-color);            }
 
 .editor-styles-wrapper .svg-icon.shape-circle.bg-dark::before,
 .editor-styles-wrapper .svg-icon.shape-square.bg-dark::before,
+.editor-styles-wrapper .svg-icon.shape-squircle.bg-dark::before,
 .editor-styles-wrapper .svg-icon.shape-tilted-square.bg-dark::before       { background-color: var(--dark-brand-color);        }
 
 .editor-styles-wrapper .svg-icon.shape-none.bg-light      { background-color: var(--light-accent-color);      }

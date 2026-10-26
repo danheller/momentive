@@ -1,0 +1,48 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/graphic-overlay",
+	"title": "Graphic Overlay",
+	"category": "momentive",
+	"icon": "align-pull-right",
+	"description": "A card, pill or bare photo that floats over a Layered Graphic. Put any blocks inside it: text, images, icons, a meter. Padding, colours, border radius and shadow use the standard block controls.",
+	"parent": [ "momentive/layered-graphic" ],
+	"attributes": {
+		"anchorX":     { "type": "string",  "enum": [ "left", "right" ],  "default": "right" },
+		"anchorY":     { "type": "string",  "enum": [ "top", "bottom" ],  "default": "bottom" },
+		"offsetX":     { "type": "number",  "default": 0 },
+		"offsetY":     { "type": "number",  "default": 10 },
+		"width":       { "type": "integer", "default": 40 },
+		"depth":       { "type": "integer", "default": -30 },
+		"enter":       { "type": "string",  "enum": [ "none", "fade-up", "fade-left", "fade-right" ], "default": "fade-up" },
+		"delay":       { "type": "integer", "default": 0 },
+		"variant":     { "type": "string",  "enum": [ "card", "pill", "photo" ], "default": "card" },
+		"decorative":  { "type": "boolean", "default": true }
+	},
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"color": {
+			"background": true,
+			"text": true,
+			"__experimentalDefaultControls": { "background": true }
+		},
+		"spacing": {
+			"padding": true,
+			"__experimentalDefaultControls": { "padding": true }
+		},
+		"border": {
+			"radius": true,
+			"color": true,
+			"width": true,
+			"style": true,
+			"__experimentalDefaultControls": { "radius": true }
+		},
+		"shadow": true
+	},
+	"usesContext": [],
+	"editorScript": "momentive-layered-graphic-editor",
+	"editorStyle": "momentive-layered-graphic-editor",
+	"style": "momentive-layered-graphic",
+	"render": "file:./render.php"
+}

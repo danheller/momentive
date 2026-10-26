@@ -8,7 +8,7 @@ add_action( 'init', function () {
 		'momentive-resource-filters-editor',
 		get_template_directory_uri() . '/blocks/resource-filters/editor.js',
 		array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-i18n' ),
-		wp_get_theme()->get( 'Version' ),
+		filemtime( get_template_directory() . '/blocks/resource-filters/editor.js' ),
 		true
 	);
 
@@ -16,7 +16,7 @@ add_action( 'init', function () {
 		'momentive-resource-filters',
 		get_template_directory_uri() . '/blocks/resource-filters/filters.js',
 		array( 'site-utils' ),
-		wp_get_theme()->get( 'Version' ),
+		filemtime( get_template_directory() . '/blocks/resource-filters/filters.js' ),
 		true
 	);
 
@@ -24,7 +24,7 @@ add_action( 'init', function () {
 		'momentive-resource-filters',
 		get_template_directory_uri() . '/blocks/resource-filters/filters.css',
 		array(),
-		wp_get_theme()->get( 'Version' )
+		filemtime( get_template_directory() . '/blocks/resource-filters/filters.css' )
 	);
 
 	register_block_type(
@@ -192,6 +192,11 @@ function momentive_resource_filters_render( array $attributes, string $content )
 	// Defaults to 'post' so the blog archive works without configuration.
 	$default_post_type = sanitize_key( $attributes['defaultPostType'] ?? 'post' );
 
+	// Default sort field: 'date' (published) or 'modified' (last updated).
+	$default_orderby = in_array( $attributes['defaultOrderby'] ?? 'date', [ 'date', 'modified', 'webinar_date' ], true )
+		? $attributes['defaultOrderby']
+		: 'date';
+
 	// Archive auto-detect: on a CPT archive, if the block was left at the bare
 	// 'post' default, target the archive's own post type instead — so dropping
 	// the filter bar on a Case Studies / Webinars / etc. archive "just works"
@@ -214,7 +219,7 @@ function momentive_resource_filters_render( array $attributes, string $content )
 	
 	if ( $show_categories ) {
 		$categories = [];
-		$solutions_parent = get_term_by( 'slug', 'solutions', 'category' );
+		$solutions_parent = momentive_get_scope_parent_term();
 	
 		// Post types whose categories are scoped under the 'solutions' parent term.
 		$solution_scoped_post_types = [ 'faq', 'testimonials' ];
@@ -252,13 +257,22 @@ function momentive_resource_filters_render( array $attributes, string $content )
 		} else {
 			// For post types with their own flat category structure (e.g. press-article),
 			// just return categories actually used by posts of this type.
+			//
+			// Resource Center mode (Type filter shown) spans every resource post
+			// type, so the Topic list must too — otherwise a category used only
+			// by case studies/webinars/etc. (e.g. a new "Community") could never
+			// appear, even though the filter can query those types.
+			$topic_post_types = ( $show_post_types && function_exists( 'momentive_get_resource_post_types' ) )
+				? momentive_get_resource_post_types()
+				: $default_post_type;
+
 			$posts_of_type = get_posts( [
-				'post_type'      => $default_post_type,
+				'post_type'      => $topic_post_types,
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
 				'post_status'    => 'publish',
 			] );
-	
+
 			if ( ! empty( $posts_of_type ) ) {
 				$categories = get_terms( [
 					'taxonomy'   => 'category',
@@ -270,6 +284,30 @@ function momentive_resource_filters_render( array $attributes, string $content )
 				] );
 				if ( is_wp_error( $categories ) ) $categories = [];
 			}
+		}
+
+		// Audience categories pinned to the end of the Topic list, in this order,
+		// instead of sorting alphabetically with the solution topics. Slugs are
+		// filterable; a slug with no matching (non-empty) category is skipped.
+		$trailing_slugs = apply_filters( 'momentive_resource_filter_trailing_topics', [ 'nonprofits', 'associations' ] );
+		if ( ! empty( $categories ) && ! empty( $trailing_slugs ) ) {
+			$by_slug  = [];
+			$leading  = [];
+			foreach ( $categories as $cat ) {
+				if ( in_array( $cat->slug, $trailing_slugs, true ) ) {
+					$by_slug[ $cat->slug ] = $cat;
+				} else {
+					$leading[] = $cat;
+				}
+			}
+			$trailing = [];
+			foreach ( $trailing_slugs as $slug ) {
+				if ( isset( $by_slug[ $slug ] ) ) {
+					$trailing[] = $by_slug[ $slug ];
+				}
+			}
+			$categories = array_merge( $leading, $trailing );
+error_log( 'trailing: ' . wp_json_encode( wp_list_pluck( $categories, 'slug' ) ) );
 		}
 	}
 
@@ -287,6 +325,8 @@ function momentive_resource_filters_render( array $attributes, string $content )
 	<div
 		class="resource-filter-bar"
 		data-default-post-type="<?php echo esc_attr( $default_post_type ); ?>"
+		data-visibility-context="<?php echo $show_post_types ? 'resource-center' : 'archive'; ?>"
+		data-default-orderby="<?php echo esc_attr( in_array( $attributes['defaultOrderby'] ?? 'date', [ 'date', 'modified', 'webinar_date' ], true ) ? $attributes['defaultOrderby'] : 'date' ); ?>"
 		<?php if ( $custom_tax_json ) : ?>
 		data-custom-taxonomies="<?php echo esc_attr( $custom_tax_json ); ?>"
 		<?php endif; ?>
@@ -419,29 +459,28 @@ function momentive_resource_filters_render( array $attributes, string $content )
 				>
 			</div>
 			<?php endif; ?>
-
-			<div class="is-style-button is-style-outline">
-				<button class="filter-reset" type="button" hidden>
-					Remove filters
-				</button>
-			</div>
 			
 			<?php if ( $show_sort ) : ?>
 			<div class="filter-sort-wrapper">
 				<svg viewBox="0 0 53.994804 62" id="up-and-down-arrows" version="1.1" width="53.994804" height="62" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg"><defs id="defs1" /><path d="m 0.65740253,46.27 c -0.82,0.74 -0.88,2 -0.14,2.82 l 11.06000047,12.25 0.03,0.03 c 0.06,0.06 0.12,0.12 0.19,0.17 0.04,0.03 0.08,0.07 0.12,0.1 0.07,0.05 0.15,0.09 0.23,0.14 0.04,0.02 0.07,0.04 0.11,0.06 0.1,0.04 0.2,0.07 0.31,0.1 0.03,0.01 0.05,0.02 0.08,0.02 0.13,0.03 0.27,0.04 0.41,0.04 0.14,0 0.28,-0.02 0.41,-0.04 0.03,-0.01 0.05,-0.02 0.08,-0.02 0.1,-0.03 0.21,-0.06 0.31,-0.1 0.04,-0.02 0.07,-0.04 0.11,-0.06 0.08,-0.04 0.16,-0.08 0.23,-0.14 0.04,-0.03 0.08,-0.06 0.12,-0.1 0.07,-0.05 0.13,-0.11 0.19,-0.17 l 0.03,-0.03 11.06,-12.25 c 0.74,-0.82 0.68,-2.08 -0.14,-2.82 -0.82,-0.74 -2.09,-0.68 -2.82,0.14 l -7.57,8.39 V 16 c 0,-1.1 -0.9,-2 -2,-2 -1.1,0 -2,0.9 -2,2 V 54.8 L 3.4974025,46.41 c -0.75,-0.82 -2.02,-0.88 -2.83999997,-0.14 z M 40.937403,48 c 1.1,0 2,-0.9 2,-2 V 7.2 l 7.57,8.39 c 0.39,0.44 0.94,0.66 1.49,0.66 0.48,0 0.96,-0.17 1.34,-0.52 0.82,-0.74 0.88,-2 0.14,-2.82 l -11.05,-12.25 -0.03,-0.03 c -0.08,-0.09 -0.17,-0.16 -0.27,-0.24 -0.01,0 -0.01,-0.01 -0.02,-0.01 -0.33,-0.24 -0.73,-0.38 -1.17,-0.38 -0.44,0 -0.84,0.14 -1.17,0.38 -0.01,0 -0.01,0.01 -0.02,0.01 -0.1,0.07 -0.19,0.15 -0.27,0.24 l -0.03,0.03 -11.05,12.25 c -0.74,0.82 -0.68,2.08 0.14,2.82 0.82,0.74 2.08,0.67 2.82,-0.14 l 7.57,-8.39 V 46 c 0.01,1.1 0.91,2 2.01,2 z" id="path1" /></svg>
 				<select class="filter-sort" aria-label="Sort results">
 					<option value="">Sort by</option>
-					<option value="date-desc">Latest</option>
-					<option value="date-asc">Oldest</option>
+					<option value="<?php echo esc_attr( $default_orderby ); ?>-desc">Latest</option>
+					<option value="<?php echo esc_attr( $default_orderby ); ?>-asc">Oldest</option>
 					<option value="title-asc">Title A–Z</option>
 					<option value="title-desc">Title Z–A</option>
 				</select>
 			</div>
 			<?php endif; ?>
+
 		</div>
 
 		<div class="filter-active-tags" aria-live="polite" aria-label="Active filters"></div>
-
+		<div class="is-style-button is-style-outline clear-filters">
+			<button class="filter-reset" type="button" hidden>
+				Remove filters
+			</button>
+		</div>
 	</div>
 	<?php
 	return ob_get_clean();

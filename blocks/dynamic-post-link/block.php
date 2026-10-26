@@ -67,7 +67,7 @@ function momentive_dynamic_post_link_query( string $post_type, string $filter ):
 			] ];
 			$args['meta_query'] = [ [
 				'key'     => 'webinar_date',
-				'value'   => gmdate( 'Ymd' ),
+				'value'   => wp_date( 'Ymd' ), // site timezone, not UTC
 				'compare' => '>=',
 				'type'    => 'DATE',
 			] ];

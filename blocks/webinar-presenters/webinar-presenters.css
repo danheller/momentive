@@ -12,6 +12,11 @@
 	margin-bottom: var(--wp--preset--spacing--large);
 }
 
+.momentive-webinar-presenters.layout-one-column, .momentive-webinar-presenters:has(.momentive-webinar-presenters__grid > .momentive-webinar-presenters__card:last-child:nth-child(-n+1)) {
+	max-width: 30rem;
+}
+
+
 .momentive-webinar-presenters__heading {
 	text-align: center;
 	margin-bottom: var(--wp--preset--spacing--small);
@@ -23,6 +28,7 @@
 	gap: var(--wp--preset--spacing--medium);
 	justify-content: center;
 }
+
 
 /* ── Cards ─────────────────────────────────────────────────── */
 
@@ -55,6 +61,7 @@
 	border-radius: 50%;
 	object-fit: cover;
 	display: block;
+	background: var(--extralight-accent-color);
 }
 
 /* ── Text ──────────────────────────────────────────────────── */

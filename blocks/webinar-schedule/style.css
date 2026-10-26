@@ -27,7 +27,7 @@
 }
 
 .story-card .webinar-schedule {
-	margin: auto 0 0;
+	margin: .75rem 0 0;
 	flex-direction: column;
 	align-items: start;
 	width: 100%;
@@ -35,4 +35,8 @@
 
 .story-card .webinar-schedule + .meta {
 	margin-top: 0;
+}
+
+.story-card:has(.webinar-schedule) .is-style-eyebrow {
+	display: none;
 }

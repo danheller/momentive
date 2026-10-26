@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GiveSmart hero — full-bleed evidence strip exploration</title>
+<style>
+@font-face{font-family:Figtree;src:url(assets/fonts/Figtree-Variable.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{
+  --primary:#68419E; --light:#DBD1E8; --extralight:#EDE8F3; --superlight:#F6F4F9;
+  --secondary:#f26522; --dark:#1D122C; --brand:#AC96CA; --violet:#7B61FF; --muted:#5b5268;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--dark);background:#fff;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+
+.note{background:#0e0817;color:#fff;font-size:13px;padding:8px 16px;display:flex;gap:6px 18px;justify-content:center;align-items:center;flex-wrap:wrap;text-align:center}
+.note b{color:var(--brand)}
+.grp{display:inline-flex;gap:4px;align-items:center}
+.grp span{opacity:.7;margin-right:4px}
+.note button{font:inherit;font-weight:700;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:99px;padding:2px 12px;cursor:pointer}
+.note button[aria-pressed=true]{background:#fff;color:var(--dark)}
+
+/* ---------- Hero ---------- */
+.hero{--bg:linear-gradient(170deg,#1D122C 0%,#2c1a47 50%,#4a2a78 100%);--g1:rgba(123,97,255,.5);--g2:rgba(242,101,34,.2);
+  position:relative;overflow:hidden;background:var(--bg);color:#fff;padding:84px 0 56px;text-align:center}
+.hero[data-theme=vivid]{--bg:linear-gradient(170deg,#3a2a8f 0%,#5a3fd0 45%,#7B61FF 100%);--g1:rgba(255,255,255,.28);--g2:rgba(242,101,34,.35)}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+.hero:before{width:900px;height:620px;left:50%;top:-260px;translate:-50% 0;background:radial-gradient(closest-side,var(--g1),transparent)}
+.hero:after{width:700px;height:420px;left:50%;bottom:-120px;translate:-50% 0;background:radial-gradient(closest-side,var(--g2),transparent)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.13) 1.2px,transparent 1.3px);background-size:28px 28px;
+  mask-image:radial-gradient(ellipse 60% 60% at 50% 40%,#000,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 60% 60% at 50% 40%,#000,transparent 80%)}
+.hero > *{position:relative;z-index:1}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#d8c9f5}
+.eyebrow[hidden]{display:none}
+h1{font-size:clamp(44px,7.4vw,92px);line-height:1;letter-spacing:-.035em;font-weight:800;margin:20px auto 24px;max-width:13em;text-wrap:balance}
+h1 .grad{background:linear-gradient(100deg,#c8b2f5 5%,#fff 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#c8b2f5}
+.hero[data-theme=vivid] h1 .grad{background:linear-gradient(100deg,#ffd9c2 5%,#fff 95%);-webkit-background-clip:text;background-clip:text}
+.lede{font-size:clamp(17px,1.5vw,21px);color:#e4daf3;max-width:36em;margin:0 auto;text-wrap:balance}
+.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:32px 0 0}
+.btn{display:inline-flex;border-radius:999px;padding:15px 30px;font-weight:600;font-size:16px;border:2px solid transparent;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--secondary);color:#fff;box-shadow:0 12px 28px -10px rgba(242,101,34,.85)}
+.btn-ghost{border-color:rgba(255,255,255,.6);color:#fff}
+
+.badge{display:inline-flex;align-items:center;gap:.7em;margin-top:24px;padding:.4em 1.1em .4em .4em;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);
+  font-size:15px;font-weight:600;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s,border-color .2s,transform .2s}
+.badge:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);transform:translateY(-1px)}
+.badge:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.badge[hidden]{display:none}
+.badge .tag{background:#fff;color:var(--primary);font-size:.72em;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border-radius:99px;padding:.35em .9em}
+.badge .tag[hidden]{display:none}
+.badge b{font-weight:800}
+.badge .arr{transition:transform .2s}.badge:hover .arr{transform:translateX(3px)}
+.badge:has(.tag[hidden]){padding-left:1.1em}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#pricing{scroll-margin-top:24px}
+
+/* ---------- Evidence strip: runs edge to edge, tiles clipped at both sides ---------- */
+.strip{font-size:clamp(8px,.9vw,15px);margin-top:32px;display:flex;justify-content:center;overflow:hidden;padding:1.5em 0 2.5em;
+  mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.track{display:flex;flex:none}
+.set{display:flex;flex:none;gap:1.8em;align-items:flex-end;padding-right:1.8em}
+.set.clone{display:none}
+.strip.slide{justify-content:flex-start}
+.strip.slide .set.clone{display:flex}
+.strip.slide .track{animation:slide 80s linear infinite}
+.strip.slide:hover .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+.tile{position:relative;flex:none;border-radius:1.5em;overflow:hidden;background:#fff;color:var(--dark);text-align:left;
+  box-shadow:0 2.4em 4em -1.6em rgba(8,3,18,.6),0 0 0 1px rgba(255,255,255,.18);
+  opacity:0;transform:translateY(3em);transition:opacity .7s ease calc(var(--i) * .12s),transform .9s cubic-bezier(.2,.7,.2,1) calc(var(--i) * .12s)}
+.in-view .tile{opacity:1;transform:none}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.tile.window{border-radius:.7em;background:transparent;box-shadow:none;overflow:visible}
+.tile.window img{display:block;width:100%;height:auto;border-radius:.7em;filter:drop-shadow(0 2.4em 3.2em rgba(8,3,18,.55))}
+
+.t-conf{width:27em;height:22em;--i:0}
+.t-gauge{width:19em;padding:1.8em 2em;--i:1;align-self:flex-start;margin-top:4em}
+.t-stats{width:25em;padding:1.9em 2.3em;--i:5;margin-bottom:1em}
+.t-win{width:42em;--i:3;align-self:center}
+.t-phone{width:28em;height:25em;--i:2}
+.t-polo{width:24em;height:22em;--i:4;align-self:flex-start;margin-top:3em}
+
+/* overlays */
+.chip{position:absolute;background:#fff;color:var(--dark);border-radius:99em;box-shadow:0 1.4em 2.6em -1em rgba(8,3,18,.5);font-size:1.45em;font-weight:700;display:flex;align-items:center;gap:.6em;padding:.55em 1em .55em .6em}
+.chip .av{width:1.9em;height:1.9em;border-radius:50%;background:linear-gradient(135deg,var(--secondary),#f7a073);display:grid;place-items:center;color:#fff;font-size:.62em;font-weight:800}
+.chip em{font-style:normal;color:var(--primary);font-weight:800}
+.chip.live{left:1.2em;bottom:1.4em}
+.chip.live i{width:.55em;height:.55em;border-radius:50%;background:#1FB75A;box-shadow:0 0 0 .3em rgba(31,183,90,.25)}
+.chip.toast{right:1.2em;bottom:1.4em;padding-right:1.1em;font-weight:600}
+.mini{position:absolute;left:auto;right:1em;width:15.5em;bottom:1em;background:#fff;border-radius:1.1em;padding:.8em 1.1em;box-shadow:0 1.4em 2.6em -1em rgba(8,3,18,.5);text-align:center}
+.mini .amt{font-size:1.7em;font-weight:800;letter-spacing:-.02em;color:var(--primary);line-height:1.1;font-variant-numeric:tabular-nums}
+.mini .lab{font-size:1em;color:var(--muted)}
+.mini .bar{height:.6em;border-radius:99em;background:var(--extralight);margin:.5em 0 0;overflow:hidden}
+.mini .bar i{display:block;height:100%;width:0;border-radius:99em;background:linear-gradient(90deg,var(--primary),var(--violet));transition:width 1.6s cubic-bezier(.2,.7,.2,1) 1.2s}
+.in-view .mini .bar i{width:65%}
+
+/* gauge */
+.gauge h4{font-size:1.45em;font-weight:700;text-align:center}
+.gauge svg{display:block;width:100%;height:auto;overflow:visible;margin-top:.4em}
+.needle{transform-box:view-box;transform-origin:100px 100px;transform:rotate(-90deg);transition:transform 1.8s cubic-bezier(.2,.9,.25,1.05) 1.3s}
+.in-view .needle{transform:rotate(var(--a))}
+.gauge .val{font-size:2.3em;font-weight:800;letter-spacing:-.02em;text-align:center;margin-top:-1.45em;position:relative;line-height:1;font-variant-numeric:tabular-nums}
+.stats h4{font-size:1.6em;font-weight:800;margin-bottom:.4em}
+.stats .r{display:flex;justify-content:space-between;gap:1em;font-size:1.3em;padding:.55em 0;border-top:1px solid var(--extralight)}
+.stats .r b{font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+
+/* ---------- Trust row (still) ---------- */
+.trust{margin-top:8px}
+.trust .lab{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#d8c9f5}
+.logos{display:flex;gap:18px 44px;flex-wrap:wrap;justify-content:center;margin-top:16px;font-weight:800;letter-spacing:-.02em;font-size:20px;color:rgba(255,255,255,.6)}
+
+@media (prefers-reduced-motion:reduce){
+  .tile{opacity:1;transform:none;transition:none}.needle{transform:rotate(var(--a));transition:none}.mini .bar i{width:65%;transition:none}
+  .strip.slide .track{animation:none}
+}
+@media (max-width:800px){
+  .hero{padding:56px 0 40px}
+  .strip{font-size:11px;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;mask-image:none;-webkit-mask-image:none;margin-top:28px;padding-left:20px}
+  .tile{scroll-snap-align:center}
+  .strip.slide .track{animation:none}.strip.slide .set.clone{display:none}
+}
+.pricing{padding:72px 0;background:#fff;color:var(--dark);text-align:left}
+.pricing .eyebrow{color:var(--violet)}
+.pricing h2{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.025em;margin:10px 0 12px}
+.pricing .intro{color:var(--muted);max-width:40em}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:32px}
+.plan{border:1px solid var(--extralight);border-radius:20px;padding:28px;background:var(--superlight)}
+.plan.pop{background:linear-gradient(160deg,#1D122C,#3b2360);color:#fff;border:0}
+.plan .flag{display:inline-block;background:var(--secondary);color:#fff;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.12em;padding:3px 12px;margin-bottom:10px}
+.plan h3{font-size:24px;margin-bottom:4px}.plan .big{font-weight:800;color:var(--primary);margin-bottom:8px}.plan.pop .big{color:#c8b2f5}
+.plan p{color:var(--muted)}.plan.pop p{color:#d8cfe6}
+@media (max-width:700px){.plans{grid-template-columns:1fr}}
+.after{padding:56px 0;background:var(--superlight);color:var(--muted);font-size:15px;text-align:left}
+.after h3{color:var(--dark);font-size:20px;margin-bottom:8px}
+.after ul{padding-left:20px;display:grid;gap:6px;max-width:60em}
+</style>
+</head>
+<body>
+<div class="note">
+  <span><b>Exploration only.</b></span>
+  <span class="grp"><span>Headline</span><button type="button" data-h="0" aria-pressed="true">A</button><button type="button" data-h="1" aria-pressed="false">B</button><button type="button" data-h="2" aria-pressed="false">C</button></span>
+  <span class="grp"><span>Strip</span><button type="button" id="m-still" aria-pressed="false">Still</button><button type="button" id="m-slide" aria-pressed="true">Slide</button></span>
+  <span class="grp"><span>Badge</span><button type="button" data-b="0" aria-pressed="true">A</button><button type="button" data-b="1" aria-pressed="false">B</button><button type="button" data-b="2" aria-pressed="false">None</button></span>
+  <span class="grp"><span>Theme</span><button type="button" id="t-dark" aria-pressed="true">Dark</button><button type="button" id="t-vivid" aria-pressed="false">Vivid</button></span>
+</div>
+
+<header class="hero" id="hero" data-theme="dark">
+  <div class="dots"></div>
+  <div class="wrap">
+    <div class="eyebrow" id="eyebrow">Fundraising software + donor management</div>
+    <h1 id="h1">Raise more. <span class="grad">Manage less.</span></h1>
+    <p class="lede">Run campaigns, online donations, peer-to-peer fundraisers, events, and auctions, and manage every donor relationship, all with tools designed to work together.</p>
+    <div class="ctas"><a class="btn btn-primary" href="#">Request a Demo</a><a class="btn btn-ghost" href="#">See GiveSmart in Action</a></div>
+    <a class="badge" id="badge" href="#pricing"><span class="tag" id="badge-tag">New</span><span id="badge-text">Pay as you raise. <b>$0</b> to get started</span><span class="arr" aria-hidden="true">→</span></a>
+  </div>
+
+  <div class="strip" id="strip" aria-label="GiveSmart product highlights">
+    <div class="track">
+      <div class="set" id="set">
+        <div class="tile photo t-conf">
+          <img src="assets/images/conference-check-in.webp" alt="" loading="lazy">
+          <div class="chip live"><i></i>Live Events <em data-count="178">0</em></div>
+        </div>
+
+        <div class="tile t-gauge gauge">
+            <h4>Donor Revenue Retention</h4>
+            <svg viewBox="0 0 200 112" aria-hidden="true">
+              <path d="M20.0 100.0A80 80 0 0 1 75.3 23.9" fill="none" stroke="#ef5b55" stroke-width="22"/>
+              <path d="M75.3 23.9A80 80 0 0 1 124.7 23.9" fill="none" stroke="#ecd548" stroke-width="22"/>
+              <path d="M124.7 23.9A80 80 0 0 1 180.0 100.0" fill="none" stroke="#63c667" stroke-width="22"/>
+              <g class="needle" style="--a:32.4deg"><path d="M100 28 L91 46 L109 46 Z" fill="#1D122C"/></g>
+            </svg>
+            <div class="val"><span data-count="68">0</span>%</div>
+        </div>
+
+        <div class="tile photo t-phone">
+          <img src="assets/images/woman-smiling-at-her-phone.webp" alt="" loading="lazy">
+          <div class="chip toast"><span class="av">MS</span><span><b>Maria S.</b> gave <em>$250</em></span></div>
+        </div>
+
+        <div class="tile window t-win">
+          <img src="assets/images/givesmart-dashboard.webp" width="1824" height="1227" alt="GiveSmart dashboard showing funds raised, donor statistics and retention gauges" loading="lazy">
+        </div>
+
+        <div class="tile photo t-polo">
+          <img src="assets/images/purple-polo.webp" alt="" loading="lazy">
+          <div class="mini">
+            <div class="amt">$<span data-count="6464.9" data-dec="2">0</span></div>
+            <div class="lab">Raised · Goal $10,000</div>
+            <div class="bar"><i></i></div>
+          </div>
+        </div>
+
+        <div class="tile t-stats stats">
+            <h4>Key Statistics</h4>
+            <div class="r"><span>Donors, last 12 months</span><b data-count="14">0</b></div>
+            <div class="r"><span>Avg. gift</span><b>$<span data-count="1943.35" data-dec="2">0</span></b></div>
+            <div class="r"><span>Avg. lifetime value</span><b>$<span data-count="18293.01" data-dec="2">0</span></b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap trust">
+    <div class="lab">$14+ billion raised for nonprofits, schools, and foundations</div>
+    <div class="logos" aria-hidden="true"><span>CalCPA</span><span>Habitat for Humanity</span><span>American College of Cardiology</span><span>Big Brothers Big Sisters</span></div>
+  </div>
+</header>
+
+<section class="pricing" id="pricing"><div class="wrap">
+  <div class="eyebrow">Flexible pricing</div>
+  <h2>Starting at $0.</h2>
+  <p class="intro">Choose a pricing model that fits your organization. GiveSmart offers two pricing models to support your fundraising needs.</p>
+  <div class="plans">
+    <div class="plan"><h3>Annual Fee Subscription</h3><div class="big">Predictable pricing for consistent fundraising.</div><p>Pay a fixed annual subscription fee with no per-transaction fees. Perfect for established organizations.</p></div>
+    <div class="plan pop"><span class="flag">MOST POPULAR</span><h3>Pay-As-You-Go</h3><div class="big">$0 to get started. Pay only as you raise.</div><p>Get started with no annual upfront subscription fee and no surprise fees.</p></div>
+  </div>
+</div></section>
+
+<section class="after"><div class="wrap">
+  <h3>Notes on this direction</h3>
+  <ul>
+    <li><b>Headline A</b> is short enough to run very large and carries a promise; the keywords move to the eyebrow. <b>B</b> keeps the SEO-literal H1 (eyebrow hides itself so nothing repeats). <b>C</b> is a rhythm-based alternative.</li>
+    <li>The strip is full-bleed and clipped at both edges, so it reads as "there's more" without being a carousel. <b>Slide</b> (the default) drifts the strip slowly; using a duplicated set that is <code>aria-hidden</code> and paused on hover; reduced-motion users never get it.</li>
+    <li>Photos and cards are the same assets and HTML overlays as the layered-graphic block, so one block can feed either layout. The strip itself is a simple flex row of tiles.</li>
+    <li>On narrow screens the strip becomes a horizontal scroll-snap row instead of shrinking the tiles to illegibility.</li>
+    <li>Logos stay still. Switch the strip to Still if you'd rather nothing on the hero compete with the headline for motion.</li>
+  </ul>
+</div></section>
+
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var hero=document.getElementById('hero'),strip=document.getElementById('strip'),set=document.getElementById('set');
+
+  // headline options
+  var H=[
+    {h:'Raise more. <span class="grad">Manage less.</span>',e:true},
+    {h:'Fundraising and <span class="grad">donor management</span> for nonprofits',e:false},
+    {h:'Every gift. Every donor. <span class="grad">One platform.</span>',e:true}
+  ];
+  var hb=[].slice.call(document.querySelectorAll('[data-h]'));
+  hb.forEach(function(b){b.onclick=function(){
+    var o=H[+b.dataset.h];document.getElementById('h1').innerHTML=o.h;document.getElementById('eyebrow').hidden=!o.e;
+    hb.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+  }});
+
+  // badge copy options
+  var B=[
+    {tag:'New',t:'Pay as you raise. <b>$0</b> to get started'},
+    {tag:'',t:'Flexible pricing starting at <b>$0</b>'},
+    null
+  ];
+  var bb=[].slice.call(document.querySelectorAll('[data-b]'));
+  bb.forEach(function(b){b.onclick=function(){
+    var o=B[+b.dataset.b],el=document.getElementById('badge'),tg=document.getElementById('badge-tag');
+    el.hidden=!o;
+    if(o){document.getElementById('badge-text').innerHTML=o.t;tg.hidden=!o.tag;tg.textContent=o.tag||''}
+    bb.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+  }});
+
+  // theme
+  function theme(t){hero.dataset.theme=t;['dark','vivid'].forEach(function(k){document.getElementById('t-'+k).setAttribute('aria-pressed',k===t)})}
+  document.getElementById('t-dark').onclick=function(){theme('dark')};
+  document.getElementById('t-vivid').onclick=function(){theme('vivid')};
+
+  // still / slide (slide uses an aria-hidden clone of the set for a seamless loop)
+  var clone=set.cloneNode(true);clone.removeAttribute('id');clone.className='set clone';clone.setAttribute('aria-hidden','true');
+  clone.querySelectorAll('img').forEach(function(i){i.loading='eager'});
+  set.parentNode.appendChild(clone);
+  function motion(m){
+    strip.classList.toggle('slide',m==='slide'&&!reduce);
+    document.getElementById('m-still').setAttribute('aria-pressed',m==='still');
+    document.getElementById('m-slide').setAttribute('aria-pressed',m==='slide');
+  }
+  motion('slide');
+  document.getElementById('m-still').onclick=function(){motion('still')};
+  document.getElementById('m-slide').onclick=function(){motion('slide')};
+
+  // reveal + count-up (once)
+  function fmt(n,d){return n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+  function countUp(el,delay){
+    var end=parseFloat(el.dataset.count),d=parseInt(el.dataset.dec||0,10);
+    if(reduce){el.textContent=fmt(end,d);return}
+    setTimeout(function(){var t0=performance.now(),dur=1800;
+      (function tick(t){var k=Math.min((t-t0)/dur,1),e=1-Math.pow(1-k,3);el.textContent=fmt(end*e,d);if(k<1)requestAnimationFrame(tick)})(t0)},delay);
+  }
+  function check(){
+    if(strip.classList.contains('in-view'))return;
+    var r=strip.getBoundingClientRect(),vh=innerHeight||document.documentElement.clientHeight;
+    if(r.top<vh*.9&&r.bottom>vh*.1){
+      strip.classList.add('in-view');
+      set.querySelectorAll('[data-count]').forEach(function(el){countUp(el,900)});
+      clone.querySelectorAll('[data-count]').forEach(function(el){el.textContent=fmt(parseFloat(el.dataset.count),parseInt(el.dataset.dec||0,10))});
+    }
+  }
+  addEventListener('scroll',check,{passive:true});addEventListener('resize',check);check();setTimeout(check,150);
+})();
+</script>
+</body>
+</html>

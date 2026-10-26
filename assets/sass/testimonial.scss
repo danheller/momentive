@@ -263,7 +263,7 @@
 			.splide__arrows {
 				bottom: auto;
 				top: 50%;
-				left: calc(50vw - (var(--wp--style--global--content-size)/2));
+				left: calc(50% - (var(--wp--style--global--content-size)/2));
 				width: var(--wp--style--global--content-size);
 				transform: none;
 				.splide__arrow--next { 

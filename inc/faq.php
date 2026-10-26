@@ -68,15 +68,7 @@ add_action( 'init', 'momentive_faq_setup' );
  * The ACF field should be named "faq_solution" and use the taxonomy field
  * type pointing at "category".
  */
-add_filter( 'acf/fields/taxonomy/query/name=faq_solution', function( $args ) {
-	$parent = get_term_by( 'slug', 'solutions', 'category' );
-	if ( $parent ) {
-		$args['parent']  = $parent->term_id;
-		$args['orderby'] = 'name';
-		$args['order']   = 'ASC';
-	}
-	return $args;
-} );
+add_filter( 'acf/fields/taxonomy/query/name=faq_solution', 'momentive_scope_category_picker_args' );
 
 
 /**

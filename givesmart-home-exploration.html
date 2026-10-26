@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GiveSmart homepage hero — exploration</title>
+<style>
+@font-face{font-family:Figtree;src:url(assets/fonts/Figtree-Variable.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{
+  /* Same slugs/values as config/profiles/givesmart.theme.json */
+  --primary:#68419E; --light:#DBD1E8; --extralight:#EDE8F3; --superlight:#F6F4F9;
+  --secondary:#f26522; --dark:#1D122C; --brand:#AC96CA; --violet:#7B61FF; --neutral:#f5f5f7;
+  --ink:#1D122C; --muted:#5b5268;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#fff;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.note{background:var(--dark);color:#fff;font-size:13px;text-align:center;padding:8px 16px}
+.note b{color:var(--brand)}
+
+/* Buttons (orange CTAs stay) */
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:14px 26px;font-weight:600;font-size:16px;border:2px solid transparent;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--secondary);color:#fff;box-shadow:0 8px 20px -8px rgba(242,101,34,.7)}
+.btn-ghost{border-color:var(--secondary);color:var(--secondary);background:#fff}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--extralight) 0%,#fff 100%);padding:72px 0 0}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
+.hero:before{width:560px;height:560px;top:-220px;left:-160px;background:radial-gradient(circle,rgba(123,97,255,.38),transparent 65%)}
+.hero:after{width:620px;height:620px;top:-120px;right:-200px;background:radial-gradient(circle,rgba(172,150,202,.55),transparent 65%)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(104,65,158,.16) 1.2px,transparent 1.3px);background-size:26px 26px;mask-image:radial-gradient(ellipse 70% 60% at 70% 40%,#000,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 70% 40%,#000,transparent 75%)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.02fr 1fr;gap:40px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--light);border-radius:999px;padding:6px 14px 6px 8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+.pill i{display:block;width:8px;height:8px;border-radius:50%;background:var(--secondary);box-shadow:0 0 0 4px rgba(242,101,34,.18)}
+h1{font-size:clamp(40px,5.2vw,66px);line-height:1.04;letter-spacing:-.025em;font-weight:800;margin:22px 0 20px}
+h1 .grad{background:linear-gradient(100deg,var(--primary) 10%,var(--violet) 90%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--primary)}
+.lede{font-size:19px;color:var(--muted);max-width:34em}
+.ctas{display:flex;gap:14px;flex-wrap:wrap;margin:30px 0 26px}
+.tagline{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--muted)}
+.tagline strong{font-size:28px;font-weight:800;color:var(--primary);letter-spacing:-.02em}
+
+/* Product collage (CSS-drawn stand-ins for real screenshots) */
+.stage{position:relative;height:520px}
+.card{position:absolute;background:#fff;border-radius:18px;box-shadow:0 30px 60px -24px rgba(29,18,44,.35),0 0 0 1px rgba(104,65,158,.08)}
+.dash{left:4%;top:20px;width:86%;padding:0;overflow:hidden}
+.dash .bar{display:flex;gap:6px;padding:12px 14px;background:var(--superlight);border-bottom:1px solid var(--extralight)}
+.dash .bar i{width:9px;height:9px;border-radius:50%;background:var(--light)}
+.dash .body{padding:20px}
+.dash h4{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.dash .big{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.dash .big small{font-size:14px;color:var(--muted);font-weight:600}
+.meter{height:10px;border-radius:99px;background:var(--extralight);margin:12px 0 18px;overflow:hidden}
+.meter span{display:block;height:100%;width:78%;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--violet))}
+.rows{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:10px;font-size:13px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--light);flex:none}
+.row b{font-weight:600}.row span{margin-left:auto;color:var(--primary);font-weight:700}
+.donate{right:0;top:230px;width:56%;padding:20px;transform:rotate(1.5deg)}
+.donate h5{font-size:15px;margin-bottom:12px}
+.amts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.amts div{border:1.5px solid var(--light);border-radius:10px;padding:8px 0;text-align:center;font-weight:700;font-size:14px}
+.amts .on{background:var(--primary);border-color:var(--primary);color:#fff}
+.donate .go{background:var(--secondary);color:#fff;border-radius:999px;text-align:center;padding:11px;font-weight:700;font-size:14px}
+.bid{left:0;top:300px;width:46%;padding:16px;transform:rotate(-2deg)}
+.bid small{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--violet)}
+.bid .item{display:flex;gap:12px;align-items:center;margin-top:10px}
+.bid .img{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--primary))}
+.bid b{display:block;font-size:14px}.bid .price{font-size:20px;font-weight:800;color:var(--primary)}
+.bid .live{margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:#E9F8EF;color:#167A3E;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+.bid .live i{width:7px;height:7px;border-radius:50%;background:#1FB75A}
+.toast{right:6%;top:0;padding:10px 14px;display:flex;gap:10px;align-items:center;font-size:13px;border-radius:99px}
+.toast .av{width:24px;height:24px;background:var(--secondary)}
+.float{animation:bob 7s ease-in-out infinite}.float.b{animation-delay:-2.3s}.float.c{animation-delay:-4.6s}
+@keyframes bob{50%{translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.float{animation:none}}
+
+/* Proof ribbon, attached to the hero instead of a separate section */
+.ribbon{position:relative;z-index:2;margin-top:28px;background:#fff;border:1px solid var(--extralight);border-radius:20px 20px 0 0;border-bottom:0;box-shadow:0 -20px 50px -30px rgba(104,65,158,.35);padding:22px 28px;display:flex;align-items:center;gap:32px}
+.ribbon .lab{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);max-width:12em;flex:none}
+.logos{display:flex;gap:34px;align-items:center;flex:1;justify-content:space-between;opacity:.55;font-weight:800;letter-spacing:-.02em;color:var(--primary);font-size:20px;overflow:hidden}
+
+/* ---------- BENTO (replaces the zig-zag) ---------- */
+.sec{padding:96px 0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--violet)}
+h2{font-size:clamp(30px,3.6vw,46px);line-height:1.1;letter-spacing:-.02em;font-weight:800;margin:12px 0 14px}
+.sec .intro{max-width:44em;color:var(--muted);font-size:18px}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:44px}
+.tile{position:relative;overflow:hidden;border-radius:24px;padding:30px;background:var(--superlight);border:1px solid var(--extralight);min-height:300px;display:flex;flex-direction:column;justify-content:space-between}
+.tile .prob{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tile h3{font-size:26px;line-height:1.15;letter-spacing:-.015em;margin:8px 0 10px}
+.tile p{color:var(--muted);max-width:30em}
+.tile a{margin-top:16px;font-weight:700;color:var(--primary);display:inline-block}
+.t1{grid-column:span 4;background:linear-gradient(135deg,var(--dark),#3b2360);color:#fff;border:0}
+.t1 .prob{color:var(--brand)}.t1 p{color:#d8cfe6}.t1 a{color:#fff}
+.t2{grid-column:span 2}.t3{grid-column:span 2}
+.t4{grid-column:span 4;background:linear-gradient(135deg,var(--extralight),#fff)}
+.vis{position:absolute;right:-10px;bottom:-10px;opacity:.95}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600}
+.t4 .chips span{background:#fff;border-color:var(--light);color:var(--primary)}
+.t1 .copy,.t4 .copy{max-width:52%}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px}
+.bars i{width:22px;border-radius:8px 8px 0 0;background:linear-gradient(var(--violet),var(--primary))}
+.ring{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--secondary) 0 62%,var(--light) 0);display:grid;place-items:center}
+.ring:after{content:"62%";width:88px;height:88px;border-radius:50%;background:var(--superlight);display:grid;place-items:center;font-weight:800;color:var(--primary)}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr}.stage{height:480px}
+  .ribbon{flex-direction:column;align-items:flex-start;gap:14px}.logos{gap:18px;flex-wrap:wrap}
+  .t1,.t2,.t3,.t4{grid-column:span 6}.t1 .copy,.t4 .copy{max-width:none}.vis{display:none}
+}
+</style>
+</head>
+<body>
+<div class="note"><b>Exploration only.</b> Same palette, type and buttons as the GiveSmart profile; different composition. Product visuals are CSS stand-ins for real screenshots.</div>
+
+<header class="hero">
+  <div class="dots"></div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="pill"><i></i>Fundraising software</span>
+        <h1>Fundraising Software and <span class="grad">Donor Management</span> for Nonprofits</h1>
+        <p class="lede">Raise more with less manual work. Run campaigns, online donations, peer-to-peer fundraisers, events, and auctions, and manage donor relationships, all with tools designed to work together.</p>
+        <div class="ctas"><a class="btn btn-primary" href="#">Request a Demo</a><a class="btn btn-ghost" href="#">See GiveSmart in Action</a></div>
+        <div class="tagline"><strong>$14B+</strong><span>raised for nonprofits, schools,<br>and foundations</span></div>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <div class="card toast float c"><span class="av"></span><span><b>Maria S.</b> just gave <b style="color:var(--primary)">$250</b></span></div>
+        <div class="card dash float">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="body">
+            <h4>Spring Gala campaign</h4>
+            <div class="big">$84,200 <small>of $108,000</small></div>
+            <div class="meter"><span></span></div>
+            <div class="rows">
+              <div class="row"><span class="av"></span><b>Online gifts</b><span>$41,300</span></div>
+              <div class="row"><span class="av"></span><b>Peer-to-peer</b><span>$22,750</span></div>
+              <div class="row"><span class="av"></span><b>Silent auction</b><span>$20,150</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card donate float b">
+          <h5>Make a donation</h5>
+          <div class="amts"><div>$25</div><div class="on">$100</div><div>$250</div></div>
+          <div class="go">Donate</div>
+        </div>
+        <div class="card bid float c">
+          <small>Mobile bidding</small>
+          <div class="item"><span class="img"></span><div><b>Weekend getaway</b><span class="price">$475</span></div></div>
+          <span class="live"><i></i>Live bidding</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ribbon">
+      <div class="lab">Trusted by 8,000+ nonprofits and schools</div>
+      <div class="logos"><span>CalGIVE</span><span>Rotary</span><span>● Bokka</span><span>MicroFinance</span><span>AT&amp;T</span><span>YMCA</span></div>
+    </div>
+  </div>
+</header>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="eyebrow">Problem → Solution</div>
+    <h2>Raise more money with less manual work</h2>
+    <p class="intro">When donor information, campaigns, events, auctions, and payments live in different places, your team spends its time on manual work instead of raising money. GiveSmart connects the tools you need so more of your effort goes toward funds raised.</p>
+
+    <div class="bento">
+      <article class="tile t1">
+        <div class="copy">
+          <div class="prob">Every campaign requires another set of tools</div>
+          <h3>Manage fundraising campaigns in one place.</h3>
+          <p>Online campaigns, recurring giving, peer-to-peer, Giving Tuesday, and text-to-give from one connected platform.</p>
+          <a href="#">Explore online fundraising →</a>
+        </div>
+        <div class="vis"><div class="chips" style="width:300px;margin:0 30px 34px 0;justify-content:flex-end"><span>Recurring giving</span><span>Peer-to-peer</span><span>Text-to-give</span><span>Giving Tuesday</span><span>Donation pages</span></div></div>
+      </article>
+
+      <article class="tile t2">
+        <div>
+          <div class="prob">Donor data is scattered</div>
+          <h3>Bring donor information together.</h3>
+          <p>Search records, see giving history, and know who to ask, and when.</p>
+        </div>
+        <div class="bars" style="margin-top:18px"><i style="height:40%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:85%"></i><i style="height:70%"></i><i style="height:100%"></i></div>
+      </article>
+
+      <article class="tile t3">
+        <div>
+          <div class="prob">Momentum slows between events</div>
+          <h3>Keep fundraising going year-round.</h3>
+          <p>Unlimited campaigns, so you don’t depend on a single night each year.</p>
+        </div>
+        <div class="ring" style="margin-top:18px"></div>
+      </article>
+
+      <article class="tile t4">
+        <div class="copy">
+          <div class="prob">Events take too much time to coordinate</div>
+          <h3>Simplify event fundraising.</h3>
+          <p>Ticketing, seating, auctions, mobile bidding, check-in, and checkout in one place, so event night is for raising money.</p>
+          <a href="#">Explore event software →</a>
+        </div>
+        <div class="vis"><div class="chips" style="width:300px;margin:0 30px 34px 0;justify-content:flex-end"><span>Ticketing</span><span>Seating</span><span>Silent auction</span><span>Mobile bidding</span><span>Check-in</span><span>Checkout</span></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+</body>
+</html>

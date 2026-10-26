@@ -141,15 +141,7 @@ add_action( 'init', function() {
 // Scopes any ACF taxonomy field named `infographic_solution` to the Solutions
 // children. The native multi-select category panel handles the general case.
 
-add_filter( 'acf/fields/taxonomy/query/name=infographic_solution', function( array $args ): array {
-	$parent = get_term_by( 'slug', 'solutions', 'category' );
-	if ( $parent ) {
-		$args['parent']  = $parent->term_id;
-		$args['orderby'] = 'name';
-		$args['order']   = 'ASC';
-	}
-	return $args;
-} );
+add_filter( 'acf/fields/taxonomy/query/name=infographic_solution', 'momentive_scope_category_picker_args' );
 
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -59,12 +59,14 @@ add_filter( 'momentive_announcement_bar_args', function ( array $args ) : array 
 function momentive_announcement_bar_is_enabled() : bool {
 	if ( ! function_exists( 'get_field' ) ) return true;
 
-	// true_false field: returns 1 (on), 0 (off), or false (never saved → default on).
-	$value = get_field( 'announcement_bar_enabled', 'option' );
+	// true_false field: ACF's formatted value is boolean false for BOTH "off" and
+	// "never saved", so read the raw stored value instead (format_value = false):
+	// '0' = explicitly off; '1' = on; null/'' = never saved → default on.
+	$value = get_field( 'announcement_bar_enabled', 'option', false );
 	if ( $value === 0 || $value === '0' ) return false;
 
 	// Scheduling: ACF date_picker fields return 'Ymd' strings (e.g. '20260101'), or ''.
-	$today      = gmdate( 'Ymd' );
+	$today      = wp_date( 'Ymd' ); // site timezone, not UTC
 	$start_date = get_field( 'announcement_bar_start_date', 'option' );
 	$end_date   = get_field( 'announcement_bar_end_date',   'option' );
 

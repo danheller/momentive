@@ -11,6 +11,7 @@
 	},
 	"attributes": {
 		"defaultPostType": { "type": "string",  "default": "post"  },
+		"defaultOrderby":  { "type": "string",  "default": "date"  },
 		"showCategories":  { "type": "boolean", "default": true    },
 		"showPostTypes":   { "type": "boolean", "default": false   },
 		"showSearch":      { "type": "boolean", "default": false   },

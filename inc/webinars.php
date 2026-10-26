@@ -66,6 +66,42 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Resolves the timezone a webinar's stored date/times are expressed in.
+ *
+ * Reads the free-text webinar_timezone field ("ET", "EDT", "Eastern", "CT",
+ * "Pacific Time", an IANA id, …) and maps it to a DateTimeZone. US zones use
+ * IANA ids so DST is handled automatically ("ET" is correct year-round).
+ * Falls back to the site timezone when blank or unrecognized.
+ *
+ * @param int $post_id
+ * @return DateTimeZone
+ */
+function momentive_webinar_timezone( int $post_id ): DateTimeZone {
+	$raw = strtolower( trim( (string) get_field( 'webinar_timezone', $post_id ) ) );
+
+	if ( $raw !== '' ) {
+		$map = [
+			'et' => 'America/New_York', 'est' => 'America/New_York', 'edt' => 'America/New_York', 'eastern' => 'America/New_York',
+			'ct' => 'America/Chicago',  'cst' => 'America/Chicago',  'cdt' => 'America/Chicago',  'central' => 'America/Chicago',
+			'mt' => 'America/Denver',   'mst' => 'America/Denver',   'mdt' => 'America/Denver',   'mountain' => 'America/Denver',
+			'pt' => 'America/Los_Angeles', 'pst' => 'America/Los_Angeles', 'pdt' => 'America/Los_Angeles', 'pacific' => 'America/Los_Angeles',
+		];
+		// First word/token match ("Eastern Time", "ET (UTC-5)", "EDT").
+		$token = preg_split( '/[^a-z_\/]+/', $raw )[0] ?? '';
+		if ( isset( $map[ $token ] ) ) {
+			return new DateTimeZone( $map[ $token ] );
+		}
+		try {
+			return new DateTimeZone( trim( (string) get_field( 'webinar_timezone', $post_id ) ) ); // IANA id.
+		} catch ( \Exception $e ) {
+			// fall through
+		}
+	}
+
+	return wp_timezone();
+}
+
+/**
  * Returns 'upcoming' or 'on-demand' for a given webinar post.
  *
  * Logic:
@@ -74,8 +110,8 @@
  *   3. If neither produces a valid timestamp, fall back to the stored
  *      webinar_type field value so manual overrides still work.
  *
- * The timezone field is advisory only (displayed to users); all stored dates
- * are assumed to be in the site's configured timezone (Settings → General).
+ * Stored dates/times are interpreted in the webinar_timezone field's zone
+ * (see momentive_webinar_timezone()), falling back to the site timezone.
  *
  * @param int $post_id
  * @return string 'upcoming'|'on-demand'
@@ -89,31 +125,19 @@ function momentive_webinar_status( int $post_id ): string {
 	$base_ts  = $date_raw ? strtotime( $date_raw ) : 0;
 
 	if ( $base_ts ) {
-		// Combine the base date with the end time. The time picker returns
-		// 12-hour format (e.g. "1:00 pm"), so parse it accordingly.
-		$time_end = get_field( 'webinar_time_end', $post_id ); // e.g. "1:00 pm"
+		// Build the end moment in the EVENT's timezone. WordPress sets PHP's
+		// default timezone to UTC, so mktime()/date() would read "1:45 pm" as
+		// 1:45 pm UTC (= 9:45 am ET) and flip the event to on-demand hours early.
+		$tz       = momentive_webinar_timezone( $post_id );
+		$ymd      = date( 'Y-m-d', $base_ts ); // $base_ts is UTC midnight of the stored date; date() in UTC is safe.
+		$time_end = get_field( 'webinar_time_end', $post_id ); // e.g. "1:45 pm"
 		$parsed   = $time_end ? DateTime::createFromFormat( 'g:i a', $time_end ) : false;
-		if ( $parsed ) {
-			$h = (int) $parsed->format( 'G' ); // 0–23
-			$m = (int) $parsed->format( 'i' );
-			// $base_ts already points to midnight of the relevant day.
-			// Replace its time component with the end hour/minute.
-			$midnight = mktime( 0, 0, 0,
-				(int) date( 'n', $base_ts ),
-				(int) date( 'j', $base_ts ),
-				(int) date( 'Y', $base_ts )
-			);
-			$event_end_ts = $midnight + ( $h * 3600 ) + ( $m * 60 );
-		} else {
-			// No end time: treat the whole end-date day as the boundary.
-			$event_end_ts = mktime( 23, 59, 59,
-				(int) date( 'n', $base_ts ),
-				(int) date( 'j', $base_ts ),
-				(int) date( 'Y', $base_ts )
-			);
-		}
 
-		return ( time() >= $event_end_ts ) ? 'on-demand' : 'upcoming';
+		$clock = $parsed ? $parsed->format( 'H:i:s' ) : '23:59:59'; // No end time: whole end-date day.
+		$end   = DateTime::createFromFormat( 'Y-m-d H:i:s', "$ymd $clock", $tz );
+		if ( $end ) {
+			return ( time() >= $end->getTimestamp() ) ? 'on-demand' : 'upcoming';
+		}
 	}
 
 	// No date data available — trust the stored field.
@@ -182,13 +206,7 @@ add_action( 'wp_enqueue_scripts', function() {
 			wp_enqueue_style( 'momentive-series' );
 			wp_enqueue_script( 'momentive-series' );
 
-			// Handwritten font for the scribble annotation.
-			wp_enqueue_style(
-				'font-reenie-beanie',
-				'https://fonts.googleapis.com/css2?family=Reenie+Beanie&display=swap',
-				[],
-				null
-			);
+			// Handwritten "Reenie Beanie" font is self-hosted via @font-face in series.scss.
 		}
 	}
 	if ( is_singular( 'webinar' ) || is_post_type_archive( 'webinar' ) || is_page( 'resources' ) ) {
@@ -580,17 +598,13 @@ function momentive_resolve_webinar_form( $post_id ) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Order webinar archives: upcoming (by soonest date) first, then on-demand.
+// Order webinar archives by webinar_date, newest first (DESC).
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// "Upcoming-first, then past" is a two-level sort:
-//   1. Group by whether the event is still upcoming (status), upcoming above.
-//   2. Within each group, order by the occurrence date.
-//
-// Because momentive_webinar_status() is computed at runtime (not a stored
-// column we can ORDER BY), we can't express group-1 purely in SQL. Instead we
-// sort everything by webinar_date in SQL, then do a stable status partition in
-// PHP via the_posts. For two-digit webinar counts this is trivially cheap.
+// One plain SQL sort: furthest-out upcoming webinars on top, then on-demand
+// newest → oldest. The same ordering is exposed to the REST API as
+// `orderby=webinar_date` (below) so the resource-filters bar (filters.js)
+// matches the server-rendered first page. Undated posts sort last.
 
 add_action( 'pre_get_posts', function ( WP_Query $query ): void {
 	if ( is_admin() || ! $query->is_main_query() ) {
@@ -611,30 +625,40 @@ add_action( 'pre_get_posts', function ( WP_Query $query ): void {
 	$query->set( 'meta_type', 'CHAR' );
 	$query->set( 'orderby', array(
 		'has_date'   => 'DESC', // dated posts above undated
-		'meta_value' => 'ASC',  // soonest first within each group
+		'meta_value' => 'DESC', // newest first
 		'date'       => 'DESC',
 	) );
 } );
 
-// Partition the ordered list: upcoming (incl. series) first, on-demand after.
-// Each subgroup keeps the SQL date ordering (stable). Runs only on the
-// webinar archive main query.
-add_filter( 'the_posts', function ( array $posts, WP_Query $query ): array {
-	if ( is_admin() || ! $query->is_main_query() ) {
-		return $posts;
+// REST: allow ?orderby=webinar_date on /wp/v2/webinar (used by filters.js).
+add_filter( 'rest_webinar_collection_params', function ( array $params ): array {
+	if ( isset( $params['orderby']['enum'] ) ) {
+		$params['orderby']['enum'][] = 'webinar_date';
 	}
-	if ( ! $query->is_post_type_archive( 'webinar' ) ) {
-		return $posts;
-	}
+	return $params;
+} );
 
-	$upcoming  = array();
-	$ondemand  = array();
-	foreach ( $posts as $post ) {
-		if ( 'on-demand' === momentive_webinar_status( $post->ID ) ) {
-			$ondemand[] = $post;
-		} else {
-			$upcoming[] = $post;
-		}
+add_filter( 'rest_webinar_query', function ( array $args, WP_REST_Request $request ): array {
+	if ( 'webinar_date' !== $request->get_param( 'orderby' ) ) {
+		return $args;
 	}
-	return array_merge( $upcoming, $ondemand );
-}, 10, 2 );
+	$date_clauses = array(
+		'relation' => 'OR',
+		'has_date' => array( 'key' => 'webinar_date', 'compare' => 'EXISTS' ),
+		'no_date'  => array( 'key' => 'webinar_date', 'compare' => 'NOT EXISTS' ),
+	);
+	// Preserve any meta_query already added (e.g. archive visibility).
+	$args['meta_query'] = empty( $args['meta_query'] )
+		? $date_clauses
+		: array( 'relation' => 'AND', $args['meta_query'], $date_clauses );
+	$dir                = ( 'asc' === strtolower( (string) $request->get_param( 'order' ) ) ) ? 'ASC' : 'DESC';
+	$args['meta_key']   = 'webinar_date';
+	$args['meta_type']  = 'CHAR';
+	$args['orderby']    = array(
+		'has_date'   => 'DESC',
+		'meta_value' => $dir,
+		'date'       => 'DESC',
+	);
+	unset( $args['order'] );
+	return $args;
+}, 20, 2 );

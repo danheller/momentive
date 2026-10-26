@@ -101,15 +101,7 @@ function momentive_case_studies_setup(): void {
 // filter scopes its options. The native category panel is scoped separately
 // below. Most case studies should just use the native multi-select panel.
 
-add_filter( 'acf/fields/taxonomy/query/name=case_study_solution', function( array $args ): array {
-	$parent = get_term_by( 'slug', 'solutions', 'category' );
-	if ( $parent ) {
-		$args['parent']  = $parent->term_id;
-		$args['orderby'] = 'name';
-		$args['order']   = 'ASC';
-	}
-	return $args;
-} );
+add_filter( 'acf/fields/taxonomy/query/name=case_study_solution', 'momentive_scope_category_picker_args' );
 
 
 // ---------------------------------------------------------------------------

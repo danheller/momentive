@@ -69,7 +69,7 @@
 	 * Build a single .accordion-item element from a REST API post object.
 	 * This mirrors the server-rendered markup in block.php.
 	 */
-	function buildItemElement( post ) {
+	function buildItemElement( post, lvl = 3 ) {
 		const itemId  = 'accordion-item-' + post.id;
 		const panelId = itemId + '-panel';
 
@@ -77,14 +77,14 @@
 		item.className = 'accordion-item';
 
 		item.innerHTML =
-			'<button class="accordion-trigger" type="button" aria-expanded="false"' +
+			'<h' + lvl + ' class="accordion-heading"><button class="accordion-trigger" type="button" aria-expanded="false"' +
 			' aria-controls="' + panelId + '" id="' + itemId + '" data-init>' +
 			'<span class="accordion-question">' + ( post.title?.rendered || '' ) + '</span>' +
 			'<span class="accordion-chevron" aria-hidden="true">' +
 			'<svg viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg">' +
 			'<path d="M1.5 4L6 8L10.5 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
 			'</svg></span>' +
-			'</button>' +
+			'</button></h' + lvl + '>' +
 			'<div class="accordion-panel" id="' + panelId + '"' +
 			' role="region" aria-labelledby="' + itemId + '" hidden>' +
 			'<div class="accordion-panel-inner">' + ( post.content?.rendered || '' ) + '</div>' +

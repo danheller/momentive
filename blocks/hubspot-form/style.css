@@ -175,6 +175,10 @@
 	 * -------------------------------------------------------------------------*/
 }
 
+.wp-block-acf-hubspot-form + .wp-block-acf-hubspot-form {
+	margin-top: 1rem;
+}
+
 .hubspot-form__modal-btn {
 	width: 100%;
 }
@@ -320,6 +324,7 @@ body.hubspot-modal-open {
 	}
 
 }
+
 
 .hubspot-form__limbo-message {
 	border-radius: 1.5rem;

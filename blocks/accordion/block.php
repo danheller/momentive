@@ -57,6 +57,7 @@ function momentive_accordion_render( array $attributes, string $content ): strin
 	$query_mode   = ! empty( $attributes['queryMode'] );
 	$faq_schema   = ! empty( $attributes['faqSchema'] );
 	$extra_class  = sanitize_text_field( $attributes['className'] ?? '' );
+	$heading_lvl  = max( 2, min( 6, (int) ( $attributes['headingLevel'] ?? 3 ) ) );
 
 	// ── Static mode ──────────────────────────────────────────────────────────
 
@@ -70,7 +71,7 @@ function momentive_accordion_render( array $attributes, string $content ): strin
 			);
 		}, $attributes['items'] ?? [] );
 
-		$html = momentive_accordion_markup( $items, $style, $close_others, false, [], $open_first, $extra_class );
+		$html = momentive_accordion_markup( $items, $style, $close_others, false, [], $open_first, $extra_class, $heading_lvl );
 		if ( $faq_schema ) {
 			$html .= momentive_accordion_faq_schema( $items );
 		}
@@ -138,7 +139,7 @@ function momentive_accordion_render( array $attributes, string $content ): strin
 		'data-category' => $category_slug,
 	);
 
-	$html = momentive_accordion_markup( $items, $style, $close_others, true, $wrapper_attrs, $open_first, $extra_class );
+	$html = momentive_accordion_markup( $items, $style, $close_others, true, $wrapper_attrs, $open_first, $extra_class, $heading_lvl );
 
 	if ( $faq_schema ) {
 		$html .= momentive_accordion_faq_schema( $items );
@@ -217,10 +218,17 @@ function momentive_accordion_markup(
 	bool $query_mode = false,
 	array $wrapper_attrs = [],
 	bool $open_first = false,
-	string $extra_class = ''
+	string $extra_class = '',
+	int $heading_level = 3
 ): string {
 
 	if ( empty( $items ) ) return '';
+
+	// Each trigger <button> is wrapped in a heading (WAI-ARIA accordion pattern).
+	$heading_level = max( 2, min( 6, $heading_level ) );
+	$h             = 'h' . $heading_level;
+	// Query-mode load-more JS reads this to build matching headings.
+	$wrapper_attrs['data-heading-level'] = $heading_level;
 
 	$classes  = 'momentive-accordion';
 	$classes .= ' is-style-' . esc_attr( $style );
@@ -249,6 +257,7 @@ function momentive_accordion_markup(
 				echo ' style="--category-color:' . esc_attr( $item['solutionColor'] ) . '"';
 			}
 		?>>
+			<<?php echo $h; ?> class="accordion-heading">
 			<button
 				class="accordion-trigger"
 				type="button"
@@ -282,6 +291,7 @@ function momentive_accordion_markup(
 				</span>
 
 			</button>
+			</<?php echo $h; ?>>
 
 			<div
 				class="accordion-panel"

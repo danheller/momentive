@@ -57,33 +57,6 @@ body.solution-dark-mode {
 	// card outlines, etc.)
 	--menu-border-color: rgba(255, 255, 255, .15);
 
-	// The dark-mode gradient headline (.is-style-gradient-heading below)
-	// uses a blue that doesn't match any existing token (--accent-color is
-	// #0078FF, --light-accent-color is #C1E6F7) — it's a distinct one-off
-	// for this specific text-clip treatment, not a general brand color, so
-	// it's scoped here rather than promoted to a global :root token in
-	// momentive.scss. Confirm against the live legacy page before treating
-	// as final, same caveat as the rest of this file's starter values.
-	--gradient-heading-color: #3393FF;
-	
-	// Gradient text-clip headline. The `-webkit-linear-gradient()`/
-	// `-moz-linear-gradient()` duplicate declarations on the legacy site are
-	// dead weight, not a real fallback: those old vendor-prefixed gradient
-	// functions never supported the "to bottom right" directional syntax
-	// (they predate it, using a different corner/angle syntax entirely), so
-	// they'd have been no-ops in any browser that actually needed them.
-	// Standard unprefixed linear-gradient() alone covers every current
-	// browser. `-webkit-background-clip`/`-webkit-text-fill-color`, on the
-	// other hand, are NOT legacy cruft — background-clip:text still needs
-	// the -webkit- prefix in most engines today, so both stay. The
-	// unprefixed `background-clip: text` is added alongside as forward
-	// compat for the (currently few) engines that support it unprefixed.
-	.is-style-gradient-heading {
-		background: var(--light-color) linear-gradient(to bottom right, var(--light-color) 0%, var(--gradient-heading-color) 100%);
-		-webkit-background-clip: text;
-		background-clip: text;
-		-webkit-text-fill-color: transparent;
-	}
 
 	// "Hero Lights" — two soft glow blobs along the top-left/top-right
 	// corners, replacing a large raster background image
@@ -190,6 +163,7 @@ body.solution-dark-mode {
 
 		&:before {
 			top: 0;
+			z-index: -1;
 			height: calc(100% - .375rem);
 			background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
 			
@@ -215,6 +189,13 @@ body.solution-dark-mode {
 			position: relative;
 			z-index: 1;
 		}
+	}
+	.wp-block-navigation__responsive-container-close {
+		color: var(--light-color);
+	}
+	
+	.mobile-drawer-back {
+		color: var(--dark-color);	
 	}
 	
 	.megamenu-panels {
@@ -251,4 +232,8 @@ body.solution-dark-mode {
 	.site-footer:before, .breadcrumb-bar {
 		background: none;
 	}
+}
+
+main.site-content .breadcrumb-bar {
+	padding-top: .75rem;
 }

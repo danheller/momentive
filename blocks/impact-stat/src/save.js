@@ -18,7 +18,7 @@ export default function Save( { attributes } ) {
 		: statNumber.toString();
 
 	const blockProps = useBlockProps.save( {
-		className: 'impact-stat',
+		className: accentColor === 'transparent' ? 'impact-stat has-no-line' : 'impact-stat',
 		style: { '--accent-color': accentColor },
 		// Data attributes consumed by view.js
 		'data-stat-number': statNumber,

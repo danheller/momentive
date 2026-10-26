@@ -10,6 +10,11 @@
  *   Default: product_logo_unendorsed
  *   Add the class 'endorsed' to the block (Advanced panel) → product_logo_endorsed
  *
+ * Header variant:
+ *   Add the class 'icon-title' to the block → brand-color icon tile (product_icon
+ *   on an accent_color background) + product name as text, instead of the logo.
+ *   Falls back to the logo layout if the product has no icon.
+ *
  * Summary resolution order:
  *   1. card_summary block-level ACF field (set per block instance)
  *   2. summary post-level ACF field on the product
@@ -40,7 +45,19 @@ $style = $accent_color ? '--product:' . esc_attr( sanitize_hex_color( $accent_co
 
 // ── Logo / icon markup ────────────────────────────────────────────────────────
 
-if ( $logo && is_array( $logo ) && ! empty( $logo['url'] ) ) {
+// Icon + title variant: 'icon-title' class on the block → brand-color icon tile
+// with the product name as live text beside it. Needs a product_icon; without
+// one the card falls back to the logo layout below.
+$use_icon_title = str_contains( $block_classes, 'icon-title' ) && $icon_slug;
+
+if ( $use_icon_title ) {
+	momentive_use_icon( $icon_slug );
+	$media_html = sprintf(
+		'<div class="product-card__header"><span class="product-card__icon-tile" aria-hidden="true"><svg focusable="false"><use href="#icon-%s"></use></svg></span><h3 class="product-card__title">%s</h3></div>',
+		esc_attr( $icon_slug ),
+		esc_html( $title )
+	);
+} elseif ( $logo && is_array( $logo ) && ! empty( $logo['url'] ) ) {
 	$alt        = ! empty( $logo['alt'] ) ? $logo['alt'] : $title;
 	$width      = ! empty( $logo['width'] )  ? (int) $logo['width']  : 0;
 	$height     = ! empty( $logo['height'] ) ? (int) $logo['height'] : 0;
@@ -79,7 +96,9 @@ if ( $is_preview ) : ?>
 		<a class="product-card__link" href="<?php echo esc_url( $permalink ); ?>" aria-label="<?php echo esc_attr( $title ); ?>"></a>
 		<?php echo $media_html; ?>
 		<div class="product-card__body">
-			<h3 class="product-card__title"><?php echo esc_html( $title ); ?></h3>
+			<?php if ( ! $use_icon_title ) : ?>
+				<h3 class="product-card__title"><?php echo esc_html( $title ); ?></h3>
+			<?php endif; ?>
 			<?php if ( $summary ) : ?>
 				<p class="product-card__summary"><?php echo esc_html( $summary ); ?></p>
 			<?php endif; ?>

@@ -92,23 +92,6 @@
             "preview_size": "thumbnail"
         },
         {
-            "key": "field_6b309a0001",
-            "label": "Other",
-            "name": "",
-            "aria-label": "",
-            "type": "tab",
-            "instructions": "",
-            "required": 0,
-            "conditional_logic": 0,
-            "wrapper": {
-                "width": "",
-                "class": "",
-                "id": ""
-            },
-            "placement": "left",
-            "endpoint": 0
-        },
-        {
             "key": "field_6b309a0002",
             "label": "Hide from all archives",
             "name": "hide_from_archives",
@@ -187,5 +170,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1788372798
+    "modified": 1789357482
 }

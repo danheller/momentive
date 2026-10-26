@@ -74,12 +74,14 @@
 
 .svg-icon.shape-circle,
 .svg-icon.shape-square,
+.svg-icon.shape-squircle,
 .svg-icon.shape-tilted-square {
 	background: none; /* background goes on ::before, not the wrapper */
 }
 
 .svg-icon.shape-circle::before,
 .svg-icon.shape-square::before,
+.svg-icon.shape-squircle::before,
 .svg-icon.shape-tilted-square::before {
 	content: '';
 	position: absolute;
@@ -99,7 +101,30 @@
 	border-radius: 0.75rem;
 	transform: rotate(-22deg);
 }
+/*
+.svg-icon.shape-squircle::before {
+	border-radius: 0.5rem;
+}
 
+@supports (corner-shape: squircle) {
+	.svg-icon.shape-squircle::before {
+		border-radius: 1.5rem;
+		corner-shape: squircle;
+	}
+}
+*/
+
+.svg-icon.shape-squircle svg {
+	border-radius: 0.5rem;
+	overflow: hidden;
+}
+
+@supports (corner-shape: squircle) {
+	.svg-icon.shape-squircle svg {
+		border-radius: 1.5rem;
+		corner-shape: squircle;
+	}
+}
 
 /* ── Background color modifiers ────────────────────────────────────────────
    Applied to the ::before pseudo-element via the parent's background color
@@ -109,22 +134,27 @@
 /* Shape backgrounds (applied to ::before) */
 .svg-icon.shape-circle.bg-light::before,
 .svg-icon.shape-square.bg-light::before,
+.svg-icon.shape-squircle.bg-light::before,
 .svg-icon.shape-tilted-square.bg-light::before      { background-color: var(--light-accent-color);      }
 
 .svg-icon.shape-circle.bg-extralight::before,
 .svg-icon.shape-square.bg-extralight::before,
+.svg-icon.shape-squircle.bg-extralight::before,
 .svg-icon.shape-tilted-square.bg-extralight::before { background-color: var(--extralight-accent-color); }
 
 .svg-icon.shape-circle.bg-white::before,
 .svg-icon.shape-square.bg-white::before,
+.svg-icon.shape-squircle.bg-white::before,
 .svg-icon.shape-tilted-square.bg-white::before      { background-color: #ffffff;                        }
 
 .svg-icon.shape-circle.bg-accent::before,
 .svg-icon.shape-square.bg-accent::before,
+.svg-icon.shape-squircle.bg-accent::before,
 .svg-icon.shape-tilted-square.bg-accent::before     { background-color: var(--accent-color);            }
 
 .svg-icon.shape-circle.bg-dark::before,
 .svg-icon.shape-square.bg-dark::before,
+.svg-icon.shape-squircle.bg-dark::before,
 .svg-icon.shape-tilted-square.bg-dark::before       { background-color: var(--dark-brand-color);        }
 
 /* No-shape backgrounds (applied directly to the wrapper) */

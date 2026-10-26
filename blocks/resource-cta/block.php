@@ -49,13 +49,9 @@ echo momentive_resource_cta_html( $post_id, get_the_title( $post_id ) );
 // events' publication date is not meaningful as "when is this event".
 // This lets the wp:post-date block be removed from the Query Loop template;
 // resource-cta owns both the CTA and the date slot.
-$post_type    = get_post_type( $post_id );
-$time_sensitive = in_array( $post_type, [ 'webinar', 'product-overview', 'event' ], true );
-
-if ( ! $time_sensitive ) {
-	printf(
-		'<div class="wp-block-post-date"><time datetime="%s">%s</time></div>',
-		esc_attr( (string) get_the_date( 'c', $post_id ) ),
-		esc_html( (string) get_the_date( 'F j, Y', $post_id ) )
-	);
+if ( function_exists( 'momentive_resource_card_date_html' ) ) {
+	// Type-specific corner date: event start, on-demand webinar air date,
+	// product-overview last-modified. Same helper story-card.php and the
+	// REST card_date_html field use, so all three stay in sync.
+	echo momentive_resource_card_date_html( $post_id );
 }

@@ -81,7 +81,7 @@ $count   = $count > 0 ? $count : 3;
 // Query webinars and product overviews with a future (or today) webinar_date.
 // webinar_date is stored by ACF in Ymd format, which is lexicographically
 // sortable — string comparisons work correctly for >= and order.
-$today = gmdate( 'Ymd' );
+$today = wp_date( 'Ymd' ); // site timezone — gmdate() rolls over at ~8 pm ET and drops today's events early
 
 // Exclude the pinned featured resource if it's a webinar or product-overview —
 // it's already displayed in the Featured section immediately above this block,
@@ -151,18 +151,16 @@ $col_class  = 'upcoming-events-grid is-layout-grid columns-3 wp-block-post-templ
 			?>
 
 			<?php // ── Featured image ──────────────────────────────────────── ?>
-			<figure style="aspect-ratio:16/9;">
+			<figure>
 				<a href="<?php echo esc_url( $permalink ); ?>" tabindex="-1" aria-hidden="true">
 					<?php if ( has_post_thumbnail() ) :
 						the_post_thumbnail( 'large', [
-							'style' => 'width:100%;height:100%;object-fit:cover;',
 							'alt'   => '',
 						] );
 					else : ?>
 						<img
 							src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/default-card-image.webp' ); ?>"
-							alt="" loading="lazy"
-							style="width:100%;height:100%;object-fit:cover;">
+							alt="" loading="lazy">
 					<?php endif; ?>
 				</a>
 			</figure>
@@ -188,16 +186,19 @@ $col_class  = 'upcoming-events-grid is-layout-grid columns-3 wp-block-post-templ
 					<a href="<?php echo esc_url( $permalink ); ?>"><?php echo esc_html( $title ); ?></a>
 				</h3>
 
+				<?php
+				// ── Schedule (date / time / timezone) ───────────────────────
+				// Sits above the excerpt, matching the other cards.
+				// webinar-schedule.php reads get_the_ID() and renders nothing
+				// when webinar_date is empty or the event is already on-demand.
+				get_template_part( 'blocks/webinar-schedule/webinar-schedule' );
+				?>
+
 				<div class="wp-block-post-excerpt">
 					<p><?php echo wp_trim_words( get_the_excerpt(), 30, '…' ); ?></p>
 				</div>
 
 				<?php
-				// ── Schedule (date / time / timezone) ───────────────────────
-				// webinar-schedule.php reads get_the_ID() and renders nothing
-				// when webinar_date is empty or the event is already on-demand.
-				get_template_part( 'blocks/webinar-schedule/webinar-schedule' );
-
 				// ── Status-aware CTA ("Register now" / "Watch now") ─────────
 				// webinar-cta.php reads get_the_ID() and falls back gracefully
 				// when momentive_recording_is_available() isn't registered.

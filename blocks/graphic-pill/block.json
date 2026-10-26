@@ -1,0 +1,41 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/graphic-pill",
+	"title": "Graphic Pill",
+	"category": "momentive",
+	"icon": "button",
+	"description": "A simple floating label with an icon (for example a dollar icon and \"Donate\") over a Layered Graphic. Pick the icon from the theme icon library.",
+	"parent": [ "momentive/layered-graphic" ],
+	"attributes": {
+		"icon":       { "type": "string",  "default": "" },
+		"text":       { "type": "string",  "default": "Donate" },
+		"look":       { "type": "string",  "enum": [ "accent", "chip" ], "default": "accent" },
+		"anchorX":    { "type": "string",  "enum": [ "left", "right" ],  "default": "left" },
+		"anchorY":    { "type": "string",  "enum": [ "top", "bottom" ],  "default": "bottom" },
+		"offsetX":    { "type": "number",  "default": -4 },
+		"offsetY":    { "type": "number",  "default": 8 },
+		"depth":      { "type": "integer", "default": -45 },
+		"enter":      { "type": "string",  "enum": [ "none", "fade-up", "fade-left", "fade-right" ], "default": "fade-up" },
+		"delay":      { "type": "integer", "default": 0 },
+		"decorative": { "type": "boolean", "default": true }
+	},
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"color": { "background": true, "text": true },
+		"spacing": { "padding": true },
+		"border": {
+			"radius": true,
+			"color": true,
+			"width": true,
+			"style": true,
+			"__experimentalDefaultControls": { "radius": true }
+		},
+		"shadow": true
+	},
+	"editorScript": "momentive-layered-graphic-editor",
+	"editorStyle": "momentive-layered-graphic-editor",
+	"style": "momentive-layered-graphic",
+	"render": "file:./render.php"
+}

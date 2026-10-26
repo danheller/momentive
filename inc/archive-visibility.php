@@ -43,6 +43,46 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 /**
+ * Apply the visibility toggles to single-type filter-bar requests.
+ *
+ * resource-filters/filters.js queries core's /wp/v2/{type} endpoint when only
+ * one post type is selected, and core knows nothing about these fields — so
+ * hidden posts leaked into filtered results. The client now sends
+ * ?visibility_context=archive|resource-center; this hooks every resource
+ * type's REST query and adds the matching meta_query. Without the param
+ * (block editor, other API consumers) nothing changes.
+ *
+ *   archive          → hide_from_archives only (a CPT archive page)
+ *   resource-center  → hide_from_archives + hide_from_resource_center
+ */
+add_action( 'rest_api_init', function () {
+	if ( ! function_exists( 'momentive_get_resource_post_types' ) ) {
+		return;
+	}
+	foreach ( momentive_get_resource_post_types() as $type ) {
+		add_filter( "rest_{$type}_query", 'momentive_rest_apply_visibility', 10, 2 );
+	}
+} );
+
+function momentive_rest_apply_visibility( array $args, WP_REST_Request $request ): array {
+	$context = (string) $request->get_param( 'visibility_context' );
+	if ( 'resource-center' === $context ) {
+		$clause = momentive_resource_visibility_meta_query();
+	} elseif ( 'archive' === $context ) {
+		$clause = [
+			'relation' => 'OR',
+			[ 'key' => 'hide_from_archives', 'compare' => 'NOT EXISTS' ],
+			[ 'key' => 'hide_from_archives', 'value' => '1', 'compare' => '!=' ],
+		];
+	} else {
+		return $args;
+	}
+	$args['meta_query']   = $args['meta_query'] ?? [];
+	$args['meta_query'][] = $clause;
+	return $args;
+}
+
+/**
  * Exclude hide_from_archives posts from CPT archives and the blog index.
  *
  * Uses pre_get_posts so it applies to the main archive query. The Resource

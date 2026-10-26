@@ -1,30 +1,25 @@
 /**
  * Last Modified Date — block editor sidebar panel.
  *
- * Default: locked (modified date does NOT update on save).
- * Toggle "Update on this save" to update it — either to the current time or
- * a specific date you choose. The toggle resets automatically after each save.
+ * The date is locked by default (saving does not change it). Click "Edit" to pick a
+ * specific date/time (past dates included) or "Set to now"; the change applies to the
+ * next save only, then the panel returns to its locked state.
  */
 ( function () {
 	'use strict';
 
 	const { registerPlugin }             = wp.plugins;
-	const { PluginDocumentSettingPanel } = wp.editPost;
-	const { createElement: el, useState, useEffect, Fragment } = wp.element;
-	const { ToggleControl, DateTimePicker, Button, PanelRow }  = wp.components;
+	const PluginDocumentSettingPanel = ( wp.editor && wp.editor.PluginDocumentSettingPanel ) || wp.editPost.PluginDocumentSettingPanel;
+	const { createElement: el, useState, useEffect, useRef, Fragment } = wp.element;
+	const { DateTimePicker, Button, PanelRow } = wp.components;
 	const { useSelect, useDispatch }     = wp.data;
 	const { __ }                         = wp.i18n;
 
-	/** Format an ISO date string for display in the panel. */
-	function formatDate( iso ) {
-		if ( ! iso ) return '—';
-		const d = new Date( iso );
-		return d.toLocaleString( undefined, {
-			year:   'numeric',
-			month:  'short',
-			day:    'numeric',
-			hour:   '2-digit',
-			minute: '2-digit',
+	function formatDate( value ) {
+		if ( ! value ) return '—';
+		return new Date( value ).toLocaleString( undefined, {
+			year: 'numeric', month: 'short', day: 'numeric',
+			hour: 'numeric', minute: '2-digit',
 		} );
 	}
 
@@ -41,68 +36,34 @@
 			};
 		} );
 
-		// Local UI state — all reset after each save.
-		const [ willUpdate,     setWillUpdate     ] = useState( false );
-		const [ showDatePicker, setShowDatePicker ] = useState( false );
-		const [ customDate,     setCustomDate     ] = useState( null  );
+		// pending: null | { custom: string ('' = "now") }
+		const [ pending, setPending ]   = useState( null );
+		const [ editing, setEditing ]   = useState( false );
+		const wasSaving                 = useRef( false );
 
-		/**
-		 * After a save completes, reset all local state and clear the meta
-		 * flags in the editor's store.  The server also deletes them, so this
-		 * keeps the client in sync.
-		 */
+		// Return to the locked state once a save finishes. Local state only: the server drops
+		// the flags itself, and calling editPost() here would mark the post as changed again
+		// right after saving (triggering the "changes may not be saved" browser warning).
 		useEffect( () => {
-			if ( ! isSaving ) {
-				setWillUpdate( false );
-				setShowDatePicker( false );
-				setCustomDate( null );
-				editPost( {
-					meta: {
-						_momentive_update_modified: false,
-						_momentive_custom_modified: '',
-					},
-				} );
+			if ( wasSaving.current && ! isSaving ) {
+				setPending( null );
+				setEditing( false );
 			}
+			wasSaving.current = isSaving;
 		}, [ isSaving ] );
 
-		// Don't show panel on a brand-new unsaved post.
 		if ( isNew ) return null;
 
-		// ---- event handlers ----
-
-		function handleToggle( checked ) {
-			setWillUpdate( checked );
-			if ( ! checked ) {
-				setShowDatePicker( false );
-				setCustomDate( null );
-			}
-			editPost( {
-				meta: {
-					_momentive_update_modified: checked,
-					_momentive_custom_modified: '',
-				},
-			} );
+		function apply( custom ) {
+			setPending( { custom } );
+			editPost( { meta: { _momentive_update_modified: true, _momentive_custom_modified: custom } } );
 		}
 
-		function handleShowPicker() {
-			const now = new Date().toISOString();
-			setShowDatePicker( true );
-			setCustomDate( now );
-			editPost( { meta: { _momentive_custom_modified: now } } );
+		function clear() {
+			setPending( null );
+			setEditing( false );
+			editPost( { meta: { _momentive_update_modified: false, _momentive_custom_modified: '' } } );
 		}
-
-		function handleDateChange( newDate ) {
-			setCustomDate( newDate || null );
-			editPost( { meta: { _momentive_custom_modified: newDate || '' } } );
-		}
-
-		function handleCancelPicker() {
-			setShowDatePicker( false );
-			setCustomDate( null );
-			editPost( { meta: { _momentive_custom_modified: '' } } );
-		}
-
-		// ---- render ----
 
 		return el(
 			PluginDocumentSettingPanel,
@@ -113,52 +74,41 @@
 				icon:      'calendar-alt',
 			},
 
-			// Current stored modified date
 			el( PanelRow, null,
 				el( 'p', { style: { margin: 0, fontSize: '13px' } },
-					el( 'strong', null, __( 'Current: ' ) ),
-					formatDate( postModified )
+					el( 'strong', null, __( 'Current: ' ) ), formatDate( postModified ),
+					el( 'br' ),
+					el( 'span', { style: { color: '#757575' } },
+						__( 'Locked — saving won\'t change it.' ) )
 				)
 			),
 
-			// Toggle: update on this save?
-			el( PanelRow, null,
-				el( ToggleControl, {
-					label:    __( 'Update on this save' ),
-					help:     willUpdate
-						? __( 'Modified date will be updated when you save.' )
-						: __( 'Modified date is locked — won\'t change on save.' ),
-					checked:  willUpdate,
-					onChange: handleToggle,
-				} )
-			),
-
-			// When update is ON and no picker shown: show "will set to X" + change link
-			willUpdate && ! showDatePicker && el( PanelRow, null,
-				el( 'div', { style: { fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
-					el( 'span', null,
-						__( 'Will set to: ' ),
-						el( 'strong', null, customDate ? formatDate( customDate ) : __( 'now' ) )
-					),
-					el( Button, { variant: 'link', onClick: handleShowPicker },
-						__( 'Set specific date' )
-					)
+			pending && el( PanelRow, null,
+				el( 'p', { style: { margin: 0, fontSize: '13px' } },
+					el( 'strong', null, __( 'Will save as: ' ) ),
+					pending.custom ? formatDate( pending.custom ) : __( 'the time of saving' )
 				)
 			),
 
-			// Date picker
-			willUpdate && showDatePicker && el( Fragment, null,
+			! editing && el( PanelRow, null,
+				el( Button, { variant: 'secondary', onClick: () => {
+					setEditing( true );
+					if ( ! pending ) apply( postModified );
+				} }, pending ? __( 'Change date' ) : __( 'Unlock & edit date' ) ),
+				pending && el( Button, { variant: 'link', isDestructive: true, onClick: clear }, __( 'Cancel' ) )
+			),
+
+			editing && el( Fragment, null,
 				el( DateTimePicker, {
-					currentDate: customDate || new Date().toISOString(),
-					onChange:    handleDateChange,
+					currentDate: ( pending && pending.custom ) || postModified || undefined,
+					onChange:    ( value ) => apply( value || '' ),
 					is12Hour:    true,
 				} ),
 				el( PanelRow, null,
-					el( Button, {
-						variant:       'link',
-						isDestructive: true,
-						onClick:       handleCancelPicker,
-					}, __( 'Use current time instead' ) )
+					el( Button, { variant: 'secondary', onClick: () => { apply( '' ); setEditing( false ); } },
+						__( 'Set to now' ) ),
+					el( Button, { variant: 'primary', onClick: () => setEditing( false ) }, __( 'OK' ) ),
+					el( Button, { variant: 'link', isDestructive: true, onClick: clear }, __( 'Cancel' ) )
 				)
 			)
 		);

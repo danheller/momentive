@@ -31,6 +31,9 @@ import {
  * come up as needing consolidation, so there's no theme.json entry to point
  * them at yet.
  */
+const NO_LINE = 'transparent';
+const NO_LINE_LABEL = 'No line';
+
 const ACCENT_COLORS = [
 	{ name: __( 'Orange', 'momentive' ),      color: '#E8611A' },
 	{ name: __( 'Purple', 'momentive' ),      color: 'var(--wp--preset--color--purple)' },
@@ -38,6 +41,10 @@ const ACCENT_COLORS = [
 	{ name: __( 'Blue', 'momentive' ),        color: '#3B82F6' },
 	{ name: __( 'Rose', 'momentive' ),        color: 'var(--wp--preset--color--rose)' },
 	{ name: __( 'Brand Blue', 'momentive' ),  color: 'var(--wp--preset--color--brand)' },
+	// "No line" — sentinel value; save.js/edit.js add `has-no-line` when this is
+	// selected, which hides the border. The swatch is drawn white with a
+	// diagonal slash via editor.scss (matched on aria-label).
+	{ name: NO_LINE_LABEL,                    color: NO_LINE },
 ];
 
 export default function Edit( { attributes, setAttributes } ) {
@@ -52,7 +59,7 @@ export default function Edit( { attributes, setAttributes } ) {
 	} = attributes;
 
 	const blockProps = useBlockProps( {
-		className: 'impact-stat',
+		className: accentColor === NO_LINE ? 'impact-stat has-no-line' : 'impact-stat',
 		style: { '--accent-color': accentColor },
 	} );
 

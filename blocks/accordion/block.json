@@ -32,6 +32,8 @@
 		"queryPostsPerPage": { "type": "number",  "default": 9    },
 		"queryCategory":     { "type": "string",  "default": ""   },
 
-		"faqSchema":         { "type": "boolean", "default": false }
+		"faqSchema":         { "type": "boolean", "default": false },
+
+		"headingLevel":      { "type": "number",  "default": 3     }
 	}
 }

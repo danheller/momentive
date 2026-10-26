@@ -26,6 +26,18 @@
 			.replace( /^-+|-+$/g, '' );
 	}
 
+	function makeIcon( iconSlug ) {
+		var icon = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
+		icon.setAttribute( 'aria-hidden', 'true' );
+		icon.setAttribute( 'focusable', 'false' );
+		icon.classList.add( 'momentive-tabs__icon' );
+		var use = document.createElementNS( 'http://www.w3.org/2000/svg', 'use' );
+		use.setAttributeNS( 'http://www.w3.org/1999/xlink', 'href', '#icon-' + iconSlug );
+		use.setAttribute( 'href', '#icon-' + iconSlug );
+		icon.appendChild( use );
+		return icon;
+	}
+
 	function initTabs( container ) {
 		var panels = Array.prototype.slice.call(
 			container.querySelectorAll( ':scope > .momentive-tab-panel' )
@@ -67,15 +79,15 @@
 			btn.setAttribute( 'data-panel-index', String( i ) );
 
 			if ( iconSlug ) {
-				var icon = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
-				icon.setAttribute( 'aria-hidden', 'true' );
-				icon.setAttribute( 'focusable', 'false' );
-				icon.classList.add( 'momentive-tabs__icon' );
-				var use = document.createElementNS( 'http://www.w3.org/2000/svg', 'use' );
-				use.setAttributeNS( 'http://www.w3.org/1999/xlink', 'href', '#icon-' + iconSlug );
-				use.setAttribute( 'href', '#icon-' + iconSlug );
-				icon.appendChild( use );
-				btn.appendChild( icon );
+				btn.appendChild( makeIcon( iconSlug ) );
+			}
+
+			// Per-tab accent: the nav is a sibling of the panels, so a panel's
+			// own `--accent-color` override can't cascade to its tab button.
+			// Read the panel's resolved value and mirror it onto the button.
+			var panelAccent = getComputedStyle( panel ).getPropertyValue( '--accent-color' ).trim();
+			if ( panelAccent ) {
+				btn.style.setProperty( '--tab-accent', panelAccent );
 			}
 
 			var labelSpan = document.createElement( 'span' );
@@ -89,6 +101,33 @@
 		container.insertBefore( nav, container.firstChild );
 
 		// ------------------------------------------------------------------
+		// Minimal style: on mobile the tab bar collapses into a select.
+		// Built always (cheap), shown/hidden purely by CSS media query.
+		// ------------------------------------------------------------------
+		var select = null;
+		var selectWrap = null;
+		var selectIcon = null;
+
+		if ( container.classList.contains( 'is-style-minimal' ) ) {
+			selectWrap = document.createElement( 'div' );
+			selectWrap.className = 'momentive-tabs__select-wrap';
+
+			select = document.createElement( 'select' );
+			select.className = 'momentive-tabs__select';
+			select.setAttribute( 'aria-label', 'Choose a section' );
+
+			panels.forEach( function ( panel, i ) {
+				var opt = document.createElement( 'option' );
+				opt.value = String( i );
+				opt.textContent = panel.getAttribute( 'data-label' ) || ( 'Tab ' + ( i + 1 ) );
+				select.appendChild( opt );
+			} );
+
+			selectWrap.appendChild( select );
+			container.insertBefore( selectWrap, nav.nextSibling );
+		}
+
+		// ------------------------------------------------------------------
 		// Activate a tab by index
 		// ------------------------------------------------------------------
 		function activate( index, pushHash ) {
@@ -99,6 +138,24 @@
 				tab.classList.toggle( 'is-active', isActive );
 				panels[ i ].hidden = ! isActive;
 			} );
+
+			if ( select ) {
+				select.value = String( index );
+
+				// Swap the icon beside the select to match the active tab.
+				if ( selectIcon ) { selectWrap.removeChild( selectIcon ); selectIcon = null; }
+				var slug = panels[ index ].getAttribute( 'data-icon' ) || '';
+				if ( slug ) {
+					selectIcon = makeIcon( slug );
+					selectWrap.insertBefore( selectIcon, select );
+				}
+				var accent = tabs[ index ].style.getPropertyValue( '--tab-accent' );
+				if ( accent ) {
+					selectWrap.style.setProperty( '--tab-accent', accent );
+				} else {
+					selectWrap.style.removeProperty( '--tab-accent' );
+				}
+			}
 
 			if ( pushHash ) {
 				var label = panels[ index ].getAttribute( 'data-label' ) || '';
@@ -134,6 +191,12 @@
 			activate( next, true );
 			tabs[ next ].focus();
 		} );
+
+		if ( select ) {
+			select.addEventListener( 'change', function () {
+				activate( parseInt( select.value, 10 ), true );
+			} );
+		}
 
 		// Click handler
 		tabs.forEach( function ( tab, i ) {

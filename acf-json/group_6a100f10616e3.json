@@ -43,6 +43,26 @@
                 "id": ""
             },
             "return_format": "array"
+        },
+        {
+            "key": "field_6b1c0de5a001",
+            "label": "Short Label",
+            "name": "short_label",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Compact name for admin list tables, e.g. “AMS”, “LMS”, “Event”. Leave blank to use the full category name.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": 20,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
         }
     ],
     "location": [

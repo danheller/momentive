@@ -1,0 +1,24 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/resource-series",
+	"title": "In This Series",
+	"category": "momentive",
+	"icon": "list-view",
+	"description": "Numbered list linking to the other resources in this post's Series (webinars, research, guides, etc.). Renders nothing if the post isn't in a series with at least two items. Assign the Series and each item's order in the post sidebar.",
+	"keywords": [ "series", "related", "resources", "webinar", "report" ],
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	},
+	"style": "momentive-resource-series",
+	"supports": {
+		"anchor": true,
+		"align": false,
+		"html": false,
+		"jsx": false,
+		"spacing": {
+			"margin": true
+		}
+	}
+}

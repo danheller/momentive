@@ -107,12 +107,27 @@
 			}
 		} )();
 
+		// Default sort field ('date' or 'modified'), set by the block's
+		// defaultOrderby attribute. Accordion mode always uses menu_order.
+		// 'webinar_date' is only understood by /wp/v2/webinar (inc/webinars.php);
+		// the multi-type route falls back to 'date' (see multiParams below).
+		const defaultOrderby = [ 'modified', 'webinar_date' ].includes( bar.dataset.defaultOrderby )
+			? bar.dataset.defaultOrderby
+			: 'date';
+
+		// Which date the cards display: the last-updated date when the block
+		// defaults to modified sorting, otherwise the published date. Shown as
+		// a bare date; the label is screen-reader-only for semantics.
+		const showModified = defaultOrderby === 'modified';
+		const srDateLabel  = showModified ? '<span class="screen-reader-text">Last updated: </span>' : '';
+		const dateField    = obj => ( showModified && obj.modified ) ? obj.modified : obj.date;
+
 		const state = {
 			categories:      [],
 			postTypes:       [],
 			customTaxFilters: Object.fromEntries( customTaxonomies.map( t => [ t.slug, [] ] ) ),
 			search:          '',
-			orderby:         isAccordion ? 'menu_order' : 'date',
+			orderby:         isAccordion ? 'menu_order' : defaultOrderby,
 			order:           isAccordion ? 'asc' : 'desc',
 			page:            1,
 			totalPages:      1,
@@ -143,12 +158,24 @@
 
 		// Close the panel and any open inline dropdowns when clicking outside the filter bar.
 		document.addEventListener( 'click', ( e ) => {
-			if ( bar.contains( e.target ) ) return;
-			if ( toggle?.getAttribute( 'aria-expanded' ) === 'true' ) {
+			// Clicks inside a dropdown (its toggle or panel) are handled by that
+			// dropdown. Anything else — including blank space elsewhere in the
+			// bar, the search box, or the active-tags area — closes open panels.
+			if ( e.target.closest?.( '.filter-dropdown' ) && bar.contains( e.target ) ) return;
+			if ( toggle?.getAttribute( 'aria-expanded' ) === 'true' && ! bar.contains( e.target ) ) {
 				toggle.setAttribute( 'aria-expanded', 'false' );
 				panel?.toggleAttribute( 'hidden', true );
 			}
 			closeAllDropdowns();
+		} );
+
+		// Escape closes any open dropdown and returns focus to its toggle.
+		bar.addEventListener( 'keydown', ( e ) => {
+			if ( e.key !== 'Escape' ) return;
+			const open = bar.querySelector( '.filter-dropdown-toggle[aria-expanded="true"]' );
+			if ( ! open ) return;
+			closeAllDropdowns();
+			open.focus();
 		} );
 
 		bar.querySelectorAll( '.filter-group-toggle' ).forEach( legend => {
@@ -272,7 +299,7 @@
 		searchInput?.addEventListener( 'input', debouncedSearch );
 
 		sortSelect?.addEventListener( 'change', () => {
-			const [ orderby, order ] = ( sortSelect.value || 'date-desc' ).split( '-' );
+			const [ orderby, order ] = ( sortSelect.value || `${ defaultOrderby }-desc` ).split( '-' );
 			state.orderby = orderby;
 			state.order   = order;
 			state.page    = 1;
@@ -324,12 +351,12 @@
 			bar.querySelectorAll( 'input[type="checkbox"]' ).forEach( el => { el.checked = false; } );
 			if ( allTypesInput ) { allTypesInput.checked = false; allTypesInput.indeterminate = false; }
 			if ( searchInput ) searchInput.value = '';
-			if ( sortSelect ) sortSelect.value = isAccordion ? 'menu_order-asc' : 'date-desc';
+			if ( sortSelect ) sortSelect.value = isAccordion ? 'menu_order-asc' : `${ defaultOrderby }-desc`;
 			state.categories       = [];
 			state.postTypes        = [];
 			state.customTaxFilters = Object.fromEntries( customTaxonomies.map( t => [ t.slug, [] ] ) );
 			state.search           = '';
-			state.orderby          = isAccordion ? 'menu_order' : 'date';
+			state.orderby          = isAccordion ? 'menu_order' : defaultOrderby;
 			state.order            = isAccordion ? 'asc' : 'desc';
 			state.page             = 1;
 			const urlRestored = applyURLState();
@@ -381,7 +408,7 @@
 					const multiParams = new URLSearchParams( {
 						per_page: 15,
 						page:     state.page,
-						orderby:  state.orderby,
+						orderby:  state.orderby === 'webinar_date' ? 'date' : state.orderby,
 						order:    state.order,
 						post_type: state.postTypes.join( ',' ),
 					} );
@@ -425,6 +452,13 @@
 					if ( state.search ) {
 						params.set( 'search', state.search );
 					}
+						// Core's /wp/v2/{type} endpoints know nothing about the Archive
+						// Visibility toggles; this param makes inc/archive-visibility.php
+						// apply them server-side (grid mode only, not FAQ accordions).
+						if ( ! isAccordion ) {
+							params.set( 'visibility_context', bar.dataset.visibilityContext || 'archive' );
+						}
+
 
 					const endpoint = postTypeEndpoint( activePostType );
 
@@ -434,7 +468,8 @@
 					posts            = await res.json();
 
 					if ( isAccordion ) {
-						const items = posts.map( buildAccordionItem ).join( '' );
+						const headingLevel = parseInt( accordion.dataset.headingLevel, 10 ) || 3;
+						const items = posts.map( post => buildAccordionItem( post, headingLevel ) ).join( '' );
 
 						if ( append ) {
 							accordion.insertAdjacentHTML( 'beforeend', items );
@@ -485,7 +520,8 @@
 			const terms   = post._embedded?.[ 'wp:term' ] ?? [];
 			const cats    = terms.find( group => group[0]?.taxonomy === 'category' ) ?? [];
 			const media   = post._embedded?.[ 'wp:featuredmedia' ]?.[0];
-			const date    = new Date( post.date ).toLocaleDateString( 'en-US', {
+			const dateIso = dateField( post );
+			const date    = new Date( dateIso ).toLocaleDateString( 'en-US', {
 				month: 'long', day: 'numeric', year: 'numeric',
 			} );
 			const excerpt = ( post.excerpt?.rendered ?? '' )
@@ -513,20 +549,20 @@
 			const ctaLabel = cardMeta?.cta_label ?? 'Read more';
 			const ctaUrl   = cardMeta?.cta_url   ?? post.link;
 			const showDate = cardMeta ? cardMeta.show_date : true;
+				const cardDateHtml = cardMeta?.card_date_html ?? '';
 
 			return `<li class="wp-block-post">
 				<div class="wp-block-group story-card">
 
 					${ topLabel }
 
-					${ media ? `<figure class="wp-block-post-featured-image" style="aspect-ratio:16/9">
+					<figure class="wp-block-post-featured-image">
 						<a href="${ esc( post.link ) }" tabindex="-1" aria-hidden="true">
-							<img src="${ esc( media.source_url ) }"
+							<img src="${ esc( media?.source_url || ( window.momentiveResourceFilters?.themeUri + '/assets/images/default-card-image.webp' ) ) }"
 								 alt=""
-								 loading="lazy"
-								 style="width:100%;height:100%;object-fit:cover;">
+								 loading="lazy">
 						</a>
-					</figure>` : '' }
+					</figure>
 
 					<div class="story-content">
 
@@ -540,11 +576,11 @@
 						<h3 class="wp-block-post-title">
 							<a href="${ esc( post.link ) }">${ post.title.rendered }</a>
 						</h3>
+						${ schedule }
+
 						<div class="wp-block-post-excerpt">
 							<p>${ excerpt }…</p>
 						</div>
-
-						${ schedule }
 
 						<div class="wp-block-group meta">
 							<a class="wp-block-read-more resource-cta is-${ esc( activePostType ) }" href="${ esc( ctaUrl ) }">
@@ -552,8 +588,8 @@
 								<span class="screen-reader-text">: ${ post.title.rendered }</span>
 							</a>
 							${ showDate ? `<div class="wp-block-post-date">
-								<time datetime="${ esc( post.date ) }">${ date }</time>
-							</div>` : '' }
+								${ srDateLabel }<time datetime="${ esc( dateIso ) }">${ date }</time>
+							</div>` : cardDateHtml }
 						</div>
 
 					</div>
@@ -587,12 +623,11 @@
 			).join( '' );
 
 			const imageHtml = media
-				? `<figure class="fundraiser-card__image" style="aspect-ratio:16/9;position:relative;">
+				? `<figure class="fundraiser-card__image">
 						<a href="${ esc( campaignLink ) }" tabindex="-1" aria-hidden="true" target="_blank" rel="noopener noreferrer">
 							<img src="${ esc( media.source_url ) }"
 								 alt=""
-								 loading="lazy"
-								 style="width:100%;height:100%;object-fit:cover;display:block;">
+								 loading="lazy">
 						</a>
 						${ orgBadge }
 					</figure>`
@@ -611,7 +646,7 @@
 					<div class="story-content">
 						<h3 class="wp-block-post-title">
 							<a href="${ esc( campaignLink ) }" target="_blank" rel="noopener noreferrer">
-								${ esc( post.title?.rendered ?? '' ) }
+								${ post.title?.rendered ?? '' }
 							</a>
 						</h3>
 						${ orgName
@@ -637,7 +672,8 @@
 		// span several types, so the type is the discriminating piece of
 		// info, same reasoning momentive/solution-resources uses server-side.
 		function renderMultiTypeCard( item ) {
-			const date = new Date( item.date ).toLocaleDateString( 'en-US', {
+			const dateIso = dateField( item );
+			const date = new Date( dateIso ).toLocaleDateString( 'en-US', {
 				month: 'long', day: 'numeric', year: 'numeric',
 			} );
 
@@ -661,18 +697,18 @@
 			const ctaLabel = cardMeta?.cta_label ?? 'Read more';
 			const ctaUrl   = cardMeta?.cta_url   ?? item.link;
 			const showDate = cardMeta ? cardMeta.show_date : true;
+				const cardDateHtml = cardMeta?.card_date_html ?? '';
 
 			return `<li class="wp-block-post">
 				<div class="wp-block-group story-card">
 
 					${ topLabel }
 
-					<figure class="wp-block-post-featured-image" style="aspect-ratio:16/9">
+					<figure class="wp-block-post-featured-image">
 						<a href="${ esc( item.link ) }" tabindex="-1" aria-hidden="true">
 							<img src="${ esc( item.featured_image || ( window.momentiveResourceFilters?.themeUri + '/assets/images/default-card-image.webp' ) ) }"
 								 alt=""
-								 loading="lazy"
-								 style="width:100%;height:100%;object-fit:cover;">
+								 loading="lazy">
 						</a>
 					</figure>
 
@@ -688,11 +724,11 @@
 						<h3 class="wp-block-post-title">
 							<a href="${ esc( item.link ) }">${ esc( item.title ) }</a>
 						</h3>
+						${ schedule }
+
 						<div class="wp-block-post-excerpt">
 							<p>${ esc( item.excerpt ) }</p>
 						</div>
-
-						${ schedule }
 
 						<div class="wp-block-group meta">
 							<a class="wp-block-read-more resource-cta" href="${ esc( ctaUrl ) }">
@@ -700,8 +736,8 @@
 								<span class="screen-reader-text">: ${ esc( item.title ) }</span>
 							</a>
 							${ showDate ? `<div class="wp-block-post-date">
-								<time datetime="${ esc( item.date ) }">${ date }</time>
-							</div>` : '' }
+								${ srDateLabel }<time datetime="${ esc( dateIso ) }">${ date }</time>
+							</div>` : cardDateHtml }
 						</div>
 
 					</div>
@@ -735,7 +771,7 @@
 				if ( ids.length ) params.set( t.slug, ids.join( ',' ) );
 			} );
 			if ( state.search ) params.set( 'search', state.search );
-			const defaultSort = isAccordion ? 'menu_order-asc' : 'date-desc';
+			const defaultSort = isAccordion ? 'menu_order-asc' : `${ defaultOrderby }-desc`;
 			const currentSort = `${ state.orderby }-${ state.order }`;
 			if ( currentSort !== defaultSort ) params.set( 'sort', currentSort );
 
@@ -857,7 +893,12 @@
 				} );
 			} );
 
-			bar.querySelectorAll( 'input[name="post_type"]:checked' ).forEach( el => {
+			// When every type is selected, the Type filter isn't narrowing anything,
+			// so don't list each type as an active filter.
+			const typeInputs  = Array.from( bar.querySelectorAll( 'input[name="post_type"]' ) );
+			const allTypesOn  = typeInputs.length > 0 && typeInputs.every( el => el.checked );
+
+			if ( ! allTypesOn ) bar.querySelectorAll( 'input[name="post_type"]:checked' ).forEach( el => {
 				tags.push( {
 					label: el.closest( 'label' )?.querySelector( '.filter-item-label' )?.textContent?.trim(),
 					value: el.value,
@@ -912,7 +953,7 @@
 			} );
 		}
 
-		function buildAccordionItem( post ) {
+		function buildAccordionItem( post, headingLevel = 3 ) {
 			const itemId  = 'accordion-item-' + post.id;
 			const panelId = itemId + '-panel';
 
@@ -928,7 +969,7 @@
 				: '';
 
 			return `<div class="accordion-item"${ color ? ` style="--category-color: ${ esc( color ) }"` : '' }>
-				<button class="accordion-trigger" type="button"
+				<h${ headingLevel } class="accordion-heading"><button class="accordion-trigger" type="button"
 					aria-expanded="false"
 					aria-controls="${ esc( panelId ) }"
 					id="${ esc( itemId ) }" data-init>
@@ -940,7 +981,7 @@
 						</svg>
 					</span>
 				</button>
-				<div class="accordion-panel" id="${ esc( panelId ) }"
+				</h${ headingLevel }><div class="accordion-panel" id="${ esc( panelId ) }"
 					role="region" aria-labelledby="${ esc( itemId ) }" hidden>
 					<div class="accordion-panel-inner">${ post.content?.rendered ?? '' }</div>
 				</div>

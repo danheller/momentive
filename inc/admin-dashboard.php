@@ -47,6 +47,30 @@ function msw_dash_register_widgets(): void {
         'msw_dash_dup_images_cb',
         null, null, 'normal', 'default'
     );
+
+    // "Your Recent Posts" — only for users whose account has a linked Person
+    // (the byline architecture's definition of an "author"). Registered last
+    // with 'high' priority on the normal column so it lands at the top.
+    $linked_person_id = msw_dash_current_user_person_id();
+    if ( $linked_person_id ) {
+        // Titled by the linked Person, not the logged-in user — the two aren't
+        // always the same human (e.g. a developer on a shared byline).
+        wp_add_dashboard_widget(
+            'msw_my_recent_posts',
+            'Recent Posts by ' . wp_strip_all_tags( get_the_title( $linked_person_id ) ),
+            'msw_dash_my_recent_posts_cb',
+            null, null, 'normal', 'high'
+        );
+    }
+}
+
+/**
+ * The People post ID linked to the current user (0 if none / not available).
+ */
+function msw_dash_current_user_person_id(): int {
+    if ( ! function_exists( 'msw_resolve_linked_person' ) ) return 0;
+    $person_id = (int) msw_resolve_linked_person( get_current_user_id() );
+    return ( $person_id && 'people' === get_post_type( $person_id ) ) ? $person_id : 0;
 }
 
 // ── Shared styles (injected once via the first widget that runs) ──────────────
@@ -150,14 +174,35 @@ function msw_dash_content_overview_cb(): void {
         'people'          => 'People',
         'client'          => 'Clients',
         'who-we-serve'    => 'Who We Serve',
-        'testimonial'     => 'Testimonials',
+        'testimonials'    => 'Testimonials',
         'faq'             => 'FAQs',
     ];
+
+    // One grouped query for every published count, instead of one
+    // wp_count_posts() call (= one query) per post type.
+    global $wpdb;
+    $existing_types = array_keys( array_filter( $cpts, 'post_type_exists', ARRAY_FILTER_USE_KEY ) );
+    $counts         = [];
+    if ( $existing_types ) {
+        $placeholders = implode( ',', array_fill( 0, count( $existing_types ), '%s' ) );
+        $results      = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT post_type, COUNT(*) AS n FROM {$wpdb->posts}
+                 WHERE post_status = 'publish' AND post_type IN ($placeholders)
+                 GROUP BY post_type",
+                $existing_types
+            ),
+            OBJECT_K
+        );
+        foreach ( (array) $results as $type => $row ) {
+            $counts[ $type ] = (int) $row->n;
+        }
+    }
 
     $rows = [];
     foreach ( $cpts as $type => $label ) {
         if ( ! post_type_exists( $type ) ) continue;
-        $count = wp_count_posts( $type )->publish ?? 0;
+        $count = $counts[ $type ] ?? 0;
         $obj   = get_post_type_object( $type );
         $rows[] = [
             'label' => $label,
@@ -242,6 +287,10 @@ function msw_dash_featured_content_cb(): void {
         'no_found_rows'  => true,
     ] );
 
+    // Prime all thumbnail attachments (+ their meta) in one batch, rather than
+    // get_the_post_thumbnail_url() fetching them one post at a time in the loop.
+    update_post_thumbnail_cache( $featured_posts );
+
     if ( $featured_posts->have_posts() ) {
         echo '<ul class="msw-featured-list">';
         while ( $featured_posts->have_posts() ) {
@@ -303,6 +352,8 @@ function msw_dash_featured_content_cb(): void {
             'no_found_rows'  => true,
         ] );
 
+        update_post_thumbnail_cache( $latest_resources ); // batch-prime thumbnails
+
         if ( $latest_resources->have_posts() ) {
             $type_labels = [];
             foreach ( array_values( $resource_types ) as $rtype ) {
@@ -350,6 +401,100 @@ function msw_dash_featured_content_cb(): void {
     echo '</div>'; // .msw-featured-cols
 }
 
+// ── Widget: Your Recent Posts (linked-person authors) ─────────────────────────
+
+/**
+ * Lists the most recent posts bylined to the current user's linked Person
+ * (widget title: "Recent Posts by {Person name}").
+ *
+ * "Bylined" means the `post_author_ref` ACF field (NOT post_author — see the
+ * byline architecture notes in inc/people.php). The field is a Post Object that
+ * may be stored as a bare ID (single) or a serialized array of ID strings
+ * (multiple), so both storage shapes are matched.
+ */
+function msw_dash_my_recent_posts_cb(): void {
+    msw_dash_styles();
+
+    $person_id = msw_dash_current_user_person_id();
+    if ( ! $person_id ) {
+        echo '<p class="msw-empty-note">Your account isn\'t linked to a Person profile yet.</p>';
+        return;
+    }
+
+    $query = new WP_Query( [
+        'post_type'      => array_values( array_filter( [ 'post', 'press-article' ], 'post_type_exists' ) ),
+        'post_status'    => [ 'publish', 'future', 'pending', 'draft', 'private' ],
+        'posts_per_page' => 8,
+        'orderby'        => 'modified',
+        'order'          => 'DESC',
+        'no_found_rows'  => true,
+        'meta_query'     => [
+            'relation' => 'OR',
+            [ 'key' => 'post_author_ref', 'value' => $person_id,                 'compare' => '=' ],
+            [ 'key' => 'post_author_ref', 'value' => '"' . $person_id . '"',     'compare' => 'LIKE' ],
+        ],
+    ] );
+
+    update_post_thumbnail_cache( $query );
+
+    echo '<div class="msw-widget">';
+
+    if ( $query->have_posts() ) {
+        $status_labels = [
+            'publish' => 'Published',
+            'future'  => 'Scheduled',
+            'pending' => 'Pending review',
+            'draft'   => 'Draft',
+            'private' => 'Private',
+        ];
+
+        echo '<ul class="msw-featured-list">';
+        while ( $query->have_posts() ) {
+            $query->the_post();
+            $id        = get_the_ID();
+            $status    = get_post_status( $id );
+            $thumb_url = get_the_post_thumbnail_url( $id, 'thumbnail' );
+            $edit_url  = get_edit_post_link( $id, 'raw' ); // null if user can't edit
+            $title     = get_the_title() ?: '(no title)';
+
+            echo '<li>';
+            if ( $thumb_url ) {
+                echo '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="lazy">';
+            } else {
+                echo '<div class="msw-no-thumb"></div>';
+            }
+            echo '<div>';
+            if ( $edit_url ) {
+                echo '<a href="' . esc_url( $edit_url ) . '"><span class="msw-post-title">' . esc_html( $title ) . '</span></a>';
+            } else {
+                echo '<span class="msw-post-title">' . esc_html( $title ) . '</span>';
+            }
+            $type_obj = get_post_type_object( get_post_type( $id ) );
+            echo '<span class="msw-post-meta">'
+                . esc_html( $type_obj->labels->singular_name ?? '' ) . ' &middot; '
+                . esc_html( $status_labels[ $status ] ?? ucfirst( $status ) )
+                . ' &middot; ' . esc_html( get_the_modified_date( 'M j, Y', $id ) );
+            if ( 'publish' === $status ) {
+                echo ' &middot; <a href="' . esc_url( get_permalink( $id ) ) . '" target="_blank" rel="noopener">View ↗</a>';
+            } elseif ( $edit_url ) {
+                echo ' &middot; <a href="' . esc_url( get_preview_post_link( $id ) ) . '" target="_blank" rel="noopener">Preview ↗</a>';
+            }
+            echo '</span></div></li>';
+        }
+        echo '</ul>';
+
+        $all_url = admin_url( 'edit.php?post_type=post' );
+        echo '<p style="margin:10px 0 0;font-size:11px"><a href="' . esc_url( $all_url ) . '">All posts →</a>'
+            . ' &nbsp;&middot;&nbsp; <a href="' . esc_url( admin_url( 'post-new.php' ) ) . '">Write a new post →</a></p>';
+    } else {
+        echo '<p class="msw-empty-note">No posts are bylined to ' . esc_html( get_the_title( $person_id ) ) . ' yet. '
+            . '<a href="' . esc_url( admin_url( 'post-new.php' ) ) . '">Write one →</a></p>';
+    }
+    wp_reset_postdata();
+
+    echo '</div>';
+}
+
 // ── Widget 3: Quick Links ─────────────────────────────────────────────────────
 
 function msw_dash_quick_links_cb(): void {
@@ -363,21 +508,25 @@ function msw_dash_quick_links_cb(): void {
         ],
         [
             'label' => 'Add a Webinar',
+            'type'  => 'webinar', // omitted from the list when this post type isn't registered
             'icon'  => 'dashicons-video-alt2',
             'url'   => admin_url( 'post-new.php?post_type=webinar' ),
         ],
         [
             'label' => 'Add a Case Study',
+            'type'  => 'case-study', // omitted from the list when this post type isn't registered
             'icon'  => 'dashicons-businessperson',
             'url'   => admin_url( 'post-new.php?post_type=case-study' ),
         ],
         [
             'label' => 'Add a Whitepaper',
+            'type'  => 'whitepaper', // omitted from the list when this post type isn't registered
             'icon'  => 'dashicons-media-document',
             'url'   => admin_url( 'post-new.php?post_type=whitepaper' ),
         ],
         [
             'label' => 'Add a Person',
+            'type'  => 'people', // omitted from the list when this post type isn't registered
             'icon'  => 'dashicons-admin-users',
             'url'   => admin_url( 'post-new.php?post_type=people' ),
         ],
@@ -402,6 +551,9 @@ function msw_dash_quick_links_cb(): void {
             'url'   => admin_url( 'site-editor.php' ),
         ],
     ];
+
+    // Drop shortcuts for post types this site doesn't register (feature switched off).
+    $links = array_filter( $links, fn( $l ) => empty( $l['type'] ) || post_type_exists( $l['type'] ) );
 
     echo '<div class="msw-widget"><ul class="msw-quick-links">';
     foreach ( $links as $link ) {

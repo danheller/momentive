@@ -78,6 +78,13 @@
 	);
 }
 
+@media (max-width: 559.98px) {
+	.wp-block-momentive-client-marquee .client-marquee__viewport {
+		-webkit-mask-image: none;
+		mask-image:         none;
+	}
+}
+
 .wp-block-momentive-client-marquee .client-marquee__track {
 	display:   flex;
 	width:     max-content; /* expand to fit both sets side-by-side */
@@ -114,6 +121,27 @@
 	padding: 0 1.5rem; /* horizontal gap between logos */
 }
 
+/* ── Mobile-only two rows (< 560px) ──────────────────────────────────────── */
+
+/* Desktop layout (single row) by default; mobile layout (two rows) hidden. */
+.wp-block-momentive-client-marquee .client-marquee__layout--mobile {
+	display: none;
+}
+
+@media (max-width: 559.98px) {
+	.wp-block-momentive-client-marquee .client-marquee__layout--desktop {
+		display: none;
+	}
+
+	.wp-block-momentive-client-marquee .client-marquee__layout--mobile {
+		display: block;
+	}
+
+	.wp-block-momentive-client-marquee .client-marquee__layout--mobile .client-marquee__track {
+		animation-duration: var(--marquee-duration-mobile, var(--marquee-duration, 60s));
+	}
+}
+
 /* ── Static row mode ─────────────────────────────────────────────────────── */
 
 /*
@@ -129,6 +157,13 @@
 	/* Right-only fade */
 	-webkit-mask-image: linear-gradient( to right, black 40%, transparent 65% );
 	mask-image:         linear-gradient( to right, black 40%, transparent 65% );
+}
+
+@media (max-width: 559.98px) {
+	.wp-block-momentive-client-marquee .client-marquee__viewport--static {
+		-webkit-mask-image: none;
+		mask-image:         none;
+	}
 }
 
 .wp-block-momentive-client-marquee.no-mask .client-marquee__viewport--static {

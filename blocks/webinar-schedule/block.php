@@ -1,6 +1,16 @@
 <?php
 add_action( 'init', function() {
 	register_block_type( get_template_directory() . '/blocks/webinar-schedule' );
+
+	// Registered (not enqueued) here so other blocks that render webinar /
+	// product-overview cards — e.g. momentive/latest-resources — can enqueue
+	// it by handle at render time.
+	wp_register_style(
+		'momentive-webinar-schedule',
+		get_template_directory_uri() . '/blocks/webinar-schedule/style.css',
+		[],
+		wp_get_theme()->get( 'Version' )
+	);
 } );
 
 add_action( 'enqueue_block_assets', function() {
@@ -13,10 +23,5 @@ add_action( 'enqueue_block_assets', function() {
 		return;
 	}
 
-	wp_enqueue_style(
-		'momentive-webinar-schedule',
-		get_template_directory_uri() . '/blocks/webinar-schedule/style.css',
-		[],
-		wp_get_theme()->get( 'Version' )
-	);
+	wp_enqueue_style( 'momentive-webinar-schedule' );
 } );

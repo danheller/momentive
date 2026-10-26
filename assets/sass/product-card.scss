@@ -56,6 +56,38 @@
 		}
 	}
 
+	// Icon + title variant (block class `icon-title`): brand-color tile with a
+	// white glyph, product name as text beside it. The title lives in the header
+	// row (not the body) so it stays visible when the body hides on mobile.
+	&__header {
+		display: flex;
+		align-items: center;
+		gap: var(--wp--preset--spacing--xx-small, .75rem);
+	}
+
+	&__icon-tile {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 3rem;
+		height: 3rem;
+		color: var(--product, var(--wp--preset--color--accent));
+
+		svg {
+			width: 3rem;
+			height: 3rem;
+			fill: currentColor;
+			border-radius: .75rem;
+			overflow: hidden;
+		}
+	}
+
+	&__header &__title {
+		display: block;
+		font-size: var(--wp--preset--font-size--medium, 1.25rem);
+	}
+
 	&__body {
 		display: flex;
 		flex-direction: column;
@@ -76,5 +108,71 @@
 		margin: 0;
 		font-size: var(--wp--preset--font-size--regular, 1rem);
 		line-height: 1.5;
+	}
+}
+
+:root :where(.is-layout-constrained) h3.product-card__title {
+	margin-bottom: 0;
+}
+
+
+@supports (corner-shape: squircle) {
+	.product-card__icon-tile svg {
+		border-radius: 1.5rem;
+		corner-shape: squircle;
+	}
+}
+
+.product-card-query .product-card {
+	height: 100%;
+}
+
+@media #{$medium-below} {
+	.product-card__body {
+		display: none;
+	}
+	.product-card__logo-wrap {
+		height: 3rem;
+	}
+	.product-card-query li.product:nth-of-type(n+5) {
+		display: none;
+	}
+}
+
+// "View all" card appended by the render_block filter in inc/products.php
+// (Post Template with the `has-view-all` class).
+.view-all-card {
+	@include round;
+	display: flex;
+	align-items: stretch;
+	border: 1px solid var(--menu-border-color);
+	transition: box-shadow .5s ease, transform .3s ease;
+
+	&:hover {
+		box-shadow: var(--wp--preset--shadow--lifted, 0 .75rem .875rem rgba(0,0,0,.075));
+		transform: translateY(-0.25rem);
+	}
+
+	&__link {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		padding: var(--wp--preset--spacing--x-small, .75rem);
+		font-weight: 600;
+		color: var(--secondary-color);
+		text-decoration: none;
+
+		// Chevron, same construction as .read-more.chevron (in-flow so the
+		// flex container centers it with the label)
+		&:after {
+			content: '';
+			flex: none;
+			width: .5rem;
+			height: .5rem;
+			margin-left: .5rem;
+			border-right: .0625rem solid currentColor;
+			border-bottom: .0625rem solid currentColor;
+			transform: rotate(-45deg);
+		}
 	}
 }

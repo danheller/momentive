@@ -62,6 +62,7 @@ add_action( 'init', function (): void {
 				'showName'         => [ 'type' => 'boolean', 'default' => false ],
 				'fadedLogos'       => [ 'type' => 'boolean', 'default' => false ],
 				'twoRow'           => [ 'type' => 'boolean', 'default' => false ],
+				'mobileTwoRow'     => [ 'type' => 'boolean', 'default' => false ],
 				'showMask'         => [ 'type' => 'boolean', 'default' => true ],
 				'grayscaleHover'   => [ 'type' => 'boolean', 'default' => false ],
 				'className'        => [ 'type' => 'string', 'default' => '' ],
@@ -88,7 +89,7 @@ add_action( 'wp_enqueue_scripts', function (): void {
 		'momentive-client-marquee',
 		get_template_directory_uri() . '/blocks/client-marquee/client-marquee.css',
 		[ 'momentive' ],
-		wp_get_theme()->get( 'Version' )
+		filemtime( get_template_directory() . '/blocks/client-marquee/client-marquee.css' )
 	);
 } );
 

@@ -7,6 +7,9 @@
 // (no animation), so we just make sure it looks presentable on the
 // dark canvas. The theme's editor body background handles the rest.
 
+// Accent Color palette ("No line" swatch, smaller swatches) is styled in
+// ../block.php — the sidebar is outside the canvas iframe this file loads in.
+
 .wp-block-momentive-impact-stat {
 	// Ensure the block has some breathing room when selected in the editor
 	padding: 0.25rem 0;

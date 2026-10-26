@@ -254,9 +254,17 @@ function momentive_render_icon_block( array $attributes ): string {
 		$classes[] = $custom_class;
 	}
 
+	// Optional per-block accent override (only meaningful when color = accent).
+	$style        = '';
+	$accent_color = sanitize_hex_color( $attributes['accentColor'] ?? '' );
+	if ( 'accent' === $icon_color && $accent_color ) {
+		$style = sprintf( ' style="--accent-color:%s"', esc_attr( $accent_color ) );
+	}
+
 	return sprintf(
-		'<span class="%s"><svg aria-hidden="true" focusable="false"><use href="#icon-%s"></use></svg></span>',
+		'<span class="%s"%s><svg aria-hidden="true" focusable="false"><use href="#icon-%s"></use></svg></span>',
 		esc_attr( implode( ' ', $classes ) ),
+		$style,
 		esc_attr( $icon_id )
 	);
 }

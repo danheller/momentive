@@ -86,6 +86,7 @@
         // so the editor has defaults when block.json isn't loaded first.
         attributes: {
             defaultPostType:  { type: 'string',  default: 'post'  },
+            defaultOrderby:   { type: 'string',  default: 'date'  },
             showCategories:   { type: 'boolean', default: true    },
             showPostTypes:    { type: 'boolean', default: false   },
             showSearch:       { type: 'boolean', default: false   },
@@ -151,6 +152,20 @@
                             options: postTypeOptions,
                             onChange: function ( val ) {
                                 setAttributes( { defaultPostType: val } );
+                            },
+                        } ),
+
+                        el( SelectControl, {
+                            label:   __( 'Default sort date', 'momentive' ),
+                            help:    __( 'Which date the grid sorts and displays by default.', 'momentive' ),
+                            value:   attributes.defaultOrderby || 'date',
+                            options: [
+                                { label: __( 'Published date', 'momentive' ),    value: 'date' },
+                                { label: __( 'Last updated date', 'momentive' ), value: 'modified' },
+                                { label: __( 'Webinar date (webinars only)', 'momentive' ), value: 'webinar_date' },
+                            ],
+                            onChange: function ( val ) {
+                                setAttributes( { defaultOrderby: val } );
                             },
                         } ),
 

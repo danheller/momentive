@@ -30,7 +30,7 @@
 		display: block;
 		background: var(--superlight-accent-color);
 		aspect-ratio: 1 / 1;
-
+		overflow: hidden;
 		img {
 			display: block;
 			width: 100%;
@@ -127,7 +127,7 @@
 	}
 
 	&__profile-name {
-		margin: 0;
+		margin: 0 0 .25rem;
 		font-size: var(--wp--preset--font-size--x-large, 2.25rem);
 		line-height: 1.05;
 	}
@@ -135,6 +135,7 @@
 	&__profile-position {
 		margin: 0;
 		color: var(--text-color);
+		font-size: var(--wp--preset--font-size--medium, 1.1rem);
 	}
 
 	&__linkedin {
@@ -147,6 +148,10 @@
 			color: var(--text-color);
 		}
 	}
+}
+
+:root :where(.is-layout-constrained) h2.momentive-person__profile-name {
+	margin-bottom: .25rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -391,7 +396,7 @@
 		overflow: hidden;
 		border-radius: 50%;
 		aspect-ratio: 1 / 1;
-		background: var(--wp--preset--color--neutral, #eef1f7);
+		background: var(--extralight-accent-color);
 		width: 4rem;
 		height: 4rem;
 		grid-area: Photo;

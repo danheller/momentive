@@ -15,7 +15,7 @@ add_action( 'init', function () {
 	wp_register_script(
 		'momentive-toc',
 		get_template_directory_uri() . '/blocks/table-of-contents/toc.js',
-		[],
+		[ 'site-utils' ], // toc.js calls window.SiteUtils at load; guarantee it's defined first.
 		wp_get_theme()->get( 'Version' ),
 		true
 	);
@@ -139,7 +139,7 @@ function momentive_toc_extract_headings( string $content, int $max_level ): arra
 // ── Render callback ───────────────────────────────────────────────────────────
 
 function momentive_toc_render( array $attributes ): string {
-	$allowed_post_types = [ 'post', 'press-article', 'case-studies', 'page', 'toolkit' ];
+	$allowed_post_types = [ 'post', 'press-article', 'case-study', 'page', 'toolkit' ];
 	if ( ! is_singular( $allowed_post_types ) ) return '';
 
 	$post        = get_queried_object();

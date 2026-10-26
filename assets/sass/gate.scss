@@ -13,6 +13,9 @@ h1 {
 	padding: 3rem 0;
 	.wp-block-button {
 		width: 100%;
+		&.fit-content {
+			width: fit-content;
+		}
 	}
 }
 body.single {

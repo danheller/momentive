@@ -14,7 +14,8 @@
  *                                 for on-demand posts (date field is empty or past).
  *   event                      → reserved: will delegate to an event-schedule template
  *                                 once the event_date ACF field group is defined.
- *   everything else            → silent no-op.
+ *   everything else            → nothing (the last-updated date is rendered by
+ *                                 resource-cta).
  *
  * No ACF fields — driven entirely by get_the_ID() inside the Query Loop.
  */
@@ -63,6 +64,7 @@ switch ( $post_type ) {
 		break;
 
 	default:
-		// No schedule for blog posts, case studies, whitepapers, etc.
+		// No schedule for blog posts, case studies, whitepapers, etc. The
+		// last-updated date is rendered by resource-cta, not here.
 		break;
 }

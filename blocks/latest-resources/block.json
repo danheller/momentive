@@ -1,0 +1,32 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/latest-resources",
+	"title": "Latest Resources",
+	"category": "momentive",
+	"icon": "screenoptions",
+	"description": "The newest resources across every resource type (blog posts, case studies, webinars, whitepapers, etc.) as a card grid. Solution-agnostic — for the homepage and other non-Solution pages. Honors the Archive Visibility toggles.",
+	"keywords": [ "resources", "latest", "recent", "news", "grid", "cards" ],
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	},
+	"supports": {
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"html": false,
+		"jsx": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"example": {
+		"attributes": {
+			"mode": "preview",
+			"data": {
+				"is_preview": true
+			}
+		}
+	}
+}

@@ -1,0 +1,54 @@
+{
+    "key": "group_6a96c1d5e001",
+    "title": "Series Order",
+    "fields": [
+        {
+            "key": "field_6a96c1d5e002",
+            "label": "Order in series",
+            "name": "series_order",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "Only matters if this resource is assigned to a Series. Position in the \"In This Series\" list (1 = first). Leave blank to sort after numbered items, oldest first.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "min": 1,
+            "max": "",
+            "placeholder": "",
+            "step": 1,
+            "prepend": "",
+            "append": ""
+        }
+    ],
+    "location": [
+        [ { "param": "post_type", "operator": "==", "value": "post" } ],
+        [ { "param": "post_type", "operator": "==", "value": "case-study" } ],
+        [ { "param": "post_type", "operator": "==", "value": "webinar" } ],
+        [ { "param": "post_type", "operator": "==", "value": "whitepaper" } ],
+        [ { "param": "post_type", "operator": "==", "value": "infographic" } ],
+        [ { "param": "post_type", "operator": "==", "value": "guide" } ],
+        [ { "param": "post_type", "operator": "==", "value": "video" } ],
+        [ { "param": "post_type", "operator": "==", "value": "product-overview" } ],
+        [ { "param": "post_type", "operator": "==", "value": "event" } ],
+        [ { "param": "post_type", "operator": "==", "value": "interactive-tool" } ],
+        [ { "param": "post_type", "operator": "==", "value": "toolkit" } ]
+    ],
+    "menu_order": 0,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": 0,
+    "display_title": "",
+    "allow_ai_access": false,
+    "ai_description": "",
+    "modified": 1790726400
+}

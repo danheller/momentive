@@ -106,6 +106,20 @@ if ( ! function_exists( 'momentive_register_fundraiser_taxonomies' ) ) {
 add_action( 'init', 'momentive_register_fundraiser_taxonomies' );
 
 /**
+ * Singular fundraiser posts aren't meant to be visited directly (no card links
+ * point to them any more). The CPT is `publicly_queryable` for REST/query
+ * filters, so a hit like /?fundraiser={slug} or /?post_type=fundraiser&p={id}
+ * still resolves — send any such traffic to the Ideas list page.
+ */
+add_action( 'template_redirect', function (): void {
+	if ( ! is_singular( 'fundraiser' ) ) {
+		return;
+	}
+	wp_safe_redirect( home_url( '/solutions/fundraising-software/ideas/' ), 301 );
+	exit;
+} );
+
+/**
  * Expose ACF fields in the REST API so the resource-filters JS renderer can
  * read them without a separate request.
  */

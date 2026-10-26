@@ -267,7 +267,7 @@ function momentive_render_product_solution_tabs( array $block, string $content =
 					[
 						'taxonomy' => 'product_type',
 						'field'    => 'slug',
-						'terms'    => [ 'orphan-product', 'unlisted' ],
+						'terms'    => [ 'orphan-product', 'unlisted', 'retired-product' ],
 						'operator' => 'NOT IN',
 					],
 				],

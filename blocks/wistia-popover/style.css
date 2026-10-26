@@ -87,10 +87,19 @@
 			text-decoration: underline;
 		}
 	}
+}
 
-	/* ── Editor placeholder ────────────────────────────────────────────────── */
+/* ── Editor placeholder ────────────────────────────────────────────────── */
+.wistia-popover.is-empty {
+	border-radius: .5rem;
+}
 
-	&.is-empty {
-		border-radius: .5rem;
-	}
+.wistia-popover.shape-square img {
+	aspect-ratio: 1/1;
+	object-fit: cover;
+}
+
+.shape-standard img {
+	aspect-ratio: 4/3;
+	object-fit: cover;
 }

@@ -309,6 +309,80 @@ function momentive_resource_freshness_cutoff_months(): int {
 }
 
 /**
+ * meta_query clause that drops posts hidden via the Archive Visibility ACF
+ * fields (inc/archive-visibility.php). Shared by the REST route and
+ * momentive_query_latest_resources() so the Resource Center and any other
+ * "browse all resources" surface (e.g. the homepage) can't drift apart.
+ *
+ * @return array
+ */
+function momentive_resource_visibility_meta_query(): array {
+	return [
+		'relation' => 'AND',
+		// hide_from_archives: excludes from CPT archives AND the Resource Center.
+		[
+			'relation' => 'OR',
+			[ 'key' => 'hide_from_archives', 'compare' => 'NOT EXISTS' ],
+			[ 'key' => 'hide_from_archives', 'value' => '1', 'compare' => '!=' ],
+		],
+		// hide_from_resource_center: Resource Center only; post still shows on CPT archives.
+		[
+			'relation' => 'OR',
+			[ 'key' => 'hide_from_resource_center', 'compare' => 'NOT EXISTS' ],
+			[ 'key' => 'hide_from_resource_center', 'value' => '1', 'compare' => '!=' ],
+		],
+	];
+}
+
+/**
+ * Newest resources across all resource post types, honoring the Archive
+ * Visibility toggles. Solution-agnostic (unlike
+ * momentive_query_resources_for_solution()) — used by momentive/latest-resources.
+ *
+ * @param array $args {
+ *     @type int      $count      Max posts. Default 3.
+ *     @type string[] $post_types Limit to these types (validated against the allowlist). Default all.
+ *     @type int      $category   Category term ID (includes children). Default none.
+ *     @type int[]    $exclude    Post IDs to omit.
+ * }
+ * @return WP_Query
+ */
+function momentive_query_latest_resources( array $args = [] ): WP_Query {
+	$available  = momentive_get_resource_post_types();
+	$requested  = array_filter( (array) ( $args['post_types'] ?? [] ) );
+	$post_types = $requested ? array_values( array_intersect( $requested, $available ) ) : $available;
+	if ( empty( $post_types ) ) {
+		$post_types = $available;
+	}
+
+	$query_args = [
+		'post_type'           => $post_types,
+		'post_status'         => 'publish',
+		'posts_per_page'      => max( (int) ( $args['count'] ?? 3 ), 1 ),
+		'orderby'             => 'date',
+		'order'               => 'DESC',
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+		'meta_query'          => momentive_resource_visibility_meta_query(),
+	];
+
+	if ( ! empty( $args['category'] ) ) {
+		$query_args['tax_query'] = [ [
+			'taxonomy'         => 'category',
+			'field'            => 'term_id',
+			'terms'            => (int) $args['category'],
+			'include_children' => true,
+		] ];
+	}
+
+	if ( ! empty( $args['exclude'] ) ) {
+		$query_args['post__not_in'] = array_map( 'intval', (array) $args['exclude'] );
+	}
+
+	return new WP_Query( $query_args );
+}
+
+/**
  * REST route: GET /momentive/v1/resources
  *
  * Merges multiple post types into one paginated, sorted result. Response
@@ -390,7 +464,7 @@ function momentive_resources_rest_callback( WP_REST_Request $request ): WP_REST_
 	}
 
 	$orderby = sanitize_key( (string) $request->get_param( 'orderby' ) ?: 'date' );
-	$orderby = in_array( $orderby, [ 'date', 'title', 'menu_order' ], true ) ? $orderby : 'date';
+	$orderby = in_array( $orderby, [ 'date', 'modified', 'title', 'menu_order' ], true ) ? $orderby : 'date';
 	$order   = 'ASC' === strtoupper( (string) $request->get_param( 'order' ) ) ? 'ASC' : 'DESC';
 
 	$per_page = min( max( (int) ( $request->get_param( 'per_page' ) ?: 12 ), 1 ), 50 );
@@ -424,21 +498,7 @@ function momentive_resources_rest_callback( WP_REST_Request $request ): WP_REST_
 	// Exclude posts hidden via the Archive Visibility ACF fields (inc/archive-visibility.php).
 	// Posts with no featured image are shown with a default fallback image (see story-card.php /
 	// filters.js), so there is no _thumbnail_id EXISTS gate here.
-	$query_args['meta_query'] = [
-		'relation' => 'AND',
-		// hide_from_archives: excludes from CPT archives AND the Resource Center.
-		[
-			'relation' => 'OR',
-			[ 'key' => 'hide_from_archives', 'compare' => 'NOT EXISTS' ],
-			[ 'key' => 'hide_from_archives', 'value' => '1', 'compare' => '!=' ],
-		],
-		// hide_from_resource_center: Resource Center only; post still shows on CPT archives.
-		[
-			'relation' => 'OR',
-			[ 'key' => 'hide_from_resource_center', 'compare' => 'NOT EXISTS' ],
-			[ 'key' => 'hide_from_resource_center', 'value' => '1', 'compare' => '!=' ],
-		],
-	];
+	$query_args['meta_query'] = momentive_resource_visibility_meta_query();
 
 	$query = new WP_Query( $query_args );
 	$items = array_map( 'momentive_resource_to_rest_item', $query->posts );
@@ -492,6 +552,7 @@ function momentive_resource_to_rest_item( WP_Post $post ): array {
 		'excerpt'        => wp_trim_words( wp_strip_all_tags( get_the_excerpt( $post_id ) ), 30, '…' ),
 		'link'           => get_permalink( $post_id ),
 		'date'           => get_the_date( 'c', $post_id ),
+		'modified'       => get_the_modified_date( 'c', $post_id ),
 		'featured_image'    => $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'large' ) : null,
 		'categories'        => $categories,
 		// Pre-computed card display data consumed by filters.js renderMultiTypeCard().

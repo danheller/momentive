@@ -1,0 +1,375 @@
+<?php
+/**
+ * Site configuration and module manifest.
+ *
+ * Lets one copy of the theme serve more than one site (Momentive, GiveSmart).
+ * Two parts:
+ *
+ *   1. Site profile — config/profiles/{profile}.php returns an array of
+ *      per-site settings. The profile is chosen by the MOMENTIVE_SITE_PROFILE
+ *      constant in wp-config.php (default: "momentive"), overridable via the
+ *      `momentive_site_profile` filter.
+ *
+ *   2. Module manifest — momentive_module_registry() lists, in load order,
+ *      every block and inc/ module functions.php pulls in, each tagged with the
+ *      feature that owns it (or null = always on). functions.php loops over
+ *      momentive_module_files() at file scope, so included files keep global
+ *      scope exactly as with a bare require.
+ *
+ * Feature switches are deploy-time decisions made in code, deliberately not an
+ * editor-facing UI: turning a CPT off changes rewrite rules, ACF location
+ * rules, patterns and cross-CPT queries. Anything editors should control
+ * (branding copy, links, defaults) belongs in an ACF options page instead.
+ *
+ * Default: a feature not named in the profile is ENABLED.
+ *
+ * This file must load before any module that calls these helpers, so it is
+ * required early in functions.php and is never itself listed in the registry.
+ *
+ * @package momentive
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/* -----------------------------------------------------------------------------
+   Profile + config
+----------------------------------------------------------------------------- */
+
+/**
+ * Active site profile slug.
+ */
+function momentive_site_profile(): string {
+	$profile = defined( 'MOMENTIVE_SITE_PROFILE' ) ? (string) MOMENTIVE_SITE_PROFILE : 'momentive';
+	$profile = sanitize_key( (string) apply_filters( 'momentive_site_profile', $profile ) );
+	return '' !== $profile ? $profile : 'momentive';
+}
+
+/**
+ * Values used when a profile omits a key.
+ */
+function momentive_site_config_defaults(): array {
+	return [
+		'scope_term_slug' => 'solutions',
+		'csp_sources'     => [],
+		'brand'           => [],
+		'theme_json'      => '',
+		'features'        => [],
+	];
+}
+
+/**
+ * Resolved config for this request: defaults, then the profile file, then the
+ * `momentive_site_config` filter. Cached after the first call, so the filter
+ * must be registered before functions.php runs (e.g. from an mu-plugin).
+ * An unknown or unreadable profile falls back to the Momentive profile.
+ */
+function momentive_site_config(): array {
+	static $config = null;
+	if ( null !== $config ) {
+		return $config;
+	}
+
+	$dir     = get_template_directory() . '/config/profiles/';
+	$profile = momentive_site_profile();
+	$file    = $dir . $profile . '.php';
+	if ( ! is_readable( $file ) ) {
+		$file = $dir . 'momentive.php';
+	}
+
+	$loaded = is_readable( $file ) ? require $file : [];
+	$config = array_replace_recursive( momentive_site_config_defaults(), is_array( $loaded ) ? $loaded : [] );
+	$config = apply_filters( 'momentive_site_config', $config, $profile );
+
+	return is_array( $config ) ? $config : momentive_site_config_defaults();
+}
+
+/**
+ * One top-level config value.
+ *
+ * @param mixed $default Returned when the key is absent.
+ * @return mixed
+ */
+function momentive_site_config_value( string $key, $default = null ) {
+	$config = momentive_site_config();
+	return array_key_exists( $key, $config ) ? $config[ $key ] : $default;
+}
+
+/* -----------------------------------------------------------------------------
+   Brand strings
+----------------------------------------------------------------------------- */
+
+/**
+ * One value from the profile's `brand` array (name, short_name,
+ * llms_summary, llms_case_studies_note, footer…). Returns $default when the
+ * profile doesn't set it, so a new site renders neutral output rather than
+ * another site's wording.
+ *
+ * @param mixed $default
+ * @return mixed
+ */
+function momentive_brand( string $key, $default = '' ) {
+	$brand = momentive_site_config_value( 'brand', [] );
+	return is_array( $brand ) && array_key_exists( $key, $brand ) ? $brand[ $key ] : $default;
+}
+
+/* -----------------------------------------------------------------------------
+   Features
+----------------------------------------------------------------------------- */
+
+/**
+ * Hard dependencies between features: feature => features it cannot run without.
+ * A feature whose dependency is off is forced off too (logged under WP_DEBUG).
+ *
+ * First pass, built from the documented architecture. Re-check before relying
+ * on it for a new profile: switch the feature off on a dev copy and load the
+ * front end, the editor, and the relevant admin list tables.
+ */
+function momentive_feature_requires(): array {
+	return [
+		'product-overviews'  => [ 'products', 'webinars' ], // overview-forms calls momentive_webinar_status()
+		'resource-relevance' => [ 'solutions' ],
+	];
+}
+
+/**
+ * Whether a feature is on for this site.
+ */
+function momentive_feature_enabled( string $feature ): bool {
+	static $warned = [];
+
+	$features = (array) ( momentive_site_config()['features'] ?? [] );
+	$enabled  = array_key_exists( $feature, $features ) ? (bool) $features[ $feature ] : true;
+
+	if ( $enabled ) {
+		foreach ( momentive_feature_requires()[ $feature ] ?? [] as $dependency ) {
+			if ( ! momentive_feature_enabled( $dependency ) ) {
+				$enabled = false;
+				if ( defined( 'WP_DEBUG' ) && WP_DEBUG && empty( $warned[ $feature ] ) ) {
+					$warned[ $feature ] = true;
+					error_log( sprintf( 'Momentive: feature "%s" forced off because "%s" is disabled.', $feature, $dependency ) );
+				}
+				break;
+			}
+		}
+	}
+
+	return (bool) apply_filters( 'momentive_feature_enabled', $enabled, $feature );
+}
+
+/* -----------------------------------------------------------------------------
+   Module manifest
+----------------------------------------------------------------------------- */
+
+/**
+ * Load order for everything functions.php pulls in, by group. Keys are paths
+ * relative to the theme root; values are the owning feature, or null when the
+ * file is always loaded. PHP keeps insertion order, so this is the load order.
+ *
+ * Groups mirror where functions.php loaded them before this existed (a block
+ * module and an inc/ module can depend on that ordering):
+ *   blocks  — section 3.3
+ *   content — section 4.0 (post types, taxonomies, resources layer)
+ *   admin   — section 7.0
+ *
+ * Deliberately not listed: defer-styles, page-styles and security-headers
+ * (required directly, always on), and inc/acf-groups.php (not loaded by
+ * functions.php today).
+ */
+function momentive_module_registry(): array {
+	return [
+
+		'blocks' => [
+			'blocks/breadcrumbs/block.php'            => null,
+			'blocks/icon-shuffle/block.php'           => null,
+			'blocks/resource-filters/block.php'       => null,
+			'blocks/table-of-contents/block.php'      => null,
+			'blocks/social-share/block.php'           => null,
+			'blocks/post-byline/block.php'            => null,
+			'blocks/post-cta-button/block.php'        => null,
+			'blocks/related-posts/block.php'          => null,
+			'blocks/impact-stat/block.php'            => null,
+			'blocks/stat-columns/block.php'           => null,
+			'blocks/testimonial/block.php'            => null,
+			'blocks/accordion/block.php'              => null,
+			'blocks/hubspot-form/block.php'           => null,
+			'blocks/megamenu-panel/block.php'         => null,
+			'blocks/solution-slide/block.php'         => 'solutions',
+			'blocks/product-marquee/block.php'        => 'products',
+			'blocks/product-card/block.php'           => 'products',
+			'blocks/product-solution-tabs/block.php'  => 'products',
+			'blocks/back-link/block.php'              => null,
+			'blocks/webinar-cta/block.php'            => 'webinars',
+			'blocks/webinar-form-heading/block.php'   => 'webinars',
+			'blocks/overview-forms/block.php'         => 'product-overviews',
+			'blocks/webinar-presenters/block.php'     => 'webinars',
+			'blocks/webinar-schedule/block.php'       => 'webinars',
+			'blocks/webinar-status/block.php'         => 'webinars',
+			'blocks/recording/block.php'              => 'recordings',
+			'blocks/person/block.php'                 => 'people',
+			'blocks/person-metadata/block.php'        => 'people',
+			'blocks/linked-products/block.php'        => 'products',
+			'blocks/icon-list/block.php'              => null,
+			'blocks/solution-resources/block.php'     => 'solutions',
+			'blocks/latest-resources/block.php'       => null,
+			'blocks/tabs/block.php'                   => null,
+			'blocks/tab-panel/block.php'              => null,
+			'blocks/layered-graphic/block.php'        => null, // registers the shared assets; must precede its two children
+			'blocks/graphic-overlay/block.php'        => null,
+			'blocks/graphic-meter/block.php'          => null,
+			'blocks/graphic-pill/block.php'           => null,
+			'blocks/fundraiser-list/block.php'        => 'fundraisers',
+			'blocks/previous-studies/block.php'       => null,
+			'blocks/wistia-popover/block.php'         => null,
+			'blocks/reviews/block.php'                => null,
+			'blocks/integration-list/block.php'       => 'integrations',
+			'blocks/award-recipient-list/block.php'   => 'award-recipients',
+			'blocks/client-marquee/block.php'         => 'clients',
+			'blocks/dynamic-post-link/block.php'      => null,
+			'blocks/comparison-table/block.php'       => null,
+			'blocks/featured-resource/block.php'      => null,
+			'blocks/upcoming-events/block.php'        => null,
+			'blocks/resource-card-label/block.php'    => null,
+			'blocks/resource-schedule/block.php'      => null,
+			'blocks/resource-cta/block.php'           => null,
+			'blocks/resource-series/block.php'        => null,
+		],
+
+		'content' => [
+			'inc/icons.php'                           => null,
+			'inc/solution-terms.php'                    => null, // solution ⇄ category term helpers; used by always-on modules
+			'inc/solutions.php'                       => 'solutions',
+			'inc/blog-and-newsroom.php'               => null,
+			'inc/people.php'                          => 'people',
+			'inc/seo-author.php'                      => 'people',
+			'inc/testimonials.php'                    => 'testimonials',
+			'inc/faq.php'                             => 'faq',
+			'inc/products.php'                        => 'products',
+			'inc/webinars.php'                        => 'webinars',
+			'inc/recordings.php'                      => 'recordings', // not a post type: a passthrough to what were formerly "assets"
+			'inc/case-studies.php'                    => 'case-studies',
+			'inc/whitepapers.php'                     => 'whitepapers',
+			'inc/videos.php'                          => 'videos',
+			'inc/infographics.php'                    => 'infographics',
+			'inc/events.php'                          => 'events',
+			'inc/interactive-tools.php'               => 'interactive-tools',
+			'inc/toolkits.php'                        => 'toolkits',
+			'inc/guides.php'                          => 'guides',
+			'inc/integrations.php'                    => 'integrations',
+			'inc/fundraisers.php'                     => 'fundraisers',
+			'inc/product-overviews.php'               => 'product-overviews',
+			'inc/award-recipients.php'                => 'award-recipients',
+			'inc/who-we-serve.php'                    => 'who-we-serve',
+			'inc/clients.php'                         => 'clients',
+			'inc/resources.php'                       => null, // cross-CPT "Resources" query layer + REST endpoint
+			'inc/llms-txt.php'                        => null, // dynamic /llms.txt for AI agents
+			'inc/resource-series.php'                 => null, // `resource-series` taxonomy + series item resolver
+			'inc/archive-visibility.php'              => null, // hide_from_archives / hide_from_resource_center toggles
+			'inc/search.php'                          => null, // site search: scope, ?type= filter, counts, stylesheet
+			'inc/resource-relevance.php'              => 'resource-relevance', // AI-assisted per-child-Solution relevance tagging
+			'inc/resource-relevance-browser.php'      => 'resource-relevance', // Solutions submenu + Tagged Solutions column/filter
+			'inc/default-card-image.php'              => null, // fallback image for posts with no featured image
+			'inc/featured-resource.php'               => null, // Settings → Featured Content options page + helper
+			'inc/resource-cta.php'                    => null, // shared resource CTA config/html helper
+		],
+
+		'admin' => [
+			'inc/announcement-bar-settings.php'       => null,
+			'inc/webinar-promo.php'                   => 'webinars',
+			'inc/header-footer-edit-buttons.php'      => null, // "Edit Header" / "Edit Footer" hover buttons for editors
+			'inc/landing-page.php'                    => null, // simplified header / footer swap via ACF fields
+			'inc/ams-quiz.php'                        => 'ams-quiz',
+			'inc/last-modified-editor.php'            => null, // Last Modified Date: locked by default, per-save unlock
+			'inc/custom-menu-order.php'               => null, // dashboard sidebar menu order
+			'inc/patterns.php'                        => null,
+			'inc/check-content-for-block.php'         => null, // recursive block-in-content check (incl. patterns)
+			'inc/swoop-heading-cleanup.php'           => null, // strip stray &nbsp; in is-style-has-swoop headings
+			'inc/bg-rings-animation.php'              => null,
+			'inc/disable-comments.php'                => null,
+			'inc/admin-columns.php'                   => null,
+			'inc/admin-list-compact.php'              => null, // category chips + capped column widths on list tables
+			'inc/admin-dashboard.php'                 => null, // dashboard widgets
+		],
+	];
+}
+
+/**
+ * Absolute paths of the enabled modules in one registry group, in load order.
+ *
+ * functions.php requires these from a top-level foreach (not from inside a
+ * function) so each included file runs in global scope, as before.
+ *
+ * @param string $group 'blocks' | 'content' | 'admin'.
+ * @return string[]
+ */
+function momentive_module_files( string $group ): array {
+	$files = [];
+	foreach ( momentive_module_registry()[ $group ] ?? [] as $path => $feature ) {
+		if ( null !== $feature && ! momentive_feature_enabled( $feature ) ) {
+			continue;
+		}
+		$files[] = get_template_directory() . '/' . $path;
+	}
+	return $files;
+}
+
+/* -----------------------------------------------------------------------------
+   Solutions scope (shared category parent term)
+----------------------------------------------------------------------------- */
+
+/**
+ * The parent term in the shared `category` taxonomy whose children are the
+ * "solution" categories. Products, testimonials, FAQs, case studies,
+ * whitepapers, guides and infographics all scope their category pickers to it.
+ * Null when the term doesn't exist or the profile sets no slug.
+ */
+function momentive_get_scope_parent_term(): ?WP_Term {
+	$slug = (string) momentive_site_config_value( 'scope_term_slug', '' );
+	if ( '' === $slug ) {
+		return null;
+	}
+	$term = get_term_by( 'slug', $slug, 'category' );
+	return $term instanceof WP_Term ? $term : null;
+}
+
+/**
+ * Shared callback for `acf/fields/taxonomy/query/name=…` filters: limits a
+ * category picker to the children of the scope parent term, sorted by name.
+ * Replaces the identical closure that used to live in each CPT's inc/ file.
+ */
+function momentive_scope_category_picker_args( array $args ): array {
+	$parent = momentive_get_scope_parent_term();
+	if ( $parent ) {
+		$args['parent']  = $parent->term_id;
+		$args['orderby'] = 'name';
+		$args['order']   = 'ASC';
+	}
+	return $args;
+}
+
+/* -----------------------------------------------------------------------------
+   Theme.json overlay (per-site palette)
+----------------------------------------------------------------------------- */
+
+/**
+ * Applies the profile's `theme_json` overlay (config/profiles/{name}.theme.json)
+ * on top of the base theme.json, at the theme origin — so it re-colours the site
+ * from code, with no Site Editor "Browse styles" selection stored in the
+ * database, and user changes made in the Site Editor still win over it. The
+ * overlay must carry `"version": 3` and, for list settings like the colour
+ * palette, the full list (same slugs as theme.json), so it works whether WP
+ * merges presets by slug or replaces the list.
+ */
+add_filter( 'wp_theme_json_data_theme', function ( $theme_json ) {
+	$name = sanitize_file_name( (string) momentive_site_config_value( 'theme_json', '' ) );
+	if ( '' === $name ) {
+		return $theme_json;
+	}
+	$file = get_template_directory() . '/config/profiles/' . $name . '.theme.json';
+	if ( ! is_readable( $file ) ) {
+		return $theme_json;
+	}
+	$data = json_decode( (string) file_get_contents( $file ), true );
+	return is_array( $data ) ? $theme_json->update_with( $data ) : $theme_json;
+} );

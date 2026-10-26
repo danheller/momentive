@@ -1,0 +1,55 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"color": {
+			"palette": [
+				{ "color": "#ffffff",            "name": "White",              "slug": "base" },
+				{ "color": "#000000",            "name": "Black",              "slug": "contrast" },
+				{ "color": "rgb(245, 245, 247)", "name": "Neutral",            "slug": "neutral" },
+				{ "color": "#68419E",            "name": "Accent Color",       "slug": "primary" },
+				{ "color": "#DBD1E8",            "name": "Light Accent",       "slug": "light-accent" },
+				{ "color": "#EDE8F3",            "name": "Extra Light Accent", "slug": "extralight-accent" },
+				{ "color": "#F6F4F9",            "name": "Super Light Accent", "slug": "superlight-accent" },
+				{ "color": "#f26522",            "name": "Orange",             "slug": "secondary" },
+				{ "color": "#1D122C",            "name": "Dark Purple",        "slug": "dark" },
+				{ "color": "#AC96CA",            "name": "Brand Lilac",        "slug": "brand" },
+				{ "color": "#F0ECF5",            "name": "Light Lilac",        "slug": "aqua" },
+				{ "color": "#7B61FF",            "name": "Purple",             "slug": "purple" },
+				{ "color": "#D73F5D",            "name": "Rose",               "slug": "rose" }
+			],
+			"gradients": [
+				{
+					"gradient": "linear-gradient(rgb(255, 255, 255), rgb(246, 244, 249))",
+					"name": "White to Super Light Accent",
+					"slug": "white-to-superlight"
+				},
+				{
+					"gradient": "linear-gradient(rgb(237, 232, 243), rgb(255, 255, 255))",
+					"name": "Light Accent to White",
+					"slug": "vertical"
+				},
+				{
+					"gradient": "linear-gradient(rgb(255, 255, 255), rgb(246, 244, 249), rgb(255, 255, 255))",
+					"name": "White to Super Light Accent to White",
+					"slug": "white-light-white"
+				},
+				{
+					"gradient": "linear-gradient(90deg, rgb(237, 232, 243) 0%, rgb(246, 244, 249) 100%)",
+					"name": "Horizontal Light Accent to Super Light Accent",
+					"slug": "light-to-superlight-horizontal"
+				},
+				{
+					"gradient": "linear-gradient(180deg, rgb(29, 18, 44) 30%, rgb(47, 29, 71) 100%)",
+					"name": "Dark Purple",
+					"slug": "dark-navy"
+				},
+				{
+					"gradient": "linear-gradient(180deg, rgb(29, 18, 44), rgb(73, 46, 111))",
+					"name": "Dark to Mid Purple",
+					"slug": "navy-purple"
+				}
+			]
+		}
+	}
+}
