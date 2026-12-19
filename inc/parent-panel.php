@@ -12,6 +12,8 @@
  *       'role'       => 'child' | 'source',  // anything else = this module does nothing
  *       'feed_url'   => '…',                 // child only; default: brand.parent.url + /wp-json/momentive/v1/parent-panel
  *       'utm_source' => 'givesmart',         // child only; default: sanitized brand short_name
+ *       'match_hosts'=> [ 'givesmart.com', … ], // child only; every host this site is served from (live, staging, …),
+ *                                            // so the panel can mark "You are here" when the feed lists the live URL
  *   ],
  *
  * SOURCE
@@ -59,7 +61,7 @@ const MOMENTIVE_PARENT_PANEL_MAX_ITEMS = 40;
 /**
  * The profile's `parent_bar` settings, normalised.
  *
- * @return array{role:string,feed_url:string,utm_source:string}
+ * @return array{role:string,feed_url:string,utm_source:string,match_hosts:string[]}
  */
 function momentive_parent_bar_config(): array {
 	$cfg = momentive_site_config_value( 'parent_bar', [] );
@@ -72,10 +74,22 @@ function momentive_parent_bar_config(): array {
 		$utm = sanitize_title( (string) momentive_brand( 'short_name', get_bloginfo( 'name' ) ) );
 	}
 
+	// Hosts may be given as bare hosts or full URLs; stored as lower-case hosts without "www.".
+	$hosts = [];
+	foreach ( (array) ( $cfg['match_hosts'] ?? [] ) as $h ) {
+		$h = (string) $h;
+		$h = strtolower( (string) ( false !== strpos( $h, '//' ) ? wp_parse_url( $h, PHP_URL_HOST ) : trim( $h, " /\t" ) ) );
+		$h = preg_replace( '/^www\./', '', $h );
+		if ( '' !== $h ) {
+			$hosts[] = $h;
+		}
+	}
+
 	return [
-		'role'       => in_array( $role, [ 'child', 'source' ], true ) ? $role : '',
-		'feed_url'   => (string) ( $cfg['feed_url'] ?? '' ),
-		'utm_source' => $utm,
+		'role'        => in_array( $role, [ 'child', 'source' ], true ) ? $role : '',
+		'feed_url'    => (string) ( $cfg['feed_url'] ?? '' ),
+		'utm_source'  => $utm,
+		'match_hosts' => array_values( array_unique( $hosts ) ),
 	];
 }
 

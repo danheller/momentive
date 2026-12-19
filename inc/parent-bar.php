@@ -182,7 +182,8 @@ function momentive_parent_bar_print_panel(): void {
 	$items = (array) apply_filters( 'momentive_parent_panel_items', $data['items'] );
 	usort( $items, static fn( array $a, array $b ): int => strcasecmp( $a['name'], $b['name'] ) );
 
-	$here = momentive_parent_bar_host( home_url( '/' ) );
+	// Hosts that mean "this site": the one being served right now, plus the profile's match_hosts.
+	$here = array_merge( [ momentive_parent_bar_host( home_url( '/' ) ) ], momentive_parent_bar_config()['match_hosts'] );
 	$utm  = [
 		'utm_source'   => momentive_parent_bar_config()['utm_source'],
 		'utm_medium'   => 'parent-bar',
@@ -208,7 +209,7 @@ function momentive_parent_bar_print_panel(): void {
 
 	echo '<section class="parent-panel__group"><h3>' . esc_html__( 'Our products', 'momentive' ) . '</h3><ul class="parent-panel__list">';
 	foreach ( $items as $item ) {
-		$current = momentive_parent_bar_host( $item['url'] ) === $here;
+		$current = in_array( momentive_parent_bar_host( $item['url'] ), $here, true );
 		$style   = $item['accent'] ? ' style="--icon-link-accent:' . esc_attr( $item['accent'] ) . '"' : '';
 
 		if ( $item['icon'] ) {

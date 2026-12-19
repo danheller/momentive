@@ -180,6 +180,12 @@ return [
 	// 'feed_url' and 'utm_source' override the derived defaults.
 	'parent_bar' => [
 		'role' => 'child',
+		// Every host this site is served from, so "You are here" also shows on staging.
+		'match_hosts' => [
+			'givesmart.com',
+			'givesmartstg.wpengine.com',
+			'givesmartsite.wpengine.com',
+		],
 	],
 
 	// Module switches. Keys match the registry in momentive_module_registry().
