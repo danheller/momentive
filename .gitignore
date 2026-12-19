@@ -1,2 +1,3 @@
 node_modules/
 blocks/build/
+.DS_Store

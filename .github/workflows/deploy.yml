@@ -1,0 +1,108 @@
+name: Deploy theme to WP Engine
+
+# Pushes to main deploy to Momentive staging and GiveSmart dev automatically.
+# Production is manual: Actions tab -> "Deploy theme to WP Engine" -> Run workflow -> production
+# (gated by the "production" GitHub Environment's required reviewers).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        type: choice
+        options: [staging, givesmart-dev, production]
+        default: staging
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Theme folder on every install. Files land here, not at the install root.
+  REMOTE_PATH: wp-content/themes/momentive/
+  # Dotfiles are skipped by default; dev-only files stay off the servers.
+  RSYNC_FLAGS: >-
+    -azvr --inplace
+    --exclude='.*'
+    --exclude='/node_modules' --exclude='/notes' --exclude='/migrations'
+    --exclude='/package.json' --exclude='/package-lock.json'
+    --exclude='/webpack.config.js' --exclude='/babel.config.js'
+    --exclude='*.md'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # blocks/build/ is gitignored, so compile the JSX blocks (impact-stat) here.
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: theme
+          path: |
+            .
+            !node_modules
+            !.git
+          include-hidden-files: false
+          if-no-files-found: error
+
+  deploy-staging:
+    needs: build
+    if: github.event_name == 'push' || inputs.target == 'staging'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: theme
+          path: theme
+      - uses: wpengine/github-action-wpe-site-deploy@v3
+        with:
+          WPE_SSHG_KEY_PRIVATE: ${{ secrets.WPE_SSHG_KEY_PRIVATE }}
+          WPE_ENV: momentivestg
+          SRC_PATH: theme/
+          REMOTE_PATH: ${{ env.REMOTE_PATH }}
+          FLAGS: ${{ env.RSYNC_FLAGS }}
+
+  deploy-givesmart-dev:
+    needs: build
+    if: github.event_name == 'push' || inputs.target == 'givesmart-dev'
+    runs-on: ubuntu-latest
+    environment: givesmart-dev
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: theme
+          path: theme
+      - uses: wpengine/github-action-wpe-site-deploy@v3
+        with:
+          WPE_SSHG_KEY_PRIVATE: ${{ secrets.WPE_SSHG_KEY_PRIVATE }}
+          WPE_ENV: givesmartsite
+          SRC_PATH: theme/
+          REMOTE_PATH: ${{ env.REMOTE_PATH }}
+          FLAGS: ${{ env.RSYNC_FLAGS }}
+
+  deploy-production:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'production' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: theme
+          path: theme
+      - uses: wpengine/github-action-wpe-site-deploy@v3
+        with:
+          WPE_SSHG_KEY_PRIVATE: ${{ secrets.WPE_SSHG_KEY_PRIVATE }}
+          WPE_ENV: momentiveprd
+          SRC_PATH: theme/
+          REMOTE_PATH: ${{ env.REMOTE_PATH }}
+          FLAGS: ${{ env.RSYNC_FLAGS }}
