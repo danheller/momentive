@@ -56,6 +56,7 @@ function momentive_site_config_defaults(): array {
 		'brand'           => [],
 		'llms'            => [], // curated llms.txt layer; empty = generated from content types
 		'theme_json'      => '',
+		'parent_bar'      => [], // 'role' => 'child' | 'source' — see inc/parent-panel.php
 		'features'        => [],
 	];
 }
@@ -245,6 +246,8 @@ function momentive_module_registry(): array {
 
 		'content' => [
 			'inc/icons.php'                           => null,
+			'inc/parent-panel.php'                    => 'parent-bar', // Momentive Software panel data: bundled/cached/options + REST feed (no-op without profile parent_bar.role)
+			'inc/parent-bar.php'                      => 'parent-bar', // header toggle + panel on child sites
 			'inc/image-sizes.php'                     => null, // momentive_image_size(): on-demand intermediate sizes
 			'inc/solution-terms.php'                    => null, // solution ⇄ category term helpers; used by always-on modules
 			'inc/solutions.php'                       => 'solutions',

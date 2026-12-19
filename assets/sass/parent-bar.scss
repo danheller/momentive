@@ -1,0 +1,294 @@
+@use 'config' as *;
+
+/*
+ * Parent bar + panel (inc/parent-bar.php). Loaded only on sites that carry the
+ * bar. Defaults only: navy bar, left drawer, shown on mobile too.
+ */
+
+:root {
+	--parent-bar-bg: var(--navy-color, #172459);
+	--parent-bar-fg: #fff;
+	--parent-bar-ease: cubic-bezier(.2, .7, .2, 1);
+	--parent-bar-bottom: 0px; // set by JS when the panel opens
+}
+
+/* ---- The bar ---- */
+.site-header:has(> .header-topbar.parent-bar) > .header-topbar.parent-bar,
+.header-topbar.parent-bar {
+	--parent-bar-fg: #fff;
+	background: var(--parent-bar-bg);
+	color: var(--parent-bar-fg);
+	border-bottom: 0;
+	z-index: 102; // above the scrim (100) and panel (101) so the toggle stays clickable
+
+	a,
+	a:hover,
+	a:focus-visible { color: var(--parent-bar-fg); }
+	a:hover { text-decoration: underline; }
+
+	.header-topbar__inner { align-items: center; }
+
+	// The theme's icon-links hover to dark text; keep them white on navy.
+	.icon-link { --icon-link-accent: #fff; color: var(--parent-bar-fg); }
+	.icon-link::before,
+	.icon-link::after { display: none !important; }
+	.icon-link__icon,
+	.icon-link__icon::before,
+	.icon-link__icon::after { background: none !important; box-shadow: none !important; }
+	.icon-link:hover .icon-link__title,
+	.icon-link:focus-visible .icon-link__title,
+	.icon-link:hover .icon-link__icon,
+	.icon-link:focus-visible .icon-link__icon { color: var(--parent-bar-fg); }
+}
+
+/* ---- Toggle ---- */
+.parent-bar__toggle {
+	all: unset;
+	box-sizing: border-box;
+	display: none; // shown once JS is ready — it does nothing without it
+	align-items: center;
+	gap: .6rem;
+	height: var(--topbar-h, 2rem);
+	padding: 0 .25rem;
+	border-radius: .5rem;
+	cursor: pointer;
+	color: var(--parent-bar-fg);
+
+	&:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}
+.parent-bar.js-ready .parent-bar__toggle { display: inline-flex; }
+
+// Until JS runs, show the name as plain text so the bar isn't empty/jumpy.
+.parent-bar:not(.js-ready) .parent-bar__toggle {
+	display: inline-flex;
+	pointer-events: none;
+	.parent-bar__pill { visibility: hidden; }
+}
+
+.parent-bar__logo {
+	display: block;
+	flex: none;
+	width: 1.1rem;
+	height: 1.05rem;
+	background: url("../images/momentive-logo-white.svg") left center / auto 100% no-repeat;
+}
+.parent-bar__name {
+	font-weight: 650;
+	font-size: .8125rem;
+	letter-spacing: .01em;
+	white-space: nowrap;
+}
+
+.parent-bar__pill {
+	display: inline-flex;
+	align-items: center;
+	gap: .35rem;
+	overflow: hidden;
+	height: 1.4rem;
+	padding: 0 .5rem;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, .14);
+	font-size: .6875rem;
+	font-weight: 600;
+	letter-spacing: .02em;
+	white-space: nowrap;
+	transition: background .2s;
+}
+.parent-bar__label {
+	max-width: 0;
+	opacity: 0;
+	overflow: hidden;
+	transition: max-width .35s var(--parent-bar-ease), opacity .2s;
+}
+.parent-bar__label-close { display: none; }
+.parent-bar__chev,
+.parent-bar__x { flex: none; width: .7rem; height: .7rem; }
+.parent-bar__chev { transform: rotate(-90deg); transition: transform .3s var(--parent-bar-ease); } // points toward the drawer
+.parent-bar__x { display: none; }
+
+.parent-bar__toggle:hover .parent-bar__pill,
+.parent-bar__toggle:focus-visible .parent-bar__pill { background: rgba(255, 255, 255, .26); }
+.parent-bar__toggle:hover .parent-bar__label,
+.parent-bar__toggle:focus-visible .parent-bar__label { max-width: 9rem; opacity: 1; }
+.parent-bar__toggle:hover .parent-bar__chev { transform: rotate(-90deg) translateY(1px); }
+
+// Open: pill turns white and reads "Close ✕"
+.parent-bar__toggle[aria-expanded="true"] {
+	.parent-bar__label { max-width: 9rem; opacity: 1; }
+	.parent-bar__label-open,
+	.parent-bar__chev { display: none; }
+	.parent-bar__label-close { display: inline; }
+	.parent-bar__x { display: block; }
+	.parent-bar__pill { background: #fff; color: var(--parent-bar-bg); }
+}
+
+@media (hover: none) {
+	.parent-bar__label { max-width: 9rem; opacity: 1; }
+}
+
+// Narrow screens: keep the bar compact (the pill label stays hidden unless open).
+@media (max-width: 782px) {
+	.parent-bar__name { font-size: .75rem; }
+	.parent-bar__label { display: none; }
+	.parent-bar__toggle[aria-expanded="true"] .parent-bar__label { display: inline; }
+}
+
+/* ---- Panel + backdrop ---- */
+.parent-panel__scrim {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	background: rgba(15, 8, 25, .45);
+	opacity: 0;
+	transition: opacity .3s;
+
+	&[hidden] { display: block; visibility: hidden; transition: opacity .3s, visibility 0s linear .3s; }
+}
+.parent-panel__scrim { top: var(--parent-bar-bottom); } // keeps the bar (and its toggle) uncovered
+body.parent-panel-open .parent-panel__scrim { opacity: 1; visibility: visible; transition: opacity .3s; }
+
+.parent-panel {
+	position: fixed;
+	z-index: 101;
+	top: var(--parent-bar-bottom);
+	bottom: 0;
+	left: 0;
+	width: min(25rem, 92vw);
+	overflow: auto;
+	overscroll-behavior: contain;
+	background: #fff;
+	color: var(--wp--preset--color--contrast, #111);
+	box-shadow: 0 24px 60px rgba(29, 18, 44, .28);
+	transform: translateX(-100%);
+	visibility: hidden;
+	transition: transform .4s var(--parent-bar-ease), visibility 0s linear .4s;
+
+	h2, h3, p { margin: 0; }
+}
+body.parent-panel-open .parent-panel {
+	transform: none;
+	visibility: visible;
+	transition: transform .4s var(--parent-bar-ease), visibility 0s;
+}
+
+.parent-panel__inner {
+	position: relative;
+	display: grid;
+	gap: 1.75rem;
+	padding: 1.75rem 1.5rem 2rem;
+}
+
+.parent-panel__close {
+	all: unset;
+	position: absolute;
+	top: .75rem;
+	right: .75rem;
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 999px;
+	cursor: pointer;
+
+	&:hover,
+	&:focus-visible { background: #f1eef6; }
+	&:focus-visible { outline: 2px solid currentColor; }
+	svg { width: 1rem; height: 1rem; }
+}
+
+.parent-panel__intro {
+	padding-right: 2rem; // clear of the close button
+	h2 { font-size: 1.5rem; line-height: 1.15; margin-bottom: .5rem; }
+	p { font-size: .9375rem; line-height: 1.5; color: #4a4558; }
+}
+.parent-panel__about {
+	display: inline-block;
+	margin-top: .75rem;
+	font-weight: 600;
+	font-size: .9375rem;
+}
+
+.parent-panel__group h3 {
+	margin-bottom: .5rem;
+	font-size: .6875rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .08em;
+	color: #6d6680;
+}
+
+.parent-panel__list {
+	display: grid;
+	gap: .15rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.parent-panel__item {
+	--icon-link-accent: var(--accent-color, #0078ff);
+
+	a {
+		display: grid;
+		grid-template-columns: 2.25rem 1fr;
+		gap: .75rem;
+		align-items: center;
+		margin: 0 -.5rem;
+		padding: .5rem;
+		border-radius: .6rem;
+		color: inherit;
+		text-decoration: none;
+	}
+	// Same tint the Momentive megamenu dropdowns use.
+	a:hover,
+	a:focus-visible { background: color-mix(in oklab, var(--icon-link-accent) 20%, white); }
+	&.is-current a { background: color-mix(in oklab, var(--icon-link-accent) 12%, white); pointer-events: none; }
+}
+
+.parent-panel__icon {
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	overflow: hidden;
+	border-radius: .6rem;
+	background: #fff;
+	color: var(--icon-link-accent);
+	box-shadow: inset 0 0 0 1px rgba(29, 18, 44, .1);
+
+	svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+}
+.parent-panel__icon--tile {
+	background: var(--icon-link-accent);
+	color: #fff;
+	font-weight: 700;
+	font-size: 1rem;
+	box-shadow: none;
+}
+
+.parent-panel__name { display: block; font-weight: 650; font-size: .9375rem; line-height: 1.2; }
+.parent-panel__tag { display: block; font-size: .8125rem; line-height: 1.3; color: #6d6680; }
+.parent-panel__here {
+	margin-left: .4rem;
+	padding: .1rem .4rem;
+	border-radius: 999px;
+	vertical-align: 1px;
+	font-size: .625rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	background: color-mix(in oklab, var(--icon-link-accent) 18%, white);
+	color: #2b2540;
+}
+.parent-panel__foot { font-size: .75rem; color: #8a849a; }
+
+@media (max-width: 782px) {
+	.parent-panel { width: min(25rem, 100vw); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.parent-panel,
+	.parent-panel__scrim,
+	.parent-bar__label,
+	.parent-bar__chev { transition: none; }
+}

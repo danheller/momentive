@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "updated": "2026-12-18",
+  "heading": "Momentive Software",
+  "summary": "Momentive Software amplifies the impact of over 37,000 purpose-driven organizations in over 30 countries. Our cloud-based software and services help mission-driven organizations and associations engage the people they serve, simplify operations, and grow revenue.",
+  "about": {
+    "label": "About Momentive Software",
+    "url": "https://momentivesoftware.com/about-us/"
+  },
+  "items": [
+    {
+      "name": "A2Z Events",
+      "tagline": "Trade show and conference software",
+      "url": "https://mya2zevents.com",
+      "accent": "#91ab45",
+      "icon": "a2z"
+    },
+    {
+      "name": "Aptify",
+      "tagline": "Enterprise AMS for global associations",
+      "url": "https://www.aptify.com",
+      "accent": "#e65244",
+      "icon": "aptify"
+    },
+    {
+      "name": "Certification Management",
+      "tagline": "Certification and credentialing management software",
+      "url": "https://momentivesoftware.com/products/certification-management/",
+      "accent": "#5899f8",
+      "icon": "certificationmanagement"
+    },
+    {
+      "name": "Cobalt AMS",
+      "tagline": "Dynamics 365 AMS for associations",
+      "url": "https://momentivesoftware.com/products/cobalt-ams/",
+      "accent": "#18276c",
+      "icon": "cobalt"
+    },
+    {
+      "name": "GiveSmart",
+      "tagline": "Fundraising, auctions and galas",
+      "url": "https://www.givesmart.com",
+      "accent": "#68419e",
+      "icon": ""
+    },
+    {
+      "name": "MemberClicks",
+      "tagline": "Membership management for associations and chambers",
+      "url": "https://www.memberclicks.com",
+      "accent": "#2b93d1",
+      "icon": "memberclicks"
+    },
+    {
+      "name": "MIP Accounting",
+      "tagline": "Fund accounting for nonprofits and associations",
+      "url": "https://www.mip.com",
+      "accent": "#deae51",
+      "icon": "mip"
+    },
+    {
+      "name": "Momentive Careers",
+      "tagline": "Career center software for associations",
+      "url": "https://momentivesoftware.com/products/momentive-careers/",
+      "accent": "#d73f5d",
+      "icon": "careers"
+    },
+    {
+      "name": "NetForum AMS",
+      "tagline": "Mid-size AMS for efficient operations",
+      "url": "https://momentivesoftware.com/products/netforum-ams/",
+      "accent": "#68419e",
+      "icon": "netforum"
+    },
+    {
+      "name": "Nimble AMS",
+      "tagline": "Salesforce AMS for complex associations",
+      "url": "https://www.nimbleams.com",
+      "accent": "#E09033",
+      "icon": "nimble"
+    },
+    {
+      "name": "Path LMS",
+      "tagline": "Scalable learning for members and professionals",
+      "url": "https://momentivesoftware.com/products/path-lms/",
+      "accent": "#18276c",
+      "icon": "path"
+    },
+    {
+      "name": "ThreeSixty",
+      "tagline": "Configurable AMS for membership and financials",
+      "url": "https://momentivesoftware.com/products/threesixty/",
+      "accent": "#d85553",
+      "icon": "threesixty"
+    },
+    {
+      "name": "VolunteerMatters",
+      "tagline": "Volunteer management for nonprofits and associations",
+      "url": "https://www.volunteermatters.com",
+      "accent": "#8fbe56",
+      "icon": "volunteermatters"
+    },
+    {
+      "name": "WildApricot",
+      "tagline": "Budget-friendly membership software for small teams",
+      "url": "https://www.wildapricot.com",
+      "accent": "#e18a48",
+      "icon": "wildapricot"
+    },
+    {
+      "name": "YourMembership AMS",
+      "tagline": "All-in-one AMS for small associations",
+      "url": "https://www.yourmembership.com",
+      "accent": "#bdca41",
+      "icon": "yourmembership"
+    }
+  ]
+}

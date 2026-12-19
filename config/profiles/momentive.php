@@ -141,6 +141,12 @@ return [
 		'youtube_show_url'    => 'https://www.youtube.com/playlist?list=PLCGpJYCfBoE5UqhQnkJIlMxhAScBTx3lr',
 	],
 
+	// This site edits the Momentive Software panel (Settings → Parent Panel) and
+	// publishes it at /wp-json/momentive/v1/parent-panel for the child sites.
+	'parent_bar' => [
+		'role' => 'source',
+	],
+
 	// Module switches. Keys match the registry in momentive_module_registry().
 	'features' => [
 		'solutions'          => true,

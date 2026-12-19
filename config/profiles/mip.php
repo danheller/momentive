@@ -66,6 +66,13 @@ return [
 		// 'frame-src'   => [ … ],
 	],
 
+	// "Momentive Software" bar + product panel in the header's top bar. 'child'
+	// fetches the parent site's product list (inc/parent-panel.php); optional
+	// 'feed_url' and 'utm_source' override the derived defaults.
+	'parent_bar' => [
+		'role' => 'child',
+	],
+
 	// Module switches. Keys match the registry in momentive_module_registry().
 	// Enabled = what the Figma examples (product page, client support hub) imply:
 	// client logos, testimonials, FAQ accordion, customer stories, resource cards,
