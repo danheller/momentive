@@ -1,0 +1,31 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/product-strip-item",
+	"title": "Product Strip Slide",
+	"category": "momentive",
+	"icon": "format-image",
+	"description": "One screenshot in a Product Strip, with the kicker, title and bullet list shown in its lightbox.",
+	"parent": [ "momentive/product-strip" ],
+	"attributes": {
+		"mediaId":     { "type": "integer", "default": 0 },
+		"mediaUrl":    { "type": "string",  "default": "" },
+		"mediaAlt":    { "type": "string",  "default": "" },
+		"mediaWidth":  { "type": "integer", "default": 0 },
+		"mediaHeight": { "type": "integer", "default": 0 },
+		"phone":       { "type": "boolean", "default": false },
+		"kicker":      { "type": "string",  "default": "" },
+		"title":       { "type": "string",  "default": "" },
+		"cta":         { "type": "string",  "default": "" },
+		"buttonLabel": { "type": "string",  "default": "" },
+		"buttonUrl":   { "type": "string",  "default": "" },
+		"buttonNewTab":{ "type": "boolean", "default": false }
+	},
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "momentive-product-strip-editor",
+	"editorStyle": "momentive-product-strip",
+	"render": "file:./render.php"
+}

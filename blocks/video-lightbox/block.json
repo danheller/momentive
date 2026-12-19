@@ -1,0 +1,27 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/video-lightbox",
+	"title": "Video Lightbox Card",
+	"category": "momentive",
+	"icon": "video-alt3",
+	"description": "A YouTube thumbnail card that opens the video in a lightbox. Eyebrow, title and description are ordinary blocks inside it.",
+	"keywords": [ "youtube", "video", "lightbox", "popup", "thumbnail", "spotlight" ],
+	"attributes": {
+		"videoUrl":   { "type": "string", "default": "" },
+		"posterId":   { "type": "integer", "default": 0 },
+		"posterUrl":  { "type": "string", "default": "" },
+		"uploadDate": { "type": "string", "default": "" },
+		"duration":   { "type": "string", "default": "" }
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "momentive-video-lightbox-editor",
+	"editorStyle": "momentive-video-lightbox",
+	"style": "momentive-video-lightbox",
+	"render": "file:./render.php"
+}

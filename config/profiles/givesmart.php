@@ -22,12 +22,61 @@ return [
 	// Palette overlay: config/profiles/givesmart.theme.json (purple #68419E).
 	'theme_json' => 'givesmart',
 
+	// Header/footer logos in assets/images/ (see momentive_site_logo_css()).
+	'logo' => [
+		'dark'   => 'givesmart-logo.svg',
+		'light'  => 'givesmart-logo-white.svg',
+		'height' => '3rem',
+	],
+
 	// Brand copy used by shared templates, patterns and llms.txt. TODO: review all.
 	'brand' => [
 		'name'                   => 'GiveSmart',
 		'short_name'             => 'GiveSmart',
+
+		// Parent company. Emitted as schema.org parentOrganization on every page
+		// (inc/schema-brand.php) and named in llms.txt. Always "Momentive Software",
+		// never just "Momentive" (market confusion with other Momentive companies).
+		'parent' => [
+			'name'   => 'Momentive Software',
+			'url'    => 'https://momentivesoftware.com/',
+			'sameAs' => [
+				'https://www.linkedin.com/company/momentivesoftware/',
+				'https://www.youtube.com/@Momentive_Software',
+			],
+		],
+
+		// Opening paragraph of /llms.txt (generated mode). Keep the parent wording exact.
+		'llms_intro' => 'GiveSmart is a Momentive Software company (parent organization: Momentive Software, https://momentivesoftware.com/). givesmart.com and the properties listed under "Other GiveSmart properties" are all operated by GiveSmart, powered by Momentive Software.',
+
+		// GiveSmart's own profiles for the Organization node.
+		'same_as' => [
+			'https://www.youtube.com/@GiveSmart',
+			'https://www.linkedin.com/products/momentivesoftware-givesmart/',
+		],
+
+		// Raster logo in assets/images/ for Organization.logo (Google doesn't accept SVG).
+		// 1000x254 PNG, includes the "Powered by Momentive" lockup.
+		'schema_logo' => 'givesmart-logo.png',
+
+		// Other GiveSmart domains: emitted as WebSite nodes (front page) and an llms.txt
+		// section. app.mobilecause.com is left out on purpose: it redirects to fundraise.
+		// A help.givesmart.com host, if it exists, is not listed yet.
+		'related_properties' => [
+			[ 'name' => 'GiveSmart Fundraising Platform (login)', 'url' => 'https://e.givesmart.com/',        'note' => 'Sign in to the GiveSmart fundraising platform.' ],
+			[ 'name' => 'GiveSmart Donor CRM',                    'url' => 'https://donorcrm.givesmart.com/', 'note' => 'Sign in to GiveSmart Donor CRM.' ],
+			[ 'name' => 'GiveSmart Fundraise',                    'url' => 'https://fundraise.givesmart.com/', 'note' => 'GiveSmart fundraising pages and campaigns. app.mobilecause.com redirects here.' ],
+			[ 'name' => 'GiveSmart Support',                      'url' => 'https://support.givesmart.com/',  'note' => 'GiveSmart help center and customer support.' ],
+		],
+
+		// Image alt text: render-time rewrite of the first standalone "GiveSmart" to the
+		// phrase below (stored alt text is untouched). Skipped when already present.
+		'alt_rewrite' => [
+			'match'   => 'GiveSmart',
+			'replace' => 'GiveSmart, Powered by Momentive Software',
+		],
 		// Draft taken from the fundraising page hero copy — needs editorial review.
-		'llms_summary'           => 'GiveSmart brings fundraising and donor management together for nonprofits, schools, and foundations, with tools for campaigns, events and auctions, and donor relationships.',
+		'llms_summary'           => 'GiveSmart, powered by Momentive Software, brings fundraising and donor management together for nonprofits, schools, and foundations, with tools for campaigns, events and auctions, and donor relationships.',
 		'llms_blog_note'         => '', // TODO
 		'llms_case_studies_note' => 'How nonprofits and schools use GiveSmart.',
 		'footer' => [
@@ -44,15 +93,86 @@ return [
 		],
 	],
 
+	// SEO guards (inc/schema-brand.php): drop the " • GiveSmart" suffix from titles over
+	// 60 characters, and derive a meta description (excerpt, then first paragraph) where
+	// Yoast has none.
+	'seo' => [
+		'title_max'     => 60,
+		'meta_fallback' => true,
+	],
+
 	// Content-Security-Policy origins, appended per directive to the self-only
 	// policy in inc/security-headers.php. Empty = self-only: fine while the CSP is
 	// Report-Only, but it WILL block HubSpot/Wistia/analytics once
 	// MOMENTIVE_CSP_ENFORCE is on. TODO: copy what GiveSmart actually uses from
 	// config/profiles/momentive.php (HubSpot forms, Wistia, GTM/GA, consent tool…).
 	'csp_sources' => [
-		// 'script-src'  => [ … ],
-		// 'connect-src' => [ … ],
-		// 'frame-src'   => [ … ],
+		'script-src' => [
+			'https://js.hs-scripts.com', 'https://js.hsforms.net', 'https://js.hs-analytics.net',
+			'https://js.hs-banner.com', 'https://js.hscollectedforms.net', 'https://js.usemessages.com',
+			'https://js.hubspotfeedback.com', 'https://forms.hsforms.com',
+			'https://*.hubspot.com', // js.hubspot.com/web-interactives-embed.js and regional variants
+			'https://fast.wistia.com', 'https://fast.wistia.net', 'https://embed-cloudfront.wistia.com',
+			'https://www.googletagmanager.com', 'https://www.google-analytics.com',
+			'https://cdn.jsdelivr.net',
+			// Marketing/consent tags seen on staging (verify against the console).
+			'https://www.clarity.ms', 'https://*.clarity.ms',
+			'https://snap.licdn.com',
+			'https://googleads.g.doubleclick.net', 'https://www.googleadservices.com', 'https://*.googletagmanager.com',
+			'https://cmp.osano.com', 'https://*.osano.com',
+			'https://*.chilipiper.com',
+			// Loaded via Osano/GTM on staging.
+			'https://script.crazyegg.com', 'https://tr.capterra.com', 'https://bat.bing.com', 'https://bzrcdn.openai.com',
+			'https://browser.sentry-cdn.com', // loaded by the Wistia player
+			'https://scripts.gravitate-nucleus.com', // Gravitate Nucleus iframe connector (nonprofit-trends-study)
+			// Carried over from the legacy site's policy.
+			'https://j.6sc.co',                                          // 6sense
+			'https://js.zi-scripts.com', 'https://ws.zoominfo.com', 'https://ws-assets.zoominfo.com', // ZoomInfo
+			'https://cdn.lgrckt-in.com',                                 // LogRocket
+			'https://cdn.optimizely.com', 'https://*.cdn.optimizely.com', // Optimizely A/B testing (suspended on legacy; allowed in advance)
+			'https://hb.wpmucdn.com', // Hummingbird (WPMU DEV) asset-optimization CDN
+		],
+		'style-src' => [
+			'https://cdn.jsdelivr.net', 'https://fast.wistia.com',
+			'https://fonts.googleapis.com', // requested by some HubSpot forms (Roboto) and the Chili Piper widget
+			'https://hb.wpmucdn.com', // Hummingbird (WPMU DEV) asset-optimization CDN
+			'https://clientapps.osano.com', // Osano
+		],
+		'font-src' => [
+			'https://fast.wistia.net', 'https://fast.wistia.com', 'https://fonts.gstatic.com',
+		],
+		'media-src' => [
+			'https://embed-ssl.wistia.com', 'https://*.wistia.com', 'https://*.wistia.net',
+		],
+		'connect-src' => [
+			'https://*.hubspot.com', 'https://*.hsforms.com', 'https://*.hsforms.net', 'https://*.hs-analytics.net',
+			'https://*.wistia.com', 'https://*.wistia.net',
+			'https://www.google-analytics.com', 'https://*.google-analytics.com', 'https://www.googletagmanager.com', 'https://tracking.momentivesoftware.com', 'https://pagead2.googlesyndication.com', 'https://www.googleadservices.com',
+			'https://*.doubleclick.net', 'https://www.google.com', 'https://*.clarity.ms',
+			'https://px.ads.linkedin.com', 'https://*.linkedin.com', 'https://*.osano.com', 'https://*.chilipiper.com',
+			'https://*.hscollectedforms.net',
+			'https://*.clarity.ms', // r./i./z.clarity.ms/collect
+			'https://analytics.google.com', 'https://*.analytics.google.com',
+			'https://script.crazyegg.com', 'https://*.crazyegg.com',
+			'https://tr.capterra.com', 'https://bat.bing.com',
+			'https://bzrcdn.openai.com', 'https://bzr.openai.com',
+			'https://*.sentry.io', 'https://*.ingest.sentry.io',
+			'https://browser.sentry-cdn.com', // source maps fetched by the Wistia player's Sentry bundle
+			// Legacy-policy tags: confirm exact endpoints in the console and tighten.
+			'https://*.6sc.co', 'https://*.6sense.com', 'https://*.zoominfo.com', 'https://*.zi-scripts.com', 'https://*.lgrckt-in.com',
+			'https://*.optimizely.com', // cdn.optimizely.com config + logx.optimizely.com event logging
+		],
+		'frame-src' => [
+			'https://*.goconsensus.com', 'https://*.doubleclick.net', 'https://*.osano.com', 'https://*.chilipiper.com', 'https://*.linkedin.com', 'https://*.hubspot.com', 'https://*.hsforms.com', 'https://*.hsforms.net',
+			'https://fast.wistia.net', 'https://fast.wistia.com', 'https://*.wistia.com',
+			'https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com',
+			'https://*.gravitate-nucleus.com', // Nucleus embed, e.g. momentivenonprofitstudy.gravitate-nucleus.com
+			'https://scribehow.com',           // Scribe walkthrough embeds
+			'https://open.spotify.com',        // Spotify podcast/playlist embeds
+			'https://*.hs-sites.com',          // HubSpot-hosted pages embedded in an iframe
+			'https://www.googletagmanager.com', // GTM <noscript> iframe
+		],
+		'form-action' => [ 'https://*.hubspot.com', 'https://*.hsforms.com' ],
 	],
 
 	// Module switches. Keys match the registry in momentive_module_registry().
@@ -65,14 +185,15 @@ return [
 		'testimonials'       => true,  // testimonial slider
 		'faq'                => true,  // FAQ accordion
 		'case-studies'       => true,  // "Explore customer stories"
-		'products'           => true,  // case-study-content pattern uses the linked-products block
 		'webinars'           => true,  // "Explore training" / on-demand webinars
 		'recordings'         => true,
 		'guides'             => true,  // "Fundraising Guides" resource cards
 		'people'             => true,  // bylines + presenters (webinars/blog)
+		'whitepapers'        => true,
+		'solutions'          => true,
 
 		// Off — Momentive-specific or not yet needed
-		'solutions'          => false,
+		'products'           => false, // case-study-content pattern uses the linked-products block
 		'who-we-serve'       => false,
 		'product-overviews'  => false,
 		'resource-relevance' => false, // needs solutions
@@ -83,8 +204,8 @@ return [
 		'interactive-tools'  => false,
 		'toolkits'           => false,
 		'infographics'       => false,
-		'whitepapers'        => false,
 		'videos'             => false,
+		'podcasts'           => false,
 		'events'             => false,
 	],
 ];

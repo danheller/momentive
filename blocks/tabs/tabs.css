@@ -10,6 +10,15 @@
 
 .momentive-tabs {
 	/* Reserve space so the nav doesn't cause layout shift when JS adds it. */
+
+	/* Clear the sticky header + announcement bar when scrolled to via a hash. */
+	scroll-margin-top: calc( var(--announcement-bar-height, 0px) + 5rem );
+}
+
+@media (min-width: 782px) {
+	.momentive-tabs {
+		scroll-margin-top: calc( var(--announcement-bar-height, 0px) + 7rem );
+	}
 }
 
 /* --------------------------------------------------------------------------
@@ -159,12 +168,12 @@
 
 .momentive-tabs.is-style-minimal .momentive-tabs__tab {
 	font-size: var(--wp--preset--font-size--regular);
-	font-weight: 400;
+	font-weight: 500;
 	flex: 0;
 	white-space: nowrap;
 	border-bottom: .1rem solid transparent;
-	opacity: .8;
-	transition: opacity .3s ease;
+	opacity: .7;
+	transition: opacity .3s, color .3s;
 	padding-left: 1.25rem;
 	padding-right: 1.25rem;
 }
@@ -185,7 +194,53 @@
 .momentive-tabs.is-style-minimal .momentive-tabs__tab.is-active {
 	opacity: 1;
 	border-bottom-color: var(--dark-color);
+}
+
+/* Reserve the bold width on every tab so a tab's width doesn't change when it
+   becomes active. That lets tabs.js cache tab positions once instead of
+   measuring (and forcing layout) on every click. */
+.momentive-tabs.is-style-minimal .momentive-tabs__tab > span {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.momentive-tabs.is-style-minimal .momentive-tabs__tab > span::after {
+	content: attr(data-text);
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
 	font-weight: 600;
+	pointer-events: none;
+}
+
+/* Sliding underline (injected by tabs.js). When present it replaces the
+   per-tab border; without JS the border above still marks the active tab. */
+.momentive-tabs.is-style-minimal.has-tab-indicator .momentive-tabs__tab.is-active {
+	border-bottom-color: transparent;
+}
+
+.momentive-tabs__indicator {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	height: .1rem;
+	width: var(--indicator-w, 0);
+	transform: translateX(var(--indicator-x, 0));
+	background: var(--dark-color);
+	pointer-events: none;
+}
+
+.momentive-tabs__indicator.is-animated {
+	transition:
+		transform .35s cubic-bezier(.4, 0, .2, 1),
+		width .35s cubic-bezier(.4, 0, .2, 1);
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.momentive-tabs__indicator.is-animated {
+		transition: none;
+	}
 }
 
 .momentive-tabs.is-style-minimal .momentive-tabs__tab.is-active svg {
@@ -245,4 +300,232 @@
 
 .momentive-tabs.is-style-minimal .momentive-tabs__nav {
 	margin-bottom: var(--wp--preset--spacing--xx-small, .5rem);
+}
+
+/* ==========================================================================
+   Tabs styles: Problem selector (.is-style-problem-selector) and
+   Problem scroll (.is-style-problem-scroll)
+   Vertical list of problems on the left; the chosen problem's promise, copy and
+   Layered Graphic on the right. Selector: one panel at a time, chosen by click.
+   Scroll: the list is sticky and all panels stack; scrolling highlights each
+   problem in turn and clicking one scrolls to it. Layout only applies once tabs.js has run
+   (.momentive-tabs--js), so without JS every panel is shown in turn, each led by
+   its label. Add the style from the Tabs block's Styles panel.
+   ========================================================================== */
+
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) {
+	--ps-accent: var(--wp--preset--color--primary, #68419e);
+	--ps-problem: #e2566f; /* the "this is what hurts" dash */
+}
+
+/* No JS: each panel leads with its label as a plain line. */
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll):not(.momentive-tabs--js) .momentive-tab-panel::before {
+	content: attr(data-label);
+	display: block;
+	margin-bottom: .5rem;
+	font-weight: 600;
+	color: var(--ps-problem);
+}
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll):not(.momentive-tabs--js) .momentive-tab-panel + .momentive-tab-panel {
+	margin-top: var(--wp--preset--spacing--medium, 2rem);
+}
+
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll).momentive-tabs--js {
+	display: grid;
+	grid-template-columns: minmax(0, 2.8fr) minmax(0, 8.4fr);
+	gap: clamp(1.25rem, 3vw, 2.75rem);
+	align-items: center;
+}
+
+/* The tab list becomes a vertical stack of problems. */
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tabs__nav {
+	grid-column: 1;
+	grid-row: 1;
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: .4rem;
+	margin: 0;
+}
+
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tabs__tab {
+	flex: none;
+	justify-content: flex-start;
+	align-items: flex-start;
+	gap: 0;
+	padding: .95rem 1.1rem;
+	border: 0;
+	border-left: 3px solid var(--wp--preset--color--light-gray, #e0e0e0);
+	border-radius: 0 .75rem .75rem 0;
+	background: transparent;
+	font-size: var(--wp--preset--font-size--regular);
+	font-weight: 500;
+	line-height: 1.35;
+	text-align: left;
+	opacity: .75;
+	transition: opacity .2s, border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tabs__tab:hover {
+	opacity: 1;
+	border-left-color: color-mix(in srgb, var(--ps-accent) 50%, transparent);
+}
+
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tabs__tab.is-active,
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tabs__tab[aria-selected="true"] {
+	opacity: 1;
+	font-weight: 600;
+	border-left-color: var(--ps-accent);
+	background: var(--wp--preset--color--base, #fff);
+	box-shadow: 0 .5rem 1.5rem -0.5rem rgba(80, 80, 80, .4);
+}
+
+/* Inactive panels stay hidden (the display rule below would otherwise beat the [hidden] attribute). */
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel[hidden] {
+	display: none !important;
+}
+
+/* Panel: copy in the left column, the Layered Graphic beside it. */
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll).momentive-tabs--js .momentive-tab-panel {
+	grid-column: 2;
+	grid-row: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	grid-auto-rows: min-content;
+	align-content: start;
+	column-gap: clamp(1rem, 2.5vw, 2rem);
+	row-gap: .75rem;
+	align-items: start;
+}
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > :not(.layered-graphic) {
+	grid-column: 1;
+	margin-block: 0;
+}
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > .layered-graphic {
+	grid-column: 2;
+	grid-row: 1 / span 6;
+	align-self: center;
+	margin: 0;
+}
+
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll).momentive-tabs--js .momentive-tab-panel:not([hidden]) {
+	animation: momentive-ps-in .4s ease both;
+}
+@keyframes momentive-ps-in {
+	from { opacity: 0; transform: translateY(.5rem); }
+	to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll).momentive-tabs--js .momentive-tab-panel:not([hidden]) {
+		animation: none;
+	}
+}
+
+/* Narrow screens: problems stacked above, then the panel with its graphic under the copy. */
+@media (max-width: 860px) {
+	.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll).momentive-tabs--js {
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+	}
+	.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll).momentive-tabs--js .momentive-tab-panel {
+		grid-column: 1;
+		grid-row: 2;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > .layered-graphic {
+		grid-column: 1;
+		grid-row: auto;
+		margin-top: .5rem;
+	}
+}
+
+/* ---------- Problem scroll: sticky list, stacked panels ---------- */
+.momentive-tabs.is-style-problem-scroll.momentive-tabs--js {
+	align-items: start;
+	row-gap: 0;
+}
+.momentive-tabs.is-style-problem-scroll .momentive-tabs__nav {
+	grid-row: 1 / span 60; /* the whole height, so it can stick while the panels scroll past */
+	align-self: start;
+	position: sticky;
+	top: calc(var(--announcement-bar-height, 0px) + 7rem);
+}
+.momentive-tabs.is-style-problem-scroll.momentive-tabs--js .momentive-tab-panel {
+	grid-row: auto;
+	min-height: min(60vh, 48rem);
+	opacity: .35;
+	transition: opacity .45s ease;
+}
+.momentive-tabs.is-style-problem-scroll.momentive-tabs--js .momentive-tab-panel.is-current {
+	opacity: 1;
+}
+.momentive-tabs.is-style-problem-scroll.momentive-tabs--js .momentive-tab-panel:not([hidden]) {
+	animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+	.momentive-tabs.is-style-problem-scroll.momentive-tabs--js .momentive-tab-panel {
+		transition: none;
+	}
+}
+
+/* Narrow screens: no sticky list; each panel leads with its own problem line, in a plain scroll. */
+@media (max-width: 860px) {
+	.momentive-tabs.is-style-problem-scroll .momentive-tabs__nav {
+		display: none;
+	}
+	.momentive-tabs.is-style-problem-scroll.momentive-tabs--js .momentive-tab-panel {
+		grid-row: auto;
+		min-height: 0;
+		opacity: 1;
+		margin-bottom: var(--wp--preset--spacing--medium, 2rem);
+	}
+	.momentive-tabs.is-style-problem-scroll.momentive-tabs--js .momentive-tab-panel::before {
+		content: attr(data-label);
+		display: block;
+		font-weight: 600;
+		color: var(--ps-problem);
+	}
+}
+
+/* ---------- Problem scroll: optional headings (Tabs block > Section headings) ----------
+   "Challenges" above the sticky list, "Solutions" above the content. tabs.js wraps the
+   heading and the list in .momentive-tabs__side so they stick together. */
+.momentive-tabs__heading {
+	margin: 0 0 .75rem;
+	font-size: var(--wp--preset--font-size--small, .875rem);
+	font-weight: 700;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	line-height: 1.2;
+}
+.momentive-tabs__heading--nav { color: var(--ps-problem, #e2566f); }
+.momentive-tabs__heading--content { color: var(--ps-accent, var(--wp--preset--color--primary, #68419e)); }
+
+.momentive-tabs.is-style-problem-scroll.has-side-headings .momentive-tabs__side {
+	grid-column: 1;
+	grid-row: 1 / span 60;
+	align-self: start;
+	position: sticky;
+	top: calc(var(--announcement-bar-height, 0px) + 7rem);
+}
+.momentive-tabs.is-style-problem-scroll .momentive-tabs__side .momentive-tabs__nav {
+	position: static;
+	top: auto;
+	grid-column: auto;
+	grid-row: auto;
+}
+/* Line the heading up with the problem text (tab padding + its 3px rule). */
+.momentive-tabs__side .momentive-tabs__heading--nav {
+	padding-left: calc(1.1rem + 3px);
+}
+.momentive-tabs.is-style-problem-scroll.momentive-tabs--js .momentive-tabs__heading--content {
+	grid-column: 2;
+	grid-row: 1;
+	margin-bottom: .6rem;
+}
+/* Narrow screens have no sticky list, so neither heading applies. */
+@media (max-width: 860px) {
+	.momentive-tabs.is-style-problem-scroll.has-side-headings .momentive-tabs__side,
+	.momentive-tabs.is-style-problem-scroll.momentive-tabs--js .momentive-tabs__heading--content {
+		display: none;
+	}
 }

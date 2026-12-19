@@ -105,9 +105,28 @@ if ( blocks.length > 0 ) {
 		}
 	};
 
+	// aria-label is a prohibited attribute on a <p> (generic/paragraph role has
+	// no accessible name), which fails the axe "aria-prohibited-attr" audit.
+	// The saved markup can't change without deprecating every stored instance,
+	// so it's corrected here instead: drop the attribute and expose the final
+	// value as visually hidden text. The animated prefix/number/suffix spans are
+	// already aria-hidden, so assistive tech reads this once, never mid-count.
+	const fixAccessibleName = ( block ) => {
+		const valueEl = block.querySelector( '.impact-stat__value' );
+		if ( ! valueEl || valueEl.querySelector( '.impact-stat__sr' ) ) return;
+		const name = valueEl.getAttribute( 'aria-label' );
+		valueEl.removeAttribute( 'aria-label' );
+		if ( ! name ) return;
+		const sr = document.createElement( 'span' );
+		sr.className = 'impact-stat__sr sr-only';
+		sr.textContent = name;
+		valueEl.appendChild( sr );
+	};
+
 	const animatableBlocks = [];
 
 	blocks.forEach( ( block ) => {
+		fixAccessibleName( block );
 		const shouldAnimate = ! prefersReduced && block.dataset.animate !== 'false';
 		if ( shouldAnimate ) {
 			animatableBlocks.push( block );

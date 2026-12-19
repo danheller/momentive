@@ -8,9 +8,11 @@
 	"description": "A tiny animated progress bar, gauge or bar chart for use inside a Graphic Overlay. Fills in when the graphic scrolls into view.",
 	"ancestor": [ "momentive/layered-graphic" ],
 	"attributes": {
-		"variant": { "type": "string", "enum": [ "bar", "gauge", "bars" ], "default": "bar" },
+		"variant": { "type": "string", "enum": [ "bar", "gauge", "bars", "donut" ], "default": "bar" },
 		"value":   { "type": "integer", "default": 70 },
-		"values":  { "type": "string",  "default": "40, 70, 35, 60, 95" }
+		"values":  { "type": "string",  "default": "40, 70, 35, 60, 95" },
+		"segments": { "type": "string", "default": "" },
+		"line":    { "type": "integer", "default": 0 }
 	},
 	"supports": {
 		"html": false,

@@ -91,14 +91,16 @@
 	}
 
 	function init() {
-		var cards = document.querySelectorAll( '.momentive-person__card[data-person-target]' );
+		// Any trigger with a data-person-target: Person-block cards, and the
+		// Post Byline author links (.byline__link) that reuse the same dialog.
+		var cards = document.querySelectorAll( '[data-person-target]' );
 		cards.forEach( wireCard );
 
 		// Deep-link: if the URL hash matches a card on this page, open it.
 		if ( window.location.hash ) {
 			var id = window.location.hash.slice( 1 );
 			var card = document.getElementById( id );
-			if ( card && card.classList.contains( 'momentive-person__card' ) ) {
+			if ( card && card.hasAttribute( 'data-person-target' ) ) {
 				var targetId = card.getAttribute( 'data-person-target' );
 				var dialog = targetId ? document.getElementById( targetId ) : null;
 				if ( dialog ) {

@@ -26,6 +26,12 @@ return [
 	'brand' => [
 		'name'                   => 'Momentive Software',
 		'short_name'             => 'Momentive',
+
+		// Sister brands. Emitted as schema.org subOrganization on the Organization node
+		// Yoast already builds for this site (inc/schema-brand.php).
+		'children' => [
+			[ 'name' => 'GiveSmart', 'url' => 'https://givesmart.com/' ],
+		],
 		'llms_summary'           => 'Momentive Software provides cloud-based software and services for associations, nonprofits, and other mission-driven organizations, including membership, fundraising, events, learning, and accounting solutions.',
 		'llms_blog_note'         => 'Articles and guidance for association and nonprofit leaders.',
 		'llms_case_studies_note' => 'How customers use Momentive Software.',
@@ -45,6 +51,10 @@ return [
 			],
 		],
 	],
+
+	// Curated llms.txt layer (sections, titles, AI-facing descriptions). The site
+	// still drives liveness, URLs and new content; see inc/llms-txt.php.
+	'llms' => require __DIR__ . '/momentive.llms.php',
 
 	// Content-Security-Policy origins, appended per directive to the structural
 	// policy in inc/security-headers.php. Everything vendor-specific lives here.
@@ -78,6 +88,7 @@ return [
 			'https://cdn.jsdelivr.net', 'https://fast.wistia.com',
 			'https://fonts.googleapis.com', // requested by some HubSpot forms (Roboto) and the Chili Piper widget
 			'https://hb.wpmucdn.com', // Hummingbird (WPMU DEV) asset-optimization CDN
+			'https://clientapps.osano.com', // Osano
 		],
 		'font-src' => [
 			'https://fast.wistia.net', 'https://fast.wistia.com', 'https://fonts.gstatic.com',
@@ -88,7 +99,7 @@ return [
 		'connect-src' => [
 			'https://*.hubspot.com', 'https://*.hsforms.com', 'https://*.hsforms.net', 'https://*.hs-analytics.net',
 			'https://*.wistia.com', 'https://*.wistia.net',
-			'https://www.google-analytics.com', 'https://*.google-analytics.com', 'https://www.googletagmanager.com',
+			'https://www.google-analytics.com', 'https://*.google-analytics.com', 'https://www.googletagmanager.com', 'https://tracking.momentivesoftware.com', 'https://pagead2.googlesyndication.com', 'https://www.googleadservices.com',
 			'https://*.doubleclick.net', 'https://www.google.com', 'https://*.clarity.ms',
 			'https://px.ads.linkedin.com', 'https://*.linkedin.com', 'https://*.osano.com', 'https://*.chilipiper.com',
 			'https://*.hscollectedforms.net',
@@ -100,7 +111,7 @@ return [
 			'https://*.sentry.io', 'https://*.ingest.sentry.io',
 			'https://browser.sentry-cdn.com', // source maps fetched by the Wistia player's Sentry bundle
 			// Legacy-policy tags: confirm exact endpoints in the console and tighten.
-			'https://*.6sc.co', 'https://*.zoominfo.com', 'https://*.zi-scripts.com', 'https://*.lgrckt-in.com',
+			'https://*.6sc.co', 'https://*.6sense.com', 'https://*.zoominfo.com', 'https://*.zi-scripts.com', 'https://*.lgrckt-in.com',
 			'https://*.optimizely.com', // cdn.optimizely.com config + logx.optimizely.com event logging
 		],
 		'frame-src' => [
@@ -114,6 +125,20 @@ return [
 			'https://www.googletagmanager.com', // GTM <noscript> iframe
 		],
 		'form-action' => [ 'https://*.hubspot.com', 'https://*.hsforms.com' ],
+	],
+
+	// Podcast sync sources (inc/podcast-sync.php). Only `feed_url` is required;
+	// the rest enrich each episode with platform links and the 16:9 thumbnail.
+	// `apple_id` is the numeric id in the Apple Podcasts URL; `youtube_playlist_id`
+	// is the `list=` value of the show's playlist; `spotify_show_url` is the
+	// fallback "listen on Spotify" link (Spotify has no keyless per-episode API).
+	'podcast' => [
+		'feed_url'            => 'https://api.riverside.com/hosting/x3LqPDU0.rss',
+		'apple_id'            => '6790864952',
+		'youtube_playlist_id' => 'PLCGpJYCfBoE5UqhQnkJIlMxhAScBTx3lr',
+		'spotify_show_url'    => 'https://open.spotify.com/show/033PrBpd9KrrYkO2i4Pe2h',
+		'apple_show_url'      => 'https://podcasts.apple.com/us/podcast/bring-on-better-by-momentive-software/id6790864952',
+		'youtube_show_url'    => 'https://www.youtube.com/playlist?list=PLCGpJYCfBoE5UqhQnkJIlMxhAScBTx3lr',
 	],
 
 	// Module switches. Keys match the registry in momentive_module_registry().
@@ -131,6 +156,7 @@ return [
 		'infographics'       => true,
 		'toolkits'           => true,
 		'videos'             => true,
+		'podcasts'           => true,
 		'interactive-tools'  => true,
 		'integrations'       => true,
 		'fundraisers'        => true,

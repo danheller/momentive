@@ -198,6 +198,14 @@
 		} );
 	} );
 	
+	// Native (WP core) dropdown items can share a nav with megamenu items. Hovering
+	// or focusing one closes any open mega panel; otherwise the panel would stay
+	// open underneath the native dropdown.
+	document.querySelectorAll( '.wp-block-navigation > .wp-block-navigation-item:not(.has-megamenu)' ).forEach( item => {
+		item.addEventListener( 'mouseenter', closeAll );
+		item.addEventListener( 'focusin', closeAll );
+	} );
+
 	document.addEventListener( 'keydown', e => {
 		if ( e.key === 'Escape' ) closeAll();
 	} );
@@ -260,7 +268,11 @@
 		// Remove the hide rule now that the element is in the right place,
 		// then recalculate the gradient with the correct height.
 		prefooter.style.removeProperty( 'display' );
-		updateFooterGradient();
+		// Don't measure here: the insertBefore/removeProperty above just dirtied
+		// layout, so reading rects now forces a synchronous reflow. The
+		// ResizeObserver below fires after the next layout and does the measuring.
+		// (No-op fallback for browsers without it: queueFooterGradient().)
+		if ( typeof ResizeObserver === 'undefined' ) queueFooterGradient();
 	}
 
 	function updateFooterGradient() {
@@ -272,23 +284,64 @@
 		// prefooter's top edge — this captures both the prefooter's height
 		// and any gap between the two elements (e.g. a margin-top on the
 		// footer's block wrapper in the simple/landing footer variant).
+		//
+		// Ignore a prefooter that isn't rendered yet. A prefooter inside
+		// .wp-block-post-content is display:none until moveBlogPrefooter() moves
+		// it (on DOMContentLoaded), and getBoundingClientRect() on a display:none
+		// element returns top = 0. That made extraHeight equal the footer's whole
+		// distance from the top of the page, so the footer's :before gradient was
+		// page-tall and painted navy behind everything until DCL.
 		let extraHeight = 0;
-		if ( prefooter ) {
+		if ( prefooter && prefooter.getClientRects().length > 0 ) {
 			const footerTop    = footer.getBoundingClientRect().top    + window.scrollY;
 			const prefooterTop = prefooter.getBoundingClientRect().top + window.scrollY;
 			extraHeight = Math.max( 0, footerTop - prefooterTop );
+			// Safety net: the overshoot only needs to cover the prefooter and
+			// the gap between it and the footer, never more.
+			extraHeight = Math.min( extraHeight, prefooter.offsetHeight + 200 );
 		}
 
-		footer.style.setProperty( '--gradient-overshoot', `calc(100% + ${ extraHeight }px)` );
+		const value = `calc(100% + ${ extraHeight }px)`;
+		if ( footer.style.getPropertyValue( '--gradient-overshoot' ) !== value ) {
+			footer.style.setProperty( '--gradient-overshoot', value );
+		}
 	}
 
-	updateFooterGradient();
-	window.addEventListener( 'resize', updateFooterGradient );
+	// Coalesce calls into one per frame, and never measure synchronously while the
+	// script runs: the rect/offset reads inside updateFooterGradient() forced a
+	// full layout during page load. ResizeObserver fires right after observe()
+	// once layout has already happened, so it provides the initial run for free;
+	// resize is covered by the same observer (the body width changes), but the
+	// explicit listener is kept as a fallback for browsers without it.
+	let footerGradientQueued = false;
+	function queueFooterGradient() {
+		if ( footerGradientQueued ) return;
+		footerGradientQueued = true;
+		requestAnimationFrame( () => {
+			footerGradientQueued = false;
+			updateFooterGradient();
+		} );
+	}
 
 	// Re-run whenever the document height changes (e.g. a HubSpot form in the
 	// hero loads late and pushes content down after the initial measurement).
 	if ( typeof ResizeObserver !== 'undefined' ) {
-		new ResizeObserver( updateFooterGradient ).observe( document.body );
+		// Measure directly in the callback (not via rAF): RO callbacks run after
+		// layout in the frame, so the reads below are free. A rAF callback runs
+		// *before* style/layout, so any pending DOM change makes the reads force
+		// a reflow.
+		// Observe only the two elements the value depends on (prefooter height,
+		// footer height) instead of <body>, so shifts elsewhere on the page don't
+		// re-trigger it. The prefooter is observed even while display:none on blog
+		// posts; moving it into place changes its size from 0, which fires the observer.
+		const gradientRO = new ResizeObserver( updateFooterGradient );
+		[ '.prefooter', '.site-footer' ].forEach( ( sel ) => {
+			const el = document.querySelector( sel );
+			if ( el ) gradientRO.observe( el );
+		} );
+	} else {
+		queueFooterGradient();
+		window.addEventListener( 'resize', queueFooterGradient );
 	}
 
 	// ── Mobile drawer navigation ───────────────────────────────────────────────
@@ -354,6 +407,31 @@
 			} );
 		} );
 
+		// Native WP submenus (core/navigation-submenu) get the same drill-in as the
+		// megamenu items, built from the submenu's own links. Core would otherwise
+		// expand the whole list inline, which is too long for the clipped drawer.
+		// `login-menu` is excluded on purpose: it stays expanded as three buttons.
+		primaryList.querySelectorAll( ':scope > li.wp-block-navigation-submenu:not(.has-megamenu):not(.login-menu)' ).forEach( item => {
+			const link = item.querySelector( ':scope > .wp-block-navigation-item__content' );
+			const sub  = item.querySelector( ':scope > .wp-block-navigation__submenu-container' );
+			if ( ! link || ! sub ) return;
+
+			const label = ( link.querySelector( '.wp-block-navigation-item__label' )?.textContent
+				?? link.textContent ).trim();
+
+			item.classList.add( 'has-drawer-sub' );
+
+			const toggle = document.createElement( 'button' );
+			toggle.className = 'mobile-drawer-toggle';
+			toggle.setAttribute( 'aria-label', `Open ${ label } submenu` );
+			item.appendChild( toggle );
+
+			toggle.addEventListener( 'click', e => {
+				e.stopPropagation();
+				openNativeSubpanel( drawer, secondary, item, label, toggle );
+			} );
+		} );
+
 		// Back button — delegated so it works after innerHTML is replaced.
 		secondary.addEventListener( 'click', e => {
 			const back = e.target.closest( '.mobile-drawer-back' );
@@ -367,18 +445,21 @@
 			?.addEventListener( 'click', () => closeMobileSubpanel( drawer, secondary, true ) );
 	}
 
-	function openMobileSubpanel( drawer, secondary, name, opener ) {
-		const panel = document.querySelector( `.megamenu-panel[data-menu="${ name }"]` );
-		if ( ! panel ) return;
+	function makeViewAll( href, text ) {
+		const a = document.createElement( 'a' );
+		a.className = 'mobile-drawer__view-all';
+		a.setAttribute( 'href', href );
+		const arrow = document.createElement( 'span' );
+		arrow.setAttribute( 'aria-hidden', 'true' );
+		arrow.textContent = '→';
+		a.append( `${ text } `, arrow );
+		return a;
+	}
 
+	// Builds the secondary panel (back button, content, optional "view all" link)
+	// and slides it in. `content` is a node; `viewAll` is a node or null.
+	function showSubpanel( drawer, secondary, opener, content, viewAll ) {
 		secondary._opener = opener;
-
-		// Clone first so we can extract the .read-more link before injecting.
-		const cloned   = panel.cloneNode( true );
-		const readMore = cloned.querySelector( '.read-more a' );
-		const viewAll  = readMore
-			? `<a class="mobile-drawer__view-all" href="${ readMore.getAttribute( 'href' ) }">${ readMore.textContent.trim() } <span aria-hidden="true">→</span></a>`
-			: '';
 
 		secondary.innerHTML = `
 			<div class="mobile-drawer__secondary-inner">
@@ -389,12 +470,12 @@
 					Back
 				</button>
 				<div class="mobile-drawer__panel-content"></div>
-				${ viewAll }
 			</div>
 		`;
 
-		// .read-more is already hidden by the mobile panel CSS; no need to remove it from clone.
-		secondary.querySelector( '.mobile-drawer__panel-content' ).appendChild( cloned );
+		const inner = secondary.querySelector( '.mobile-drawer__secondary-inner' );
+		inner.querySelector( '.mobile-drawer__panel-content' ).appendChild( content );
+		if ( viewAll ) inner.appendChild( viewAll );
 
 		// Reading a layout property forces a reflow so the browser registers
 		// the secondary panel's starting position before the class change that
@@ -405,6 +486,48 @@
 		drawer.classList.add( 'is-secondary-open' );
 		secondary.setAttribute( 'aria-hidden', 'false' );
 		secondary.querySelector( '.mobile-drawer-back' )?.focus();
+	}
+
+	function openMobileSubpanel( drawer, secondary, name, opener ) {
+		const panel = document.querySelector( `.megamenu-panel[data-menu="${ name }"]` );
+		if ( ! panel ) return;
+
+		// Clone first so we can extract the .read-more link before injecting.
+		// (.read-more itself is already hidden by the mobile panel CSS.)
+		const cloned   = panel.cloneNode( true );
+		const readMore = cloned.querySelector( '.read-more a' );
+		const viewAll  = readMore
+			? makeViewAll( readMore.getAttribute( 'href' ), readMore.textContent.trim() )
+			: null;
+
+		showSubpanel( drawer, secondary, opener, cloned, viewAll );
+	}
+
+	// Drill-in for a native submenu: one row per child link, plus the parent link
+	// as an "overview" row when it has a real URL.
+	function openNativeSubpanel( drawer, secondary, item, label, opener ) {
+		const list = document.createElement( 'div' );
+		list.className = 'mobile-drawer__links';
+
+		item.querySelectorAll(
+			':scope > .wp-block-navigation__submenu-container > .wp-block-navigation-item > .wp-block-navigation-item__content'
+		).forEach( a => {
+			const href = a.getAttribute( 'href' );
+			if ( ! href ) return;
+			const row = document.createElement( 'a' );
+			row.className = 'mobile-drawer__link';
+			row.setAttribute( 'href', href );
+			row.textContent = ( a.querySelector( '.wp-block-navigation-item__label' )?.textContent
+				?? a.textContent ).trim();
+			list.appendChild( row );
+		} );
+
+		const parentHref = item.querySelector( ':scope > .wp-block-navigation-item__content' )?.getAttribute( 'href' );
+		const viewAll = parentHref && parentHref !== '#'
+			? makeViewAll( parentHref, `${ label } overview` )
+			: null;
+
+		showSubpanel( drawer, secondary, opener, list, viewAll );
 	}
 
 	function closeMobileSubpanel( drawer, secondary, instant = false ) {
@@ -437,8 +560,7 @@
 		marker.style.cssText = 'height:0;overflow:hidden;pointer-events:none;';
 		bar.parentNode.insertBefore( marker, bar );
 
-		const barH   = bar.offsetHeight;
-		const rem    = parseFloat( getComputedStyle( document.documentElement ).fontSize );
+		let barH = 0, rem = 16;
 		const exitEl = document.querySelector( '.prefooter' ) || document.querySelector( '.site-footer' );
 
 		const updateBar = () => {
@@ -457,8 +579,14 @@
 			bar.classList.toggle( 'is-stuck', shouldStick );
 		};
 
-		window.addEventListener( 'scroll', updateBar, { passive: true } );
-		updateBar(); // handle page loads where already scrolled
+		// Measure the bar after the first frame instead of synchronously (these
+		// reads came straight after inserting the marker and forced a layout).
+		requestAnimationFrame( () => {
+			barH = bar.offsetHeight;
+			rem  = parseFloat( getComputedStyle( document.documentElement ).fontSize ) || 16;
+			window.addEventListener( 'scroll', updateBar, { passive: true } );
+			updateBar(); // handle page loads where already scrolled
+		} );
 	}
 	
 } () );

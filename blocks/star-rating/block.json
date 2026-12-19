@@ -1,0 +1,32 @@
+{
+	"name": "momentive/star-rating",
+	"apiVersion": 3,
+	"title": "Star Rating",
+	"category": "momentive",
+	"icon": "star-filled",
+	"description": "A row of stars filled to a rating, including partial stars (e.g. 4.5 of 5). Colour follows the block's text colour.",
+	"keywords": [ "stars", "rating", "review", "g2", "capterra" ],
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"typography": {
+			"fontSize": true
+		},
+		"color": {
+			"text": true,
+			"background": false,
+			"link": false
+		},
+		"spacing": {
+			"margin": true,
+			"padding": false,
+			"__experimentalDefaultControls": {
+				"margin": false
+			}
+		}
+	},
+	"attributes": {
+		"rating": { "type": "number", "default": 4.5 },
+		"max":    { "type": "number", "default": 5 }
+	}
+}

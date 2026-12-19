@@ -51,6 +51,7 @@ function momentive_resource_menu_types(): array {
 		'toolkit'          => [ 'Toolkits',           'Toolkit' ],
 		'event'            => [ 'Events',             'Event' ],
 		'video'            => [ 'Videos',             'Video' ],
+		'podcast-episode'  => [ 'Podcasts',           'Podcast' ],
 		'product-overview' => [ 'Product Overviews',  'Product Overview' ],
 	];
 	return array_filter( $resources, 'post_type_exists', ARRAY_FILTER_USE_KEY );

@@ -50,7 +50,13 @@ $related_args = [
 	'ignore_sticky_posts' => true,
 ];
 
-if( isset( $categories[0]->term_id ) ) {
+// Primary category (Yoast) wins; otherwise the first assigned category.
+$primary_cat_id = function_exists( 'momentive_get_primary_category_id' )
+	? momentive_get_primary_category_id( $post_id )
+	: 0;
+if ( $primary_cat_id ) {
+	$related_args['cat'] = $primary_cat_id;
+} elseif ( isset( $categories[0]->term_id ) ) {
 	$related_args['cat'] = $categories[0]->term_id;
 }
 

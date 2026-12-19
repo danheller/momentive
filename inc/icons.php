@@ -234,7 +234,13 @@ function momentive_render_icon_block( array $attributes ): string {
 	$shape        = sanitize_key( $attributes['shape']           ?? 'circle' );
 	$bg_color     = sanitize_key( $attributes['backgroundColor'] ?? 'light' );
 	$icon_color   = sanitize_key( $attributes['iconColor']       ?? 'accent' );
-	$custom_class = sanitize_html_class( $attributes['className'] ?? '' );
+	// className can hold several space-separated classes ("Additional CSS
+	// class(es)"). sanitize_html_class() strips spaces, so sanitize each class
+	// separately or they get glued together.
+	$custom_classes = array_filter( array_map(
+		'sanitize_html_class',
+		preg_split( '/\s+/', trim( (string) ( $attributes['className'] ?? '' ) ) )
+	) );
 
 	if ( empty( $icon_id ) ) {
 		return '';
@@ -250,9 +256,7 @@ function momentive_render_icon_block( array $attributes ): string {
 		$icon_id . '-icon',
 	];
 
-	if ( $custom_class ) {
-		$classes[] = $custom_class;
-	}
+	$classes = array_merge( $classes, $custom_classes );
 
 	// Optional per-block accent override (only meaningful when color = accent).
 	$style        = '';
@@ -276,14 +280,14 @@ function momentive_register_icon_link_block(): void {
 		'momentive-icon-link-block',
 		get_stylesheet_directory_uri() . '/blocks/icon-link/block.js',
 		[ 'momentive-icon-picker', 'wp-blocks', 'wp-element', 'wp-editor', 'wp-components', 'wp-i18n' ],
-		wp_get_theme()->get( 'Version' )
+		filemtime( get_template_directory() . '/blocks/icon-link/block.js' )
 	);
 
 	wp_register_style(
 		'momentive-icon-link-style',
-		get_stylesheet_directory_uri() . '/blocks/icon-link/style.css',
+		get_stylesheet_directory_uri() . '/assets/css/icon-link.css',
 		[],
-		wp_get_theme()->get( 'Version' )
+		filemtime( get_template_directory() . '/assets/css/icon-link.css' )
 	);
 
 	register_block_type(
@@ -302,7 +306,7 @@ function momentive_render_icon_link_block( array $attributes ): string {
 	$title        = esc_html( $attributes['title'] ?? '' );
 	$tagline      = esc_html( $attributes['tagline'] ?? '' );
 	$icon_slug    = sanitize_key( $attributes['iconSlug'] ?? '' );
-	$icon_size    = in_array( $attributes['iconSize'] ?? '', [ 'small', 'large' ], true )
+	$icon_size    = in_array( $attributes['iconSize'] ?? '', [ 'x-small', 'small', 'large' ], true )
 					? $attributes['iconSize']
 					: 'small';
 	$accent_color = sanitize_hex_color( $attributes['accentColor'] ?? '' );

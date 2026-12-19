@@ -26,7 +26,7 @@ $variant  = $pick( $attributes['variant'] ?? 'card', [ 'card', 'pill', 'photo' ]
 $enter    = $pick( $attributes['enter'] ?? 'fade-up', [ 'none', 'fade-up', 'fade-left', 'fade-right' ], 'fade-up' );
 $x        = $clamp( $attributes['offsetX'] ?? 0, -60, 60 );
 $y        = $clamp( $attributes['offsetY'] ?? 10, -60, 60 );
-$width    = (int) $clamp( $attributes['width'] ?? 40, 0, 100 );
+$width    = $clamp( $attributes['width'] ?? 40, 0, 100 );
 $depth    = (int) $clamp( $attributes['depth'] ?? -30, -120, 120 );
 $delay    = (int) $clamp( $attributes['delay'] ?? 0, 0, 3000 );
 
@@ -42,7 +42,7 @@ if ( $width > 0 ) {
 
 $extra = [
 	'class' => implode( ' ', $classes ),
-	'style' => sprintf( '--lg-x:%s;--lg-y:%s;--lg-w:%d;--lg-depth:%d;--lg-delay:%dms;', $x, $y, $width, $depth, $delay ),
+	'style' => sprintf( '--lg-x:%s;--lg-y:%s;--lg-w:%s;--lg-depth:%d;--lg-delay:%dms;', $x, $y, $width, $depth, $delay ),
 ];
 if ( 'none' !== $enter ) {
 	$extra['data-enter'] = $enter;

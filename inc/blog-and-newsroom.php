@@ -460,3 +460,44 @@ function momentive_excerpt_length( $length ) {
 }
 
 add_filter( 'excerpt_length', 'momentive_excerpt_length', 999 );
+
+/**
+ * Primary category (set via Yoast SEO's "Make primary" control).
+ *
+ * Yoast stores the choice in `_yoast_wpseo_primary_category` as a term ID.
+ * Returns 0 when none is set, or when the stored term is no longer assigned
+ * to the post.
+ */
+function momentive_get_primary_category_id( int $post_id ): int {
+	$primary = (int) get_post_meta( $post_id, '_yoast_wpseo_primary_category', true );
+	if ( ! $primary || ! has_term( $primary, 'category', $post_id ) ) {
+		return 0;
+	}
+	return $primary;
+}
+
+/**
+ * Front end: list the primary category first wherever a post's categories are
+ * read (core/post-terms block, get_the_category(), related-posts.php, etc.).
+ * Other categories keep their existing order. Skipped in admin so list tables
+ * and the term picker are unaffected.
+ */
+add_filter( 'get_the_terms', function ( $terms, $post_id, $taxonomy ) {
+	if ( 'category' !== $taxonomy || is_admin() || ! is_array( $terms ) || count( $terms ) < 2 ) {
+		return $terms;
+	}
+	$primary = momentive_get_primary_category_id( (int) $post_id );
+	if ( ! $primary ) {
+		return $terms;
+	}
+	$first = [];
+	$rest  = [];
+	foreach ( $terms as $term ) {
+		if ( $term->term_id === $primary ) {
+			$first[] = $term;
+		} else {
+			$rest[] = $term;
+		}
+	}
+	return array_merge( $first, $rest );
+}, 10, 3 );

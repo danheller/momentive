@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/infographic-preview",
+	"title": "Infographic Preview",
+	"category": "momentive",
+	"icon": "format-image",
+	"description": "Upload one tall infographic. It shows as a cropped, faded preview with a button, and opens the full image in a lightbox or a new tab.",
+	"keywords": [ "infographic", "image", "download", "lightbox", "figure", "preview" ],
+	"attributes": {
+		"mediaId":     { "type": "integer", "default": 0 },
+		"mediaUrl":    { "type": "string", "default": "" },
+		"alt":         { "type": "string", "default": "" },
+		"buttonLabel": { "type": "string", "default": "Download the Infographic" },
+		"opensIn":     { "type": "string", "enum": [ "lightbox", "tab" ], "default": "lightbox" },
+		"downloadId":  { "type": "integer", "default": 0 },
+		"downloadUrl": { "type": "string", "default": "" },
+		"textVersion": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "momentive-infographic-preview-editor",
+	"editorStyle": "momentive-infographic-preview",
+	"style": "momentive-infographic-preview",
+	"render": "file:./render.php"
+}

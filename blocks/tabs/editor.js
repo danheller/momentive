@@ -18,6 +18,9 @@
 	var useSelect    = data.useSelect;
 	var useDispatch  = data.useDispatch;
 	var InnerBlocks  = blockEditor.InnerBlocks;
+	var InspectorControls = blockEditor.InspectorControls;
+	var PanelBody    = components.PanelBody;
+	var TextControl  = components.TextControl;
 	var useBlockProps = blockEditor.useBlockProps;
 	var __           = i18n.__;
 
@@ -41,9 +44,15 @@
 		icon:        'table-row-after',
 		category:    'momentive',
 		description: __( 'Tabbed content container. Add Tab Panel blocks inside.', 'momentive' ),
+		attributes: {
+			navHeading:     { type: 'string', default: '' },
+			contentHeading: { type: 'string', default: '' },
+		},
 
 		edit: function EditTabs( props ) {
 			var clientId    = props.clientId;
+			var attrs       = props.attributes;
+			var isScrollStyle = /(^|\s)is-style-problem-scroll(\s|$)/.test( attrs.className || '' );
 			var blockProps  = useBlockProps( { className: 'momentive-tabs momentive-tabs--editor' } );
 
 			var _active     = useState( 0 );
@@ -87,10 +96,38 @@
 					: null
 			);
 
+			// Problem scroll only: optional small headings above the problem list
+			// and above the content (printed by tabs.js on the front end).
+			var inspector = isScrollStyle
+				? el( InspectorControls, {},
+					el( PanelBody, { title: __( 'Section headings', 'momentive' ), initialOpen: true },
+						el( TextControl, {
+							label: __( 'Heading above the list', 'momentive' ),
+							help: __( 'A small label above the sticky list, e.g. "Challenges". Leave blank for none.', 'momentive' ),
+							value: attrs.navHeading || '',
+							onChange: function ( v ) { props.setAttributes( { navHeading: v } ); },
+						} ),
+						el( TextControl, {
+							label: __( 'Heading above the content', 'momentive' ),
+							help: __( 'A small label above the scrolling content, e.g. "Solutions". Leave blank for none.', 'momentive' ),
+							value: attrs.contentHeading || '',
+							onChange: function ( v ) { props.setAttributes( { contentHeading: v } ); },
+						} )
+					)
+				  )
+				: null;
+
 			return el(
 				'div',
 				blockProps,
+				inspector,
+				isScrollStyle && attrs.navHeading
+					? el( 'p', { className: 'momentive-tabs__heading momentive-tabs__heading--nav' }, attrs.navHeading )
+					: null,
 				tabNav,
+				isScrollStyle && attrs.contentHeading
+					? el( 'p', { className: 'momentive-tabs__heading momentive-tabs__heading--content' }, attrs.contentHeading )
+					: null,
 				el( 'div', { className: 'momentive-tabs-editor__panels' },
 					el( InnerBlocks, {
 						allowedBlocks: [ 'momentive/tab-panel' ],
@@ -104,11 +141,16 @@
 			);
 		},
 
-		save: function SaveTabs() {
+		save: function SaveTabs( props ) {
 			// Pass className explicitly so the rendered HTML carries both
 			// wp-block-momentive-tabs (WP default) and momentive-tabs (needed by
 			// tabs.js, which queries for .momentive-tabs to initialise the nav).
-			var blockProps = useBlockProps.save( { className: 'momentive-tabs' } );
+			// The optional headings travel as data attributes (only when set, so
+			// existing saved markup is unchanged); tabs.js prints them.
+			var extra = { className: 'momentive-tabs' };
+			if ( props.attributes.navHeading )     { extra[ 'data-nav-heading' ]     = props.attributes.navHeading; }
+			if ( props.attributes.contentHeading ) { extra[ 'data-content-heading' ] = props.attributes.contentHeading; }
+			var blockProps = useBlockProps.save( extra );
 			return el( 'div', blockProps, el( InnerBlocks.Content ) );
 		},
 	} );

@@ -29,8 +29,10 @@
  * The webinar_type ACF field still exists (values: upcoming | on-demand) and
  * is the *stored* canonical value. The auto-transition hook writes to it when
  * the event end time passes so the value in the DB stays correct for REST API
- * consumers and Query Loop filters. Editors can also flip it manually for
- * edge cases (cancelled event, rescheduled date, etc.).
+ * consumers and Query Loop filters. Editors can also set it to On-Demand by
+ * hand to flip a webinar immediately (a one-way override — see
+ * momentive_webinar_status()); setting it back to Upcoming re-opens a
+ * rescheduled event.
  *
  * Two registration form fields
  * ─────────────────────────────────────────────────────────────────────────────
@@ -102,45 +104,101 @@ function momentive_webinar_timezone( int $post_id ): DateTimeZone {
 }
 
 /**
- * Returns 'upcoming' or 'on-demand' for a given webinar post.
+ * Parses a stored ACF time ("1:45 pm" or "13:45:00") to 'H:i:s', or '' if blank/invalid.
+ */
+function momentive_webinar_parse_clock( $raw ): string {
+	$raw = trim( (string) $raw );
+	if ( $raw === '' ) {
+		return '';
+	}
+	foreach ( [ 'g:i a', 'g:i A', 'H:i:s', 'H:i' ] as $format ) {
+		$parsed = DateTime::createFromFormat( $format, $raw );
+		if ( $parsed ) {
+			return $parsed->format( 'H:i:s' );
+		}
+	}
+	return '';
+}
+
+/**
+ * The moment a webinar ends, derived ONLY from its date/time fields (ignores
+ * the stored webinar_type). Returns a Unix timestamp, or 0 if there's no date.
  *
- * Logic:
- *   1. Use webinar_end_date + webinar_time_end if the end date is set.
- *   2. Otherwise use webinar_date + webinar_time_end (single-day event).
- *   3. If neither produces a valid timestamp, fall back to the stored
- *      webinar_type field value so manual overrides still work.
+ * Resolution order:
+ *   1. End time (on the end date, or the start date if there's no end date).
+ *   2. No end time, single-day event, start time set → start time + a default
+ *      duration (90 min; filter `momentive_webinar_default_duration_minutes`).
+ *      We deliberately don't flip at the start time itself: that would swap in
+ *      the on-demand form while the event is live.
+ *   3. Otherwise → the end of the end date (23:59:59).
  *
  * Stored dates/times are interpreted in the webinar_timezone field's zone
  * (see momentive_webinar_timezone()), falling back to the site timezone.
+ */
+function momentive_webinar_end_timestamp( int $post_id ): int {
+	// Date fields return 'Ymd' strings (e.g. "20260623").
+	$start_raw = (string) get_field( 'webinar_date', $post_id );
+	$end_raw   = (string) get_field( 'webinar_end_date', $post_id );
+	$date_raw  = $end_raw ?: $start_raw;
+	$base_ts   = $date_raw ? strtotime( $date_raw ) : 0;
+	if ( ! $base_ts ) {
+		return 0;
+	}
+
+	// Build the end moment in the EVENT's timezone. WordPress sets PHP's
+	// default timezone to UTC, so mktime()/date() would read "1:45 pm" as
+	// 1:45 pm UTC (= 9:45 am ET) and flip the event to on-demand hours early.
+	$tz  = momentive_webinar_timezone( $post_id );
+	$ymd = date( 'Y-m-d', $base_ts ); // $base_ts is UTC midnight of the stored date; date() in UTC is safe.
+
+	$end_clock = momentive_webinar_parse_clock( get_field( 'webinar_time_end', $post_id ) );
+	if ( $end_clock !== '' ) {
+		$end = DateTime::createFromFormat( 'Y-m-d H:i:s', "$ymd $end_clock", $tz );
+		return $end ? $end->getTimestamp() : 0;
+	}
+
+	// No end time. Single-day event with a start time → start + default duration.
+	$is_single_day = ( $end_raw === '' || $end_raw === $start_raw );
+	$start_clock   = momentive_webinar_parse_clock( get_field( 'webinar_time_start', $post_id ) );
+	if ( $is_single_day && $start_clock !== '' ) {
+		$start = DateTime::createFromFormat( 'Y-m-d H:i:s', "$ymd $start_clock", $tz );
+		if ( $start ) {
+			$minutes = max( 0, (int) apply_filters( 'momentive_webinar_default_duration_minutes', 90, $post_id ) );
+			return $start->getTimestamp() + $minutes * MINUTE_IN_SECONDS;
+		}
+	}
+
+	// No usable times: the whole end-date day.
+	$end = DateTime::createFromFormat( 'Y-m-d H:i:s', "$ymd 23:59:59", $tz );
+	return $end ? $end->getTimestamp() : 0;
+}
+
+/**
+ * Returns 'upcoming' or 'on-demand' for a given webinar post.
+ *
+ * Logic:
+ *   1. If the stored webinar_type is 'on-demand', the webinar is on-demand.
+ *      This is a ONE-WAY override: it lets editors end registration early (or
+ *      force the flip) by choosing On-Demand. A stored 'upcoming' is never
+ *      trusted, because it goes stale once the event ends. (To reuse an
+ *      on-demand post for a rescheduled event, set Type back to Upcoming.)
+ *   2. Otherwise compare now to momentive_webinar_end_timestamp().
+ *   3. With no date data at all, fall back to the stored value.
  *
  * @param int $post_id
  * @return string 'upcoming'|'on-demand'
  */
 function momentive_webinar_status( int $post_id ): string {
-	// Date fields return 'Ymd' strings (e.g. "20260623"); strtotime() parses
-	// these to midnight of that day in the site's timezone.
-	// Prefer an explicit end-date; fall back to start-date.
-	$end_raw  = get_field( 'webinar_end_date', $post_id ); // 'Ymd' or ''
-	$date_raw = $end_raw ?: get_field( 'webinar_date', $post_id );
-	$base_ts  = $date_raw ? strtotime( $date_raw ) : 0;
-
-	if ( $base_ts ) {
-		// Build the end moment in the EVENT's timezone. WordPress sets PHP's
-		// default timezone to UTC, so mktime()/date() would read "1:45 pm" as
-		// 1:45 pm UTC (= 9:45 am ET) and flip the event to on-demand hours early.
-		$tz       = momentive_webinar_timezone( $post_id );
-		$ymd      = date( 'Y-m-d', $base_ts ); // $base_ts is UTC midnight of the stored date; date() in UTC is safe.
-		$time_end = get_field( 'webinar_time_end', $post_id ); // e.g. "1:45 pm"
-		$parsed   = $time_end ? DateTime::createFromFormat( 'g:i a', $time_end ) : false;
-
-		$clock = $parsed ? $parsed->format( 'H:i:s' ) : '23:59:59'; // No end time: whole end-date day.
-		$end   = DateTime::createFromFormat( 'Y-m-d H:i:s', "$ymd $clock", $tz );
-		if ( $end ) {
-			return ( time() >= $end->getTimestamp() ) ? 'on-demand' : 'upcoming';
-		}
+	if ( get_field( 'webinar_type', $post_id ) === 'on-demand' ) {
+		return 'on-demand';
 	}
 
-	// No date data available — trust the stored field.
+	$end_ts = momentive_webinar_end_timestamp( $post_id );
+	if ( $end_ts ) {
+		return ( time() >= $end_ts ) ? 'on-demand' : 'upcoming';
+	}
+
+	// No date data yet (e.g. a TBD webinar): stored value is all we have.
 	return (string) get_field( 'webinar_type', $post_id ) ?: 'on-demand';
 }
 
@@ -369,6 +427,51 @@ add_action( 'wp', function() {
 
 	set_transient( $transient_key, 1, HOUR_IN_SECONDS );
 } );
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Editor UX for the Type field + sync on save
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// The Type field is semi-automatic: it flips itself after the event ends, and
+// choosing On-Demand by hand flips it immediately. Say so in the editor, show
+// the live status, and warn about the stale-override case (Type is On-Demand
+// but the dates are still in the future, e.g. a rescheduled event).
+
+add_filter( 'acf/prepare_field/name=webinar_type', function ( $field ) {
+	global $post;
+	if ( ! $field || ! $post || $post->post_type !== 'webinar' ) {
+		return $field;
+	}
+
+	$label = momentive_webinar_status( $post->ID ) === 'on-demand' ? 'On-Demand' : 'Upcoming';
+	$note  = sprintf(
+		'Automatic: switches to On-Demand after the end time (or about 90 minutes after the start time if there is no end time). Choose On-Demand to switch it right away. Currently showing: %s.',
+		$label
+	);
+
+	$end_ts = momentive_webinar_end_timestamp( $post->ID );
+	if ( get_field( 'webinar_type', $post->ID ) === 'on-demand' && $end_ts && $end_ts > time() ) {
+		$note .= ' Note: the dates are still in the future. If this event was rescheduled, set Type back to Upcoming.';
+	}
+
+//	$field['instructions'] = $note;
+	return $field;
+} );
+
+// Keep the taxonomy term (used by archives/filters and the hourly sweep) in
+// step with the effective status as soon as a webinar is saved.
+add_action( 'acf/save_post', function ( $post_id ): void {
+	if ( ! is_numeric( $post_id ) || get_post_type( (int) $post_id ) !== 'webinar' ) {
+		return;
+	}
+	$post_id = (int) $post_id;
+	$term    = get_term_by( 'slug', momentive_webinar_status( $post_id ), 'webinar_type_tax' );
+	if ( $term ) {
+		wp_set_object_terms( $post_id, [ $term->term_id ], 'webinar_type_tax' );
+	}
+	delete_transient( 'momentive_webinar_transitioned_' . $post_id );
+}, 20 );
 
 
 // ─────────────────────────────────────────────────────────────────────────────

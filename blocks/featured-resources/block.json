@@ -1,0 +1,32 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/featured-resources",
+	"title": "Featured Resources",
+	"category": "momentive",
+	"icon": "screenoptions",
+	"description": "Up to three hand-picked resources from Settings → Featured Content, in the order set there: one large lead card and two compact cards. Slot 1 is the same resource featured on the Resources archive. Solution-agnostic — built for the homepage.",
+	"keywords": [ "resources", "featured", "pinned", "homepage", "news", "cards" ],
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	},
+	"supports": {
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"html": false,
+		"jsx": false,
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"example": {
+		"attributes": {
+			"mode": "preview",
+			"data": {
+				"is_preview": true
+			}
+		}
+	}
+}

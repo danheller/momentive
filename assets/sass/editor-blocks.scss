@@ -1297,7 +1297,7 @@ table.wp-block-table td:last-child {
 		}
 	}
 	
-	.trust, .highlights {
+	.trust {
 		margin: 5rem 0;
 	}
 	
@@ -1311,6 +1311,27 @@ table.wp-block-table td:last-child {
 
 }
 
+
+.is-style-highlight.with-icon {
+	padding: 1rem;
+	grid-template-columns: 5rem 1fr;
+	&.hanging-indent {
+		grid-template-columns: 5rem 1fr 2.5rem;
+	}
+	.momentive-icon-block-preview {
+		gap: 0;
+		padding: .5rem;
+		line-height: 1.1;
+	}
+}
+
+.previous-studies {
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+}
 
 body.post-type-press-article, body.post-type-post {
 	.entry-header {

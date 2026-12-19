@@ -60,7 +60,16 @@ if ( $poster && ! empty( $poster['url'] ) ) {
 }
 
 // ── Output ───────────────────────────────────────────────────────────────────
-$attrs = get_block_wrapper_attributes( [ 'class' => 'wistia-popover' ] );
+// Reserve the poster's aspect ratio on the wrapper. On first hover/focus Wistia
+// upgrades <wistia-player> and re-renders it; for a moment the element collapses
+// to ~2px tall, which shifts everything below it. A fixed ratio holds the height.
+// (--poster-ratio is read in style.css; the shape-square / shape-standard classes
+// override it there, because those crop the image to a different ratio.)
+$wrapper_args = [ 'class' => 'wistia-popover' ];
+if ( $poster && ! empty( $poster['width'] ) && ! empty( $poster['height'] ) ) {
+	$wrapper_args['style'] = sprintf( '--poster-ratio:%d / %d;', (int) $poster['width'], (int) $poster['height'] );
+}
+$attrs = get_block_wrapper_attributes( $wrapper_args );
 ?>
 <div <?php echo $attrs; ?>>
 	<wistia-player

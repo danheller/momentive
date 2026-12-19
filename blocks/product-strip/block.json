@@ -1,0 +1,26 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/product-strip",
+	"title": "Product Strip",
+	"category": "momentive",
+	"icon": "slides",
+	"description": "A drifting, tilted strip of product screenshots. Click a screen to open it in a lightbox with its title and talking points. Built for hero sections.",
+	"keywords": [ "screenshots", "carousel", "marquee", "hero", "product", "lightbox" ],
+	"attributes": {
+		"tilt":           { "type": "integer", "default": 30 },
+		"restingOpacity": { "type": "integer", "default": 50 },
+		"label":          { "type": "string",  "default": "Product highlights" }
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": [ "full" ],
+		"spacing": { "margin": true }
+	},
+	"providesContext": {},
+	"editorScript": "momentive-product-strip-editor",
+	"editorStyle": "momentive-product-strip",
+	"style": "momentive-product-strip",
+	"render": "file:./render.php"
+}

@@ -34,8 +34,9 @@
 <div class="wp-block-columns"><!-- wp:column {"verticalAlignment":"center"} -->
 <div class="wp-block-column is-vertically-aligned-center">
 
-<!-- wp:heading {"level":1,"className":"is-style-eyebrow","placeholder":"[Product Name] Powered By Momentive"} -->
-<h1 class="wp-block-heading is-style-eyebrow">[Product Name] Powered By Momentive</h1>
+<?php $momentive_eyebrow = '[Product Name]' . ( '' !== (string) momentive_brand( 'short_name' ) ? ' Powered By ' . momentive_brand( 'short_name' ) : '' ); ?>
+<!-- wp:heading {"level":1,"className":"is-style-eyebrow","placeholder":"<?php echo esc_attr( $momentive_eyebrow ); ?>"} -->
+<h1 class="wp-block-heading is-style-eyebrow"><?php echo esc_html( $momentive_eyebrow ); ?></h1>
 <!-- /wp:heading -->
 
 <!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->

@@ -62,6 +62,24 @@
 		return true;
 	}
 
+	// Scroll so the top of the tabbed section sits just below any sticky
+	// header (and announcement bar). Used only for hash navigation (page load
+	// and hashchange), not for in-block tab clicks, which are already in view.
+	function scrollToRoot( root ) {
+		var header = document.querySelector( 'header.site-header, .site-header' );
+		var offset = 0;
+		if ( header && getComputedStyle( header ).position !== 'static' ) {
+			offset = header.getBoundingClientRect().height;
+		}
+		var bar = document.querySelector( '.announcement-bar' );
+		if ( bar && getComputedStyle( bar ).position !== 'static' ) {
+			offset += bar.getBoundingClientRect().height;
+		}
+		var top = root.getBoundingClientRect().top + window.pageYOffset - offset - 16;
+		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		window.scrollTo( { top: Math.max( 0, top ), behavior: reduce ? 'auto' : 'smooth' } );
+	}
+
 	function initDropdown( root ) {
 		var toggle  = root.querySelector( '.dropdown-current' );
 		var options = root.querySelector( '.dropdown-options' );
@@ -127,16 +145,23 @@
 		// and mobile, so no viewport-based correction is needed on load.
 		// If a hash is present, activate the matching tab instead.
 		var initialHash = window.location.hash.replace( '#', '' );
-		if ( initialHash ) {
-			activateTab( root, initialHash, false );
+		if ( initialHash && activateTab( root, initialHash, false ) ) {
+			// Wait for load so the browser's own anchor jump and late
+			// layout shifts (images, fonts) settle before we scroll.
+			var go = function () { scrollToRoot( root ); };
+			if ( document.readyState === 'complete' ) {
+				go();
+			} else {
+				window.addEventListener( 'load', go, { once: true } );
+			}
 		}
 
 		// Respond to hash changes that happen after load (e.g. an in-page
 		// link elsewhere on the page pointing at #some-solution-slug).
 		window.addEventListener( 'hashchange', function () {
 			var slug = window.location.hash.replace( '#', '' );
-			if ( slug ) {
-				activateTab( root, slug, false );
+			if ( slug && activateTab( root, slug, false ) ) {
+				scrollToRoot( root );
 			}
 		} );
 	}

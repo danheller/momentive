@@ -61,7 +61,7 @@ add_action( 'enqueue_block_assets', function () {
 		'momentive-product-solution-tabs',
 		get_template_directory_uri() . '/blocks/product-solution-tabs/style.css',
 		[],
-		wp_get_theme()->get( 'Version' )
+		(string) filemtime( get_template_directory() . '/blocks/product-solution-tabs/style.css' )
 	);
 
 	wp_enqueue_script(
@@ -255,6 +255,7 @@ function momentive_render_product_solution_tabs( array $block, string $content =
 			$products = get_posts( [
 				'post_type'      => 'product',
 				'post_status'    => 'publish',
+				'post_parent'    => 0, // top-level only; child pages aren't tab cards.
 				'posts_per_page' => -1,
 				'no_found_rows'  => true,
 				'tax_query'      => [

@@ -517,6 +517,113 @@ add_filter( 'theme_people_templates', function ( array $templates ): array {
 
 
 /**
+ * Lightbox bio HTML for a person (used by the Person block and the Post Byline).
+ *
+ * People with a full-layout profile page have a post_content that IS that page
+ * layout (hero, Query Loops…), which can't live in a modal — they use the
+ * optional `simple_profile` field instead. Everyone else uses post_content.
+ * The `did_you_know` field is appended as the tinted "Did you know?" box.
+ * Returns '' when there is nothing to show.
+ */
+function momentive_person_profile_html( int $person_id ): string {
+	$simple_profile = trim( (string) get_field( 'simple_profile', $person_id ) );
+	$raw_content    = (string) get_post_field( 'post_content', $person_id );
+
+	if ( '' !== $simple_profile ) {
+		$html = $simple_profile;
+	} elseif ( false !== strpos( $raw_content, 'person-hero' ) ) {
+		$html = ''; // full-layout page with no simple profile: never dump the layout into the modal.
+	} else {
+		// Ignore the lone empty paragraph block the editor adds to a blank post.
+		$has_content = '' !== trim( wp_strip_all_tags( momentive_strip_block_comments( $raw_content ) ) );
+		$html        = $has_content ? apply_filters( 'the_content', $raw_content ) : '';
+	}
+
+	$did_you_know = trim( (string) get_field( 'did_you_know', $person_id ) );
+	if ( '' !== $did_you_know ) {
+		$html .= '<div class="wp-block-group round has-superlight-accent-background-color has-background has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding:var(--wp--preset--spacing--x-small);">'
+			. '<span class="svg-icon shape-none bg-none is-color-secondary bx-bulb-icon inline-block"><svg aria-hidden="true" focusable="false"><use href="#icon-bx-bulb"></use></svg></span><p class="has-medium-font-size"><strong>' . esc_html__( 'Did you know?', 'momentive' ) . '</strong></p>'
+			. wp_kses_post( wpautop( $did_you_know ) )
+			. '</div>';
+	}
+
+	return $html;
+}
+
+/** Strip block comments so "is there real text?" checks ignore markup scaffolding. */
+function momentive_strip_block_comments( string $content ): string {
+	return preg_replace( '/<!--.*?-->/s', '', $content );
+}
+
+/**
+ * How a person should be linked from a byline.
+ *
+ * 'page'     — published and using the "Author Profile (Full Layout)" template:
+ *              link to the profile itself.
+ * 'lightbox' — published, has a bio (or "Did you know?") but no full profile:
+ *              open the Person-block lightbox.
+ * 'none'     — no content: show the name unlinked.
+ */
+function momentive_person_link_mode( int $person_id ): string {
+	if ( 'people' !== get_post_type( $person_id ) || 'publish' !== get_post_status( $person_id ) ) {
+		return 'none';
+	}
+	if ( 'single-people-author' === get_page_template_slug( $person_id ) ) {
+		return 'page';
+	}
+	return '' !== momentive_person_profile_html( $person_id ) ? 'lightbox' : 'none';
+}
+
+/**
+ * Lightbox <dialog> markup (hidden until view.js opens it).
+ * Shared by the Person block and the Post Byline; styled by person.css.
+ */
+function momentive_person_dialog_html( int $person_id, string $dom_id, string $profile_html = '' ): string {
+	$name              = get_the_title( $person_id );
+	$position          = (string) get_field( 'job_position', $person_id );
+	$organization      = (string) get_field( 'organization', $person_id );
+	$show_organization = (bool) get_field( 'show_organization' ); // block-level field; false outside the Person block
+	$position_display  = $position . ( ( $show_organization && $organization ) ? ', ' . $organization : '' );
+	$linkedin          = (string) get_field( 'linkedin_url', $person_id );
+	if ( '' === $profile_html ) {
+		$profile_html = momentive_person_profile_html( $person_id );
+	}
+
+	ob_start();
+	printf(
+		'<dialog class="momentive-person__dialog" id="%s-dialog" aria-label="%s">',
+		esc_attr( $dom_id ),
+		esc_attr( $name )
+	);
+	echo '<div class="momentive-person__dialog-inner">';
+	printf(
+		'<button type="button" class="momentive-person__close" aria-label="%s">&times;</button>',
+		esc_attr__( 'Close profile', 'momentive' )
+	);
+	echo '<div class="momentive-person__profile">';
+	echo '<div class="momentive-person__profile-photo">'
+		. get_the_post_thumbnail( $person_id, 'large', [ 'alt' => esc_attr( $name ) ] )
+		. '</div>';
+	echo '<div class="momentive-person__profile-body">';
+	echo '<h2 class="momentive-person__profile-name">' . esc_html( $name ) . '</h2>';
+	if ( $position_display ) {
+		echo '<p class="momentive-person__profile-position">' . esc_html( $position_display ) . '</p>';
+	}
+	if ( $linkedin ) {
+		printf(
+			'<a class="momentive-person__linkedin" href="%s" target="_blank" rel="noopener noreferrer" aria-label="%s">%s</a>',
+			esc_url( $linkedin ),
+			esc_attr( sprintf( /* translators: %s: person name */ __( '%s on LinkedIn', 'momentive' ), $name ) ),
+			momentive_render_icon( 'linkedin', 'class="momentive-person__linkedin-icon"' )
+		);
+	}
+	echo '<div class="momentive-person__profile-content">' . $profile_html . '</div>';
+	echo '</div></div></div></dialog>';
+	return ob_get_clean();
+}
+
+
+/**
  * Apply the role filter to the People query.
  */
 add_filter( 'parse_query', function ( $query ) {

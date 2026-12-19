@@ -8,6 +8,7 @@
 	1.0  Reset & Defaults
 	1.1  Base Typography
 	1.2  Forms
+	1.3  Search
 
 	2.0  Utility Classes & Placeholders
 	2.1  Layout Utilities
@@ -31,6 +32,8 @@
 	4.7  Media-Text Blocks
 	4.8  Content Collage (text followed by three overlapping images)
 	4.9  Boxed Columns (.is-style-boxed)
+	4.10 Stat Row (.is-style-stat-row, .is-style-stat, .is-style-stat-number)
+	4.11 Pricing Table
 
 	5.0  Site Structure
 	5.1  Announcement Bar (.announcement-bar)
@@ -46,17 +49,14 @@
 
 	7.0  News / Blog
 	7.1  Story Card (.story-card)
-	7.2  News Slider (.news-slider)
-	7.3  Featured Blogs Grid (.featured-blogs)
-	7.4  All Blogs Grid
-	7.5  Single Post
-	7.6  Single Solution
+	7.2  Featured Blogs Grid (.featured-blogs)
+	7.3  Column Grid
+	7.4  Single Post
+	7.5  Single Solution
 
-	8.0  Animations
-	8.1  Parallax (.parallax-upward)
-	
-	9.0  Block Backgrounds
-	9.1  Intro blocks
+	8.0  Block Backgrounds
+
+	9.0  Content Blocks
 
 */
 
@@ -117,6 +117,7 @@
 	--menu-border-color:           rgba( 0, 0, 0, .1 ); //rgb(219 225 243);
 	--menu-title-text-color:       var(--dark-color);
 	--menu-title-text-color-hover: rgb(19 40 112);
+	--header-height: 2.875rem;
 
 	// Alert / dark band (announcement bar, dark cards)
 	--alert-background:  var(--dark-brand-color);
@@ -203,7 +204,7 @@ h1 {
 
 .h1, h2, h3, .h2, .h3 {
 	font-weight: 600;
-	line-height: 1.25;
+	line-height: 1.1;
 	letter-spacing: -0.02em;
 	margin-bottom: var(--wp--preset--spacing--x-small);
 }
@@ -230,7 +231,7 @@ p, ul.wp-block-list {
 .is-layout-constrained, .is-layout-flow {
 	> p, > ul, > ol {
 		margin-top: 0;
-		margin-bottom: 1.5em;
+		margin-bottom: 1em;
 	}
 	> p.is-style-eyebrow {
 		margin-bottom: .5rem;
@@ -302,6 +303,47 @@ textarea {
 ::placeholder {
 	color: var(--wp--preset--color--contrast);
 	opacity: 0.7;
+}
+
+/*==============================================================
+  1.3 - Search
+==============================================================*/
+
+
+.wp-block-search {
+	.wp-block-search__label {
+		display: none;
+	}
+	.wp-block-search__inside-wrapper {
+		@include has-before;
+		@include has-after;
+		border-radius: 2rem;
+		overflow: hidden;
+		box-shadow: 0 .25rem .75rem rgba(0,0,0,.1);
+		padding: .5rem;
+		border-color: var(--light-accent-color);
+		&:before {
+			border: .125rem solid var(--accent-color);
+			border-radius: 50%;
+			width: 1.25rem;
+			height: 1.25rem;
+			top: 1.25rem;
+			left: 1.25rem;
+			pointer-events: none;
+		}
+		&:after {
+			border: .1rem solid var(--accent-color);
+			width: .5rem;
+			height: 0;
+			top: 2.4rem;
+			left: 2.25rem;
+			transform: rotate(45deg);
+			pointer-events: none;
+		}
+		input {
+			padding-left: 3.5rem;
+		}
+	}
 }
 
 /*==============================================================
@@ -389,8 +431,8 @@ figure {
 	max-width: 100vw;
 }
 
-.to-edge-on-mobile {
-	@media #{$medium-below} {
+@media #{$medium-below} {
+	.to-edge-on-mobile {
 		margin-left:  calc(50% - 50vw) !important;
 		margin-right: calc(50% - 50vw) !important;
 	}
@@ -526,6 +568,12 @@ figure {
 	}
 }
 
+@media #{$large-below} {
+	.is-style-proof-bar {
+		display: grid !important;
+		grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+	}
+}
 /*==============================================================
   2.2 - Visibility Utilities
 ==============================================================*/
@@ -715,10 +763,9 @@ figure {
 			background: color-mix(in srgb, var(--button-background), black 20%);
 		}
 		&:disabled {
-			opacity: .35;
 			cursor: default;
-			border: 1px solid var(--menu-border-color, #d0d5dd);
-			background: var(--light-color);
+			border: 1px solid transparent;
+			background: var(--menu-border-color, #d0d5dd);;
 			color: var(--dark-color);
 		}
 	}
@@ -726,26 +773,49 @@ figure {
 	.mobile-slider__dots {
 		display: flex;
 		justify-content: center;
-		gap: .5rem;
+		gap: 0; // spacing comes from the 1.5rem hit area below
 		margin-top: 1rem; //var(--wp--preset--spacing--xx-small, 1rem);
 		&[hidden] {
 			display: none;
 		}
+		// The button is the touch target (24px = WCAG 2.2 AA minimum, axe
+		// target-size); the visible dot is drawn on ::before so it keeps its
+		// small size. Center-to-center spacing is 24px, same as before + ~6px.
 		button {
-			width: .625rem;
-			height: .625rem;
+			position: relative;
+			width: 1.5rem;
+			height: 1.5rem;
 			padding: 0;
 			border: 0;
-			border-radius: 50%;
-			background: var(--menu-border-color, #d0d5dd);
+			background: transparent;
 			cursor: pointer;
-			transition: background-color .2s ease, transform .2s ease;
-			&[aria-current="true"] {
+			&::before {
+				content: "";
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				width: .625rem;
+				height: .625rem;
+				margin: -.3125rem 0 0 -.3125rem;
+				border-radius: 50%;
+				background: var(--menu-border-color, #d0d5dd);
+				transition: background-color .2s ease, transform .2s ease;
+			}
+			&[aria-current="true"]::before {
 				background: var(--button-background);
 				transform: scale(1.1);
 			}
 		}
 	}
+
+	.small-on-mobile {
+		width: 50%;
+		margin: 0 auto;
+	}
+	.fitted-on-mobile {
+		max-width: 85% !important; // used for limiting .mobile-slider slides
+	}
+
 	
 }
 
@@ -795,6 +865,10 @@ figure {
 				background: var(--button-outline-background);
 			}
 		}
+		&.secondary {
+			--button-outline-border: var(--secondary-color);
+			--button-outline-text-color: var(--secondary-color);
+		}
 	}
 	&.is-style-light {
 		a, button {
@@ -830,6 +904,37 @@ figure {
 			transition: background .3s ease, box-shadow .3s ease;
 			&:hover {
 				background: var(--light-color); // color-mix(in srgb, currentColor 10%, transparent)
+			}
+		}
+	}
+	// Orange outline pill with a "New" starburst before the label. A separate
+	// style (not stacked on is-style-outline — block styles are exclusive), so
+	// it restates the outline basics. The badge is an announced
+	// ::before: the `/ 'New'` alt text makes screen readers say "New Flexible
+	// Pricing". badge-new.svg carries its own two-tone colors, so it can't use
+	// the icon sprite's currentColor.
+	&.is-style-outline-new {
+		a, button {
+			display: inline-flex;
+			align-items: center;
+			gap: .375rem;
+			padding-left: .75rem;
+			background: transparent;
+			box-shadow: inset 0 0 0 .1rem var(--button-background);
+			color: var(--button-background);
+			transition: background .3s ease, box-shadow .3s ease;
+			&::before {
+				content: '' / 'New';
+				flex: none;
+				width: 2rem;
+				height: 2rem;
+				margin-top: -0.25rem;
+				margin-bottom: -0.25rem;
+				background: url('../images/badge-new.svg') center / contain no-repeat;
+			}
+			&:hover {
+				box-shadow: inset 0 0 0 .125rem var(--dark-color);
+				background: var(--button-outline-background);
 			}
 		}
 	}
@@ -1119,7 +1224,7 @@ figure {
 	&__responsive-container-close {
 		top: -2.25rem;
 		border: none;
-		right: 0;
+		right: 1rem;
 	}
 
 	// Focus/hover state for has-background context
@@ -1135,21 +1240,24 @@ figure {
 	&__responsive-container {
 
 		&.is-menu-open {
-			padding: 0 1rem 1rem !important;
+			padding: 0 !important;
 //			padding: 1rem var(--wp--custom--spacing--gap) 2rem !important;
 			overflow: visible;
-			top: calc(var(--announcement-bar-height, 0px) + 3.125rem);
-			height: calc( 100vh - var(--announcement-bar-height, 0px) - 3.125rem );
+			top: calc(var(--announcement-bar-height, 0px) + var(--header-height));
+			height: calc( 100dvh - var(--announcement-bar-height, 0px) - var(--header-height) );
 			bottom: auto;
 			box-shadow: var(--wp--preset--shadow--diffuse);
 			.wp-block-navigation__responsive-close, .wp-block-navigation__responsive-dialog, .wp-block-navigation__responsive-container-content {
 				height: 100%;
 			}
+			.wp-block-columns {
+				margin-bottom: 0;
+			}
 		}
 	}
 
 	&__responsive-container.is-menu-open &__responsive-container-content {
-		padding-top: 1.5rem !important;
+		padding: 0 !important;
 
 		ul.wp-block-navigation__container {
 			gap: .25rem;
@@ -1185,7 +1293,7 @@ figure {
 			// When a toggle button is present (megamenu items), keep link + button
 			// on one row: no wrapping, link shrinks to text width, button is fixed.
 			// Also hide the built-in ::after chevron; the button replaces it.
-			&.has-megamenu {
+			&.has-megamenu, &.has-drawer-sub {
 				flex-wrap: nowrap;
 				> .wp-block-navigation-item__content {
 					width: auto;
@@ -1195,6 +1303,7 @@ figure {
 			}
 			&.is-style-button {
 				margin-top: auto;
+				margin-bottom: var(--header-height);
 				.wp-block-navigation-item__content {
 					padding: .75rem 1.5rem;
 					color: var(--button-text-color);
@@ -1208,6 +1317,233 @@ figure {
 	
 	+ .wp-block-buttons {
 		margin-bottom: .375rem;
+	}
+}
+
+// ── Native dropdowns (core/navigation-submenu) ───────────────────────────────
+//
+// Narrow dropdown cards for short menus (e.g. GiveSmart): native WP behaviour
+// (hover, focus-within, chevron button) with theme styling only. Megamenu items
+// (`.has-megamenu`) are untouched and can share a nav with native ones — the
+// megamenu JS closes any open panel when a native item is hovered/focused.
+// The long selector beats core's :hover / :focus-within rules (min-width etc.).
+$nav-dropdown: '.wp-block-navigation > li.wp-block-navigation-item.has-child';
+
+.wp-block-navigation > li.wp-block-navigation-item.has-child > .wp-block-navigation__submenu-icon {
+	margin-left: .125rem;
+	color: inherit;
+}
+
+#{$nav-dropdown} > .wp-block-navigation__submenu-container {
+	top: calc(100% - .375rem); // same overlap as .megamenu-panels
+	left: 0;
+	min-width: 15rem;
+	padding: .5rem;
+	border: 1px solid var(--menu-border-color);
+	border-radius: .75rem;
+	background: var(--light-color);
+	box-shadow: var(--wp--preset--shadow--diffuse);
+	color: var(--text-color);
+
+	.wp-block-navigation-item__content {
+		padding: .625rem .875rem;
+		border-radius: .5rem;
+		white-space: nowrap;
+		color: var(--text-color);
+		&:hover { background: var(--superlight-accent-color); }
+	}
+}
+
+//override WP native dropdown menu defaults
+.wp-block-navigation .has-child:not(.open-always) .wp-block-navigation-submenu__toggle[aria-expanded=true]~.wp-block-navigation__submenu-container, .wp-block-navigation .has-child:not(.open-on-click):not(.open-on-hover-click):not(.open-always):focus-within>.wp-block-navigation__submenu-container {
+	min-width: 15rem;
+}
+.wp-block-navigation .has-child:not(.login-menu) .wp-block-navigation__submenu-container {
+	top: calc(100% - 0.625rem);
+}
+.wp-block-navigation .has-child .wp-block-navigation__submenu-container>.wp-block-navigation-item {
+	transition: background .3s ease;
+	&:hover { background: var(--superlight-accent-color); }
+}
+.wp-block-navigation .has-child .wp-block-navigation__submenu-container>.wp-block-navigation-item>.wp-block-navigation-item__content {
+	font-size: .875rem; 
+}
+
+
+// ── Login menu (outlined button + dropdown) ──────────────────────────────────
+//
+// A native submenu with the class `login-menu`. Desktop: outlined pill (secondary
+// to the filled demo button), card dropdown right-aligned under it. Overlay
+// (mobile): the label becomes a heading and the three logins show as outlined
+// buttons (core already renders submenu children expanded in the overlay).
+.wp-block-navigation > li.wp-block-navigation-item.login-menu {
+	--login-color: var(--secondary-color);
+	display: flex;
+	align-items: center;
+	padding: 0;
+	margin-top: .5rem;
+	border: 1px solid var(--login-color);
+	border-radius: 3rem;
+	color: var(--login-color);
+	transition: background .3s ease, box-shadow .3s ease;
+
+	&:hover,
+	&:focus-within {
+		background: var(--superlight-accent-color);
+		box-shadow: inset 0 0 0 .1rem var(--login-color);
+	}
+
+	// Link and chevron share one pill: the border lives on the <li>.
+	> .wp-block-navigation-item__content {
+		padding: calc(.75rem - 1px) .125rem calc(.75rem - 1px) 1.25rem;
+		color: var(--login-color);
+		font-weight: 600;
+	}
+	> .wp-block-navigation__submenu-icon {
+		display: flex;
+		align-items: center;
+		margin: 0;
+		padding: 0 .75rem 0 .25rem;
+		color: var(--login-color);
+		background: none;
+		border: 0;
+		width: 1.625rem;
+		svg { width: .75rem; height: .75rem; }
+	}
+}
+
+// Login dropdown card (desktop). Right-aligned under the pill with a .5rem gap; the
+// ::before is an invisible bridge across that gap so the hover can't drop while the
+// cursor travels from the pill to the card. Rows: icon tile + label + optional
+// description (the link's "Description" field in the nav editor). Icons are CSS masks
+// keyed to the child's class (`login-fundraise|events|donor-crm`).
+@media #{$large-up} {
+	#{$nav-dropdown}.login-menu > .wp-block-navigation__submenu-container {
+		top: calc(100% + .5rem);
+		right: 0;
+		left: auto;
+		width: max-content;
+		min-width: 17rem;
+		max-width: 22rem;
+		padding: .5rem;
+		border: 1px solid var(--menu-border-color);
+		border-radius: 1rem;
+		background: var(--light-color);
+		box-shadow: var(--wp--preset--shadow--diffuse);
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: -.75rem 0 auto;
+			height: .75rem;
+		}
+
+		> .wp-block-navigation-item {
+			border-radius: .625rem;
+			+ .wp-block-navigation-item { margin-top: .125rem; }
+		}
+
+		.wp-block-navigation-item__content {
+			display: flex;
+			column-gap: .75rem;
+			align-items: center;
+			padding: .625rem .75rem;
+			border-radius: .625rem;
+			white-space: normal;
+			line-height: 1.25;
+
+			// icon: a masked block painted in the secondary colour
+			&::before {
+				content: '';
+				grid-row: 1 / span 2;
+				width: 1.5rem;
+				height: 1.5rem;
+				background-color: var(--accent-color);
+				-webkit-mask: var(--login-icon) center / contain no-repeat;
+				mask: var(--login-icon) center / contain no-repeat;
+			}
+		}
+
+		.login-fundraise { --login-icon: url('../icons/bx-donate-heart.svg'); }
+		.login-events    { --login-icon: url('../icons/bx-calendar-star.svg'); }
+		.login-donor-crm { --login-icon: url('../icons/bx-user-pin.svg'); }
+
+		.wp-block-navigation-item__label { font-weight: 600; }
+		.wp-block-navigation-item__description {
+			grid-column: 2;
+			font-size: .8125rem;
+			font-weight: 400;
+			color: var(--wp--preset--color--contrast-2, #5b6577);
+		}
+	}
+}
+
+// Standalone Login nav beside the header CTA (`.header-login`, a second, inline
+// `core/navigation` holding only the Login submenu). It's vertically centred with
+// the button instead of sharing the main nav's baseline offset.
+.header-login.wp-block-navigation {
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: flex-start;
+	margin-bottom: .125rem;
+}
+.header-login.wp-block-navigation > li.wp-block-navigation-item.login-menu {
+	margin-top: 0;
+}
+
+// Overlay: native submenus that get a drill-in panel (`.has-drawer-sub`, added by
+// initMobileDrawer()) hide core's inline-expanded list; the login heading + buttons.
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content {
+	li.wp-block-navigation-item.has-drawer-sub > .wp-block-navigation__submenu-container {
+		display: none;
+	}
+
+	li.wp-block-navigation-item.login-menu {
+		display: block;
+		margin: .75rem 0 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+
+		> .wp-block-navigation__submenu-icon { display: none; }
+
+		> .wp-block-navigation-item__content {
+			display: block;
+			padding: .625rem;
+			font-size: .875rem;
+			letter-spacing: .04em;
+			text-transform: uppercase;
+		}
+
+		> .wp-block-navigation__submenu-container {
+			position: static;
+			visibility: visible;
+			opacity: 1;
+			display: flex;
+			flex-direction: column;
+			gap: .5rem;
+			width: 100%;
+			min-width: 0;
+			height: auto;
+			margin: 0;
+			padding: 0 .625rem;
+			border: 0;
+			border-radius: 0;
+			background: none;
+			box-shadow: none;
+			&::before { display: none; }
+
+			.wp-block-navigation-item__content {
+				justify-content: center;
+				padding: .75rem 1.5rem;
+				border: 1px solid var(--login-color);
+				border-radius: 3rem;
+				color: var(--login-color);
+				text-align: center;
+				&:hover { background: var(--superlight-accent-color); }
+			}
+		}
 	}
 }
 
@@ -1267,7 +1603,7 @@ figure {
 			&.iq {
 				@include round;
 				display: block;
-				background: var(--superlight-accent-color);
+				background: var(--wp--preset--color--superlight-accent);
 				margin-bottom: var(--wp--preset--spacing--x-small);
 			}
 		}
@@ -1275,7 +1611,8 @@ figure {
 			display: flex;
 			flex-direction: column;
 			transition: transform .3s ease;		
-			width: calc(100vw - 2rem);
+			width: 100vw;
+			padding: 1rem;
 		}
 		// Primary fills the drawer, scrolls normally with the overlay.
 		&__primary {
@@ -1334,7 +1671,7 @@ figure {
 		color: var(--text-color);
 
 		&:hover {
-			background: var(--superlight-accent-color);
+			background: var(--wp--preset--color--superlight-accent);
 		}
 
 		svg {
@@ -1389,6 +1726,23 @@ figure {
 		}
 	}
 
+	// Link rows for native-submenu drill-ins (built by openNativeSubpanel() in JS).
+	.mobile-drawer__links {
+		display: flex;
+		flex-direction: column;
+		gap: .125rem;
+	}
+	.mobile-drawer__link {
+		display: block;
+		padding: .625rem;
+		border-radius: .5rem;
+		font-weight: 600;
+		line-height: 1.5;
+		color: var(--text-color);
+		text-decoration: none;
+		&:hover { background: var(--wp--preset--color--superlight-accent); }
+	}
+
 	// ── Toggle button (chevron that opens the sub-panel) ─────────────────────
 
 	.mobile-drawer-toggle {
@@ -1415,7 +1769,7 @@ figure {
 			transform: rotate(-45deg) translateY(-.05rem);
 		}
 
-		&:hover { background: var(--superlight-accent-color); }
+		&:hover { background: var(--wp--preset--color--superlight-accent); }
 	}
 
 	// "View All [Section]" link pinned to the bottom of the secondary panel
@@ -1431,7 +1785,7 @@ figure {
 		border-radius: .5rem;
 
 		&:hover {
-			background: var(--superlight-accent-color);
+			background: var(--wp--preset--color--superlight-accent);
 		}
 	}
 }
@@ -1464,10 +1818,17 @@ figure {
 		);
 	transition: height .25s ease;
 	overflow: hidden;
-	&:has(.megamenu-panel[data-menu=products].is-open) {
+	// Panels with no shaded sidebar column sit on a plain background. Products has
+	// always been one; `.is-plain` lets any panel opt in (e.g. a product site's
+	// Solutions menu with no sidebar).
+	&:has(.megamenu-panel[data-menu=products].is-open),
+	&:has(.megamenu-panel.is-plain.is-open) {
 		background: var(--light-color);
 	}
-	&:has(.megamenu-panel[data-menu=solutions].is-open) {
+	// MomentiveIQ layout: AI Platform sidebar on the left, solutions on the right.
+	// Styled by class, not data-menu, so another site's "solutions" panel stays
+	// unaffected. Add `momentiveiq-panel` in the panel's Advanced > Additional CSS class.
+	&:has(.megamenu-panel.momentiveiq-panel.is-open) {
 		background: linear-gradient(to right,
 			color-mix(in oklab, rgb(239 249 253) 50%, white) calc(50% - (var(--wp--style--global--content-size) * 0.2)), var(--light-color) calc(50% - (var(--wp--style--global--content-size) * 0.2))
 		);
@@ -1507,7 +1868,7 @@ figure {
 			gap: .5rem 1rem;
 			
 		}
-		&[data-menu=solutions] .columns-2 {
+		&.momentiveiq-panel .columns-2 {
 			grid-template-rows: repeat(5, auto);  // ceil(15 / 3)
 			grid-auto-flow: column;
 			.icon-link.icon-link--small .icon-link__icon {
@@ -1519,6 +1880,9 @@ figure {
 			grid-template-rows: repeat(5, auto);  // ceil(15 / 3)
 			grid-auto-flow: column;
 			gap: 0 1rem;
+		}
+		.rows-4 {
+			grid-template-rows: repeat(4, auto);
 		}
 	}
 	.wp-block-group {
@@ -1556,7 +1920,7 @@ figure {
 		.columns-2 {
 			gap: .25rem 1rem;
 		}
-		&[data-menu=products], &[data-menu=solutions] {
+		&[data-menu=products], &.momentiveiq-panel {
 			.wp-block-column {
 				position: relative;
 			}
@@ -2595,6 +2959,159 @@ ul.is-style-circle-checks {
 	}
 }
 
+/*--------------------------------------------------------------
+  4.10 - Stat Row
+--------------------------------------------------------------*/
+
+// A row of big-number stats. Each stat is a number with optional labels
+// stacked above and/or below it, and a short description beside it:
+//
+//   ┃   UP TO
+//   ┃    2X      more raised by organizations using GiveSmart
+//
+// Built entirely from native blocks (see patterns/stats-at-a-glance.php):
+//
+//   group.is-style-stat-row
+//     group.is-style-stat
+//       group.stat-figure
+//         p.is-style-eyebrow          optional label above ("UP TO")
+//         p.is-style-stat-number      "$14+", "8,000+", "2X"
+//         p.is-style-eyebrow          optional label below ("BILLION")
+//       p                             description
+//
+// Inline prefixes/suffixes ("$", "+", "X", "%") are simply part of the number's
+// text; stacked labels are sibling paragraphs. The number counts up from 0 when
+// scrolled into view (SiteUtils.initCountUp, assets/js/site-utils-unminified.js).
+//
+// Colours follow the accent token, so a site's palette overlay recolours them.
+// The number is a lighter tint of it; set a different colour on any paragraph
+// with the Color panel (an editor-chosen colour always wins).
+
+.wp-block-group.is-style-stat-row {
+	--stat-rule-color: var(--wp--preset--color--brand, var(--light-accent-color));
+	display: flex;
+	justify-content: space-between;
+	align-items: stretch;
+	gap: var(--wp--preset--spacing--xx-small);
+
+	// One stat per line on small screens.
+	@media #{$medium-below} {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}
+
+.wp-block-group.is-style-stat {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 1.25rem;
+	margin: 0;
+	padding: .5rem 0 .5rem var(--wp--preset--spacing--x-small);
+	@media #{$medium-up} {
+		border-left: 1px solid var(--stat-rule-color, var(--light-accent-color));
+		&:first-child {
+			border-left: none;
+			padding-left: 0;
+		}
+		&:last-child {
+			padding-right: 0;
+		}
+	}
+
+	// Number + optional stacked labels, centred on each other.
+	> .stat-figure {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: .25rem;
+		flex: 0 0 auto;
+		margin: 0;
+
+		> * {
+			margin: 0;
+		}
+	}
+
+	.is-style-eyebrow {
+		line-height: 1.2;
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	// The description. Wraps rather than forcing the row wider than its box.
+	> p {
+		flex: 1 1 8rem;
+		min-width: 0;
+		max-width: 15rem;
+		margin: 0;
+		font-size: var(--wp--preset--font-size--medium);
+		line-height: 1.6;
+	}
+}
+
+// The count-up number. Also usable on its own (outside a stat group).
+p.is-style-stat-number {
+	margin: 0;
+	font-size: clamp(2.5rem, 1rem + 4vw, 4rem); // a preset size from the sidebar overrides this
+	font-weight: 500;
+	line-height: 1;
+	letter-spacing: -.02em;
+	text-align: center;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+	color: var(--stat-number-color, color-mix(in srgb, var(--accent-color) 72%, white));
+
+	// While counting, the visible digits change width every frame. JS writes
+	// the final text to data-final; this hidden zero-height line holds that
+	// width so neighbours (the description beside the number) never shift.
+	&[data-final]::before {
+		content: attr(data-final);
+		display: block;
+		height: 0;
+		overflow: hidden;
+		visibility: hidden;
+		pointer-events: none;
+	}
+}
+
+/*==============================================================
+  4.11 - Pricing Table
+==============================================================*/
+
+
+.wp-block-group.pricing-table {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	grid-template-rows: auto 1fr;      /* header row, body row */
+	column-gap: var(--wp--preset--spacing--small);
+	row-gap: 0;
+}
+
+.pricing-plan {
+	display: grid;
+	grid-row: span 2;
+	grid-template-rows: subgrid;       /* header + body align across both cards */
+	row-gap: 0;
+	padding: var(--wp--preset--spacing--x-small);
+	@media #{$medium-up} {
+		padding: var(--wp--preset--spacing--small);
+	}
+}
+
+.pricing-plan__header{
+	border-radius: 1rem;
+	padding: var(--wp--preset--spacing--x-small) var(--wp--preset--spacing--xx-small);
+	@media #{$medium-up} {
+		padding: var(--wp--preset--spacing--x-small);
+	}
+
+}
+
+@media #{$medium-below} {
+	.wp-block-group.pricing-table { grid-template-columns: 1fr; row-gap: var(--wp--preset--spacing--small); }
+}
+
 /*==============================================================
   5.0 - Site Structure
 ==============================================================*/
@@ -2610,7 +3127,7 @@ ul.is-style-circle-checks {
 .announcement-bar {
 	background: var(--alert-background);
 	color: var(--alert-text-color);
-	font-size: 1rem;
+	font-size: clamp( .8rem, 1vw, 1rem );
 	font-weight: 600;
 	position: sticky;
 	top: 0;
@@ -2740,6 +3257,91 @@ ul.is-style-circle-checks {
 	}
 }
 
+// Contact/support top bar (GiveSmart). Markup: a `.header-topbar` group as the
+// first child of .site-header, containing a `.header-topbar__inner` group.
+// The header is sticky with a negative `top` equal to the bar's height, so the
+// bar scrolls away while the main row stays pinned (no JS). Every other `top`
+// override below subtracts --topbar-h for the same reason. No class is needed
+// on the wrapper; :has() detects the bar.
+.site-header:has(> .header-topbar) {
+	--topbar-h: 2rem;
+	top: calc( -1 * var(--topbar-h) );
+
+	@media #{$large-below} {
+		--topbar-h: 2.75rem; // 44px tap targets
+	}
+
+	// Beats the generic `.site-header > .wp-block-group` padding/max-width.
+	> .header-topbar {
+		box-sizing: border-box;
+		height: var(--topbar-h);
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		position: relative;
+		z-index: 1; // above the :before rule, below dropdown panels
+		border-bottom: 1px solid var(--wp--preset--color--light-accent);
+	}
+
+	.header-topbar__inner {
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: nowrap;
+		gap: 1rem;
+		height: 100%;
+		max-width: var(--wp--style--global--content-size);
+		margin: 0 auto;
+		padding: 0 1rem;
+		@media #{$largish-up} {
+			padding: 0;
+		}
+
+		> .wp-block-group {
+			display: flex;
+			align-items: center;
+			flex-wrap: nowrap;
+			gap: 1.5rem;
+			margin: 0;
+		}
+		// Right cluster stays right-aligned when the left cluster is hidden.
+		> .header-topbar__end {
+			margin-left: auto !important;//to override WP base style
+		}
+		// icon-link is width:100% by default; size to content inside the bar.
+		.wp-block-momentive-icon-link {
+			width: auto;
+			flex: 0 0 auto;
+		}
+		a {
+			display: inline-flex;
+			align-items: center;
+			min-height: var(--topbar-h);
+			white-space: nowrap;
+			&:hover {
+				background: initial;
+			}
+		}
+		.header-parent a {
+			color: var(--dark-color);
+			font-weight: 600;
+			text-decoration: none;
+		}
+	}
+
+	// The mobile menu overlay is fixed-positioned from the top of the viewport
+	// and assumes the main row starts at 0, so drop the bar while it is open.
+	.has-modal-open & {
+		--topbar-h: 0px;
+		> .header-topbar { display: none; }
+	}
+}
+
+.site-givesmart {
+	--header-height: 3.375rem;
+}
+
 // Pushes the sticky header below the announcement bar.
 // Using :has() here avoids JS-dependent class toggling on <body>.
 body:has(.announcement-bar) {
@@ -2748,14 +3350,25 @@ body:has(.announcement-bar) {
 	}
 }
 
+// Same offsets for headers that carry the contact top bar (see above).
+body:has(.announcement-bar) .site-header:has(> .header-topbar) {
+	top: calc( var(--announcement-bar-height, 2.75rem) - var(--topbar-h) );
+}
+
 // WP admin bar adds 32px (2rem) at the top; adjust accordingly.
 body.admin-bar {
 	.site-header {
 		top: 2rem;
 	}
+	.site-header:has(> .header-topbar) {
+		top: calc( 2rem - var(--topbar-h) );
+	}
 	&:has(.announcement-bar) {
 		.site-header {
 			top: calc( 2rem + var(--announcement-bar-height, 2.75rem) );
+		}
+		.site-header:has(> .header-topbar) {
+			top: calc( 2rem + var(--announcement-bar-height, 2.75rem) - var(--topbar-h) );
 		}
 		.announcement-bar {
 			top: 2rem;
@@ -2774,15 +3387,21 @@ body.admin-bar {
 
 @media screen and (max-width:37.5rem) {
 	#wpadminbar {
-		top: -2.875rem !important;
+		top: var(--header-height) !important;
 	}
 	body.admin-bar {
 		.site-header {
 			top: 0;
 		}
+		.site-header:has(> .header-topbar) {
+			top: calc( -1 * var(--topbar-h) );
+		}
 		&:has(.announcement-bar) {
 			.site-header {
 				top: var(--announcement-bar-height,3.5rem);
+			}
+			.site-header:has(> .header-topbar) {
+				top: calc( var(--announcement-bar-height,3.5rem) - var(--topbar-h) );
 			}
 			.announcement-bar {
 				top: 0;
@@ -2801,22 +3420,21 @@ body.admin-bar {
 }
 
 // Site logo: hides the text and replaces with an SVG background image.
-// NOTE: width/height here are fixed — if the logo SVG proportions change,
-// update these values to match.
+// Per-site logos come from the profile's `logo` setting, which emits
+// --site-logo / --site-logo-white / --site-logo-height (inc/site-config.php);
+// the values after the commas are the Momentive defaults.
+// NOTE: width is fixed — if the logo SVG proportions change, update it (or
+// set a per-site --site-logo-width the same way).
 .wp-block-site-title {
 	a {
 		display: block;
-		width: 11.25rem;
-		height: 2.5rem;
+		width: var(--site-logo-width, 11.25rem);
+		height: var(--site-logo-height, 2.5rem);
 		text-indent: -1000rem;
-		background-image: url(../images/momentive-logo.svg);
+		background-image: var(--site-logo, url(../images/momentive-logo.svg));
 		background-size: contain;
 		background-repeat: no-repeat;
 		margin-top: -0.25rem;
-	}
-	&.givesmart a {
-		background-image: url(../images/givesmart-logo.svg);
-		height: 3rem;
 	}
 }
 
@@ -2851,7 +3469,9 @@ main.site-content {
 		background: url(../images/ms-footer-bg-double-gradient.svg);
 		background-size: cover;
 		z-index: -1;
-		transition: height .5s ease;
+		// No height transition: when JS corrects --gradient-overshoot after load, a
+		// 0.5s animation moves this box's top edge for ~30 frames, and each frame
+		// counts as a layout shift.
 		@media #{$medium-up} {
 			max-height: 80rem;
 		}
@@ -2880,7 +3500,7 @@ main.site-content {
 			padding: 1rem 0 0;
 			text-decoration: none;
 			display: block;
-			&:hover { color: rgb(193, 230, 247); }
+			&:hover { color: var(--light-accent-color); }
 		}
 	}
 
@@ -3051,14 +3671,11 @@ main.site-content {
 			&:before {
 				top: 0; left: 0;
 				width: 100%; height: 100%;
-				background-image: url(../images/momentive-logo-white.svg);
+				background-image: var(--site-logo-white, url(../images/momentive-logo-white.svg));
 				background-repeat: no-repeat;
+				background-size: contain;
 				text-indent: 0;
 			}
-		}
-		&.givesmart a:before {
-			background-image: url(../images/givesmart-logo-white.svg);
-			background-size: contain;
 		}
 	}
 }
@@ -3188,14 +3805,13 @@ body.home {
 	padding-top: 4rem;
 	h2 {
 		font-size: var(--wp--preset--font-size--display);
-		font-weight: 600;
 		line-height: 1.2;
 		letter-spacing: -0.05rem;
 		margin: 1rem 0 1.5rem;
 	}
 	.wp-block-columns .wp-block-column {
 		padding: 0;
-		p:not(.is-style-eyebrow) {
+		.wp-block-heading + p {
 			font-size: var(--wp--preset--font-size--medium);
 			line-height: 1.555;
 			margin: 0;
@@ -3274,6 +3890,44 @@ body.home {
 	> * {
 		position: relative;
 		z-index: 1;
+	}
+	> .hero {
+		// .hero-background already supplies the one horizontal gutter.
+		padding-left: 0;
+		padding-right: 0;
+		margin-left: 0;
+		margin-right: 0;
+	}
+}
+
+// Make a whole Video block clickable. Editor setup: Group (class `video-link`)
+// containing the Video block + a Paragraph holding a normal link. The link
+// text is visually hidden but stays focusable and gives the video its
+// accessible name; its ::after stretches to cover the whole group.
+.video-link {
+	position: relative;
+	// Hide the link text WITHOUT positioning the paragraph (or the link): an
+	// absolutely-positioned <p> would become the containing block for the
+	// link's ::after and shrink the click target to 1px.
+	p {
+		height: 0;
+		margin: 0 !important;
+		line-height: 0;
+	}
+	a {
+		font-size: 0;
+		color: transparent;
+	}
+	a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+	}
+	a:focus-visible::after {
+		outline: 3px solid var(--accent-color);
+		outline-offset: 4px;
+		border-radius: inherit;
 	}
 }
 
@@ -3497,6 +4151,9 @@ body.home {
 		margin-left: auto;
 		margin-right: auto;
 		color: var(--light-color);
+		&.narrow {
+			max-width: var(--wp--custom--narrow-size);
+		}
 	}
 	p { font-size: var(--wp--preset--font-size--medium); }
 
@@ -3547,6 +4204,29 @@ body.home {
 		text-decoration: none;
 	}
 
+}
+
+// A story-card used as a Columns column (logo/image beside copy): stretch it
+// to the height of its sibling. `margin: auto` on a flex item swallows the
+// free space and defeats align-items: stretch, and the editor adds it inline,
+// so it has to be overridden here. `height: auto` lets the flex row size it.
+.wp-block-columns > .wp-block-column.story-card {
+	align-self: stretch;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	figure {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: auto !important;
+		img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+		}
+	}
 }
 
 // Reusable post card used in the news slider, blog grid,
@@ -3705,25 +4385,30 @@ body.home {
 	margin: .25rem 0 .75rem;
 	width: 100%;
 
-	&[role='button'] {
+	// Toggle is a real <button> (injected by Utils.initLowerLabels) so the
+	// container never needs role="button" while holding links.
+	.lower-label__toggle {
+		position: absolute;
 		z-index: 3;
-		&:before {
-			position: absolute;
-			bottom: 0;
-			left: 0;
-			width: 100%;			
-			text-align: center;
-			font-size: .75rem;
-			content: 'More tags';
-			background: var(--wp--preset--color--base, #fff);
-			padding: 0 .5rem 0 0;
-			height: .875rem;
-			line-height: 1;
-		}
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		height: .875rem;
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		padding: 0 .5rem 0 0;
+		text-align: center;
+		font: inherit;
+		font-size: .75rem;
+		line-height: 1;
+		color: inherit;
+		background: var(--wp--preset--color--base, #fff);
+		cursor: pointer;
 		&:after {
 			content: '';
 			position: absolute;
-			bottom: .375rem;
+			bottom: .25rem;
 			left: calc(50% + 2rem);
 			height: .375rem;
 			width: .375rem;
@@ -3735,23 +4420,21 @@ body.home {
 			transition: transform .3s .5s;
 		}
 		&:hover {
-			&:before {
-				color: var(--secondary-color);
-			}
+			color: var(--secondary-color);
 			&:after {
 				border-color: var(--secondary-color);
 			}
 		}
+		&:focus-visible {
+			outline: 2px solid var(--accent-color);
+			outline-offset: -2px;
+		}
 	}
-
 
 	&.is-expanded {
 		max-height: 16em;
 		padding-bottom: 1rem; // generous upper bound
-		&:before {
-			content: 'Less tags';
-		}
-		&:after {
+		.lower-label__toggle:after {
 			transform: rotate(135deg);
 		}
 	}
@@ -3798,45 +4481,8 @@ body.home {
 	}
 }
 
-
-
 /*--------------------------------------------------------------
-  7.2 - News Slider
---------------------------------------------------------------*/
-
-// Splide-powered 3-up news card slider.
-// The padding+negative-margin trick on .splide__track creates overflow
-// room for card box-shadows without revealing off-screen slides.
-// See: https://splidejs.com / shadow clipping workaround.
-.news-slider {
-	padding: 0 0 3.25rem;
-
-	.splide__track {
-		padding: 1rem 1rem 1.5rem !important; // overrides Splide inline styles
-		margin: -1rem -1rem -1.5rem !important;
-		overflow: hidden;
-	}
-	.splide__list {
-		align-items: stretch;
-		overflow: visible;
-	}
-	.splide__slide {
-		width: 100%;
-		margin-right: 1.25rem;
-		overflow: visible;
-		@media #{$medium-up} {
-			width: calc( 50% - .625rem );		
-		}
-		@media #{$large-up} {
-			width: calc( 33.3333% - .8333rem );		
-		}
-		
-	}
-}
-
-
-/*--------------------------------------------------------------
-  7.3 - Featured Blogs Grid
+  7.2 - Featured Blogs Grid
 --------------------------------------------------------------*/
 
 // Blog landing page featured section. On large screens the first post
@@ -3878,12 +4524,17 @@ body.home {
 }
 
 /*--------------------------------------------------------------
-  7.4 - All Blogs Grid
+  7.3 - Column Grid
 --------------------------------------------------------------*/
 
-.all-blogs, .all-resources {
-	.columns-3 {
-		gap: 1.5rem;
+.column-grid {
+	display: grid;
+	gap: 1.5rem;
+	&.is-layout-flex {
+		display: grid;
+	}
+	&.columns-3 {
+		grid-template-columns: repeat(3, 1fr);
 		@media #{$medium-below} {
 			grid-template-columns: 1fr;
 		}
@@ -3893,8 +4544,12 @@ body.home {
 	}
 }
 
+ul.column-grid {
+	list-style: none;
+}
+
 /*--------------------------------------------------------------
-  7.5 - Single Post
+  7.4 - Single Post
 --------------------------------------------------------------*/
 
 body.single-article {
@@ -4012,6 +4667,9 @@ body.single-press-article {
 			margin: 0;
 		}
 	}
+	.related-posts .lower-label {
+		display: none;
+	}
 }
 
 .post-layout {
@@ -4076,7 +4734,7 @@ body.single-press-article {
 
 #reading-progress {
 	position: fixed;
-	top: calc( var(--announcement-bar-height, 0px) + /* header height */ 3.125rem );
+	top: calc( var(--announcement-bar-height, 0px) + /* header height */ var(--header-height) );
 	left: 0;
 	width: calc( var(--progress, 0) * 100% );
 	height: .25rem;
@@ -4121,10 +4779,10 @@ body.single-press-article {
 }
 
 /*==============================================================
-  7.6 - Single Posts
+  7.5 - Single Posts
 ==============================================================*/
 
-body.single-solutions, body.single-product {
+body.single-solutions, body.single-product, body.single-comparison {
 	--page-accent-color-bg:      color-mix(in oklch, var(--page-accent-color) 24%, white);
 	--page-accent-color-bg-soft: color-mix(in oklch, var(--page-accent-color) 10%, white);
 	--superlight-accent-color:   var(--page-accent-color-bg-soft);
@@ -4200,35 +4858,8 @@ body.single-solutions, body.single-product {
 	}
 }
 
-
 /*==============================================================
-  8.0 - Animations
-==============================================================*/
-
-/*==============================================================
-  8.1 - Parallax
-==============================================================*/
-
-// Slow upward drift keyed to the element's scroll position in the viewport.
-// --parallax-distance controls how far the element travels (negative = up).
-// Uses scroll-driven animation (animation-timeline: view) — check browser
-// support if this needs a fallback.
-.parallax-upward {
-	position: relative;
-	top: 0;
-	animation: parallax linear;
-	animation-timeline: view(-8rem);
-	--parallax-distance: -4.5rem;
-}
-
-@keyframes parallax {
-	from { top: 0vh; }
-	to   { top: var(--parallax-distance); }
-}
-
-
-/*==============================================================
-  9.0 - Block Backgrounds
+  8.0 - Block Backgrounds
 ==============================================================*/
 
 
@@ -4526,7 +5157,7 @@ body.single-solutions, body.single-product {
 
 
 /*==============================================================
-  9.1 - Content Blocks
+  9.0 - Content Blocks
 ==============================================================*/
 
 .is-style-highlight {
@@ -4691,6 +5322,10 @@ body.single-solutions, body.single-product {
 .post-content.wp-block-column .is-style-highlight p {
 	margin: 0;
 }
+
+// Advanced Ads at end of post content shouldn't follow another highlight block
+.post-content > .is-style-highlight + .momen-after-post-content, .post-content > .is-style-highlight + div > .momen-after-post-content { display: none; }
+
 
 .draggable-image-slider {
 	padding-bottom: 3rem;

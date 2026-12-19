@@ -307,7 +307,6 @@ function momentive_resource_filters_render( array $attributes, string $content )
 				}
 			}
 			$categories = array_merge( $leading, $trailing );
-error_log( 'trailing: ' . wp_json_encode( wp_list_pluck( $categories, 'slug' ) ) );
 		}
 	}
 

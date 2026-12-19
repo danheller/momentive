@@ -54,6 +54,7 @@ function momentive_site_config_defaults(): array {
 		'scope_term_slug' => 'solutions',
 		'csp_sources'     => [],
 		'brand'           => [],
+		'llms'            => [], // curated llms.txt layer; empty = generated from content types
 		'theme_json'      => '',
 		'features'        => [],
 	];
@@ -207,22 +208,28 @@ function momentive_module_registry(): array {
 			'blocks/webinar-schedule/block.php'       => 'webinars',
 			'blocks/webinar-status/block.php'         => 'webinars',
 			'blocks/recording/block.php'              => 'recordings',
+			'blocks/podcast-player/block.php'         => 'podcasts',
 			'blocks/person/block.php'                 => 'people',
 			'blocks/person-metadata/block.php'        => 'people',
 			'blocks/linked-products/block.php'        => 'products',
 			'blocks/icon-list/block.php'              => null,
 			'blocks/solution-resources/block.php'     => 'solutions',
-			'blocks/latest-resources/block.php'       => null,
+			'blocks/featured-resources/block.php'     => null,
 			'blocks/tabs/block.php'                   => null,
 			'blocks/tab-panel/block.php'              => null,
 			'blocks/layered-graphic/block.php'        => null, // registers the shared assets; must precede its two children
 			'blocks/graphic-overlay/block.php'        => null,
 			'blocks/graphic-meter/block.php'          => null,
 			'blocks/graphic-pill/block.php'           => null,
+			'blocks/product-strip/block.php'          => null, // registers the shared assets; must precede its child
+			'blocks/product-strip-item/block.php'     => null,
 			'blocks/fundraiser-list/block.php'        => 'fundraisers',
 			'blocks/previous-studies/block.php'       => null,
 			'blocks/wistia-popover/block.php'         => null,
+			'blocks/video-lightbox/block.php'         => null,
+			'blocks/infographic-preview/block.php'    => null,
 			'blocks/reviews/block.php'                => null,
+			'blocks/star-rating/block.php'            => null,
 			'blocks/integration-list/block.php'       => 'integrations',
 			'blocks/award-recipient-list/block.php'   => 'award-recipients',
 			'blocks/client-marquee/block.php'         => 'clients',
@@ -238,11 +245,13 @@ function momentive_module_registry(): array {
 
 		'content' => [
 			'inc/icons.php'                           => null,
+			'inc/image-sizes.php'                     => null, // momentive_image_size(): on-demand intermediate sizes
 			'inc/solution-terms.php'                    => null, // solution ⇄ category term helpers; used by always-on modules
 			'inc/solutions.php'                       => 'solutions',
 			'inc/blog-and-newsroom.php'               => null,
 			'inc/people.php'                          => 'people',
 			'inc/seo-author.php'                      => 'people',
+			'inc/schema-brand.php'                    => null, // parentOrganization/Organization schema, webinar Event/VideoObject, title + meta fallbacks, brand alt text
 			'inc/testimonials.php'                    => 'testimonials',
 			'inc/faq.php'                             => 'faq',
 			'inc/products.php'                        => 'products',
@@ -251,6 +260,8 @@ function momentive_module_registry(): array {
 			'inc/case-studies.php'                    => 'case-studies',
 			'inc/whitepapers.php'                     => 'whitepapers',
 			'inc/videos.php'                          => 'videos',
+			'inc/podcasts.php'                        => 'podcasts',
+			'inc/podcast-sync.php'                    => 'podcasts', // hourly RSS sync + `wp momentive podcast-sync`
 			'inc/infographics.php'                    => 'infographics',
 			'inc/events.php'                          => 'events',
 			'inc/interactive-tools.php'               => 'interactive-tools',
@@ -259,11 +270,13 @@ function momentive_module_registry(): array {
 			'inc/integrations.php'                    => 'integrations',
 			'inc/fundraisers.php'                     => 'fundraisers',
 			'inc/product-overviews.php'               => 'product-overviews',
+			'inc/comparisons.php'                     => 'comparisons', // /products/{p}/alternatives/ hubs + /vs-{competitor}/ pages
 			'inc/award-recipients.php'                => 'award-recipients',
 			'inc/who-we-serve.php'                    => 'who-we-serve',
 			'inc/clients.php'                         => 'clients',
 			'inc/resources.php'                       => null, // cross-CPT "Resources" query layer + REST endpoint
 			'inc/llms-txt.php'                        => null, // dynamic /llms.txt for AI agents
+			'inc/consensus-demo.php'                  => null, // `js-consensus-demo` button → Consensus demo in a modal
 			'inc/resource-series.php'                 => null, // `resource-series` taxonomy + series item resolver
 			'inc/archive-visibility.php'              => null, // hide_from_archives / hide_from_resource_center toggles
 			'inc/search.php'                          => null, // site search: scope, ?type= filter, counts, stylesheet
@@ -289,6 +302,7 @@ function momentive_module_registry(): array {
 			'inc/disable-comments.php'                => null,
 			'inc/admin-columns.php'                   => null,
 			'inc/admin-list-compact.php'              => null, // category chips + capped column widths on list tables
+			'inc/quick-edit-byline.php'               => 'people', // Byline column + Quick Edit for post_author_ref on Blog / Newsroom
 			'inc/admin-dashboard.php'                 => null, // dashboard widgets
 		],
 	];
@@ -347,6 +361,74 @@ function momentive_scope_category_picker_args( array $args ): array {
 	}
 	return $args;
 }
+
+/* -----------------------------------------------------------------------------
+   Site logo (per-site header/footer logo, no per-site SCSS)
+----------------------------------------------------------------------------- */
+
+/**
+ * CSS custom properties for the profile's `logo` setting:
+ *
+ *   'logo' => [
+ *       'dark'   => 'mip-logo.svg',        // header; file in assets/images/
+ *       'light'  => 'mip-logo-white.svg',  // footer
+ *       'height' => '2.75rem',             // optional; header link height
+ *   ],
+ *
+ * momentive.scss reads --site-logo / --site-logo-white / --site-logo-height with
+ * the Momentive logo as the fallback, so a new site needs two SVGs and a profile
+ * entry rather than new SCSS rules. A missing file is skipped (fallback logo).
+ * URLs are absolute because a url() inside a custom property resolves against
+ * the page, not the stylesheet.
+ */
+function momentive_site_logo_css(): string {
+	$logo = momentive_site_config_value( 'logo', [] );
+	if ( ! is_array( $logo ) || ! $logo ) {
+		return '';
+	}
+
+	$dir = get_template_directory() . '/assets/images/';
+	$uri = get_template_directory_uri() . '/assets/images/';
+	$css = '';
+
+	foreach ( [ 'dark' => '--site-logo', 'light' => '--site-logo-white' ] as $key => $property ) {
+		$file = isset( $logo[ $key ] ) ? basename( (string) $logo[ $key ] ) : '';
+		if ( '' !== $file && is_readable( $dir . $file ) ) {
+			$css .= sprintf( '%s:url("%s");', $property, esc_url( $uri . $file ) );
+		}
+	}
+	if ( ! empty( $logo['height'] ) && preg_match( '/^[\d.]+(rem|em|px)$/', (string) $logo['height'] ) ) {
+		$css .= '--site-logo-height:' . $logo['height'] . ';';
+	}
+
+	return '' === $css ? '' : ':root{' . $css . '}';
+}
+
+add_action( 'wp_enqueue_scripts', function () {
+	$css = momentive_site_logo_css();
+	if ( '' !== $css ) {
+		wp_add_inline_style( 'momentive', $css );
+	}
+}, 20 );
+
+// Same variables in the block editor canvas, so the header preview matches.
+add_filter( 'block_editor_settings_all', function ( array $settings ): array {
+	$css = momentive_site_logo_css();
+	if ( '' !== $css ) {
+		$settings['styles'][] = [ 'css' => $css ];
+	}
+	return $settings;
+} );
+
+/**
+ * `site-{profile}` body class, for the occasional one-off rule that genuinely
+ * is site-specific (e.g. `.site-mip .something`). Prefer a profile setting or
+ * a CSS variable where one will do.
+ */
+add_filter( 'body_class', function ( array $classes ): array {
+	$classes[] = 'site-' . momentive_site_profile();
+	return $classes;
+} );
 
 /* -----------------------------------------------------------------------------
    Theme.json overlay (per-site palette)

@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GiveSmart hero — product strip exploration (Banani-style)</title>
+<style>
+@font-face{font-family:Figtree;src:url(../../assets/fonts/Figtree-Variable.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{
+  --primary:#68419E; --light:#DBD1E8; --extralight:#EDE8F3; --superlight:#F6F4F9;
+  --secondary:#f26522; --dark:#1D122C; --brand:#AC96CA; --violet:#7B61FF; --muted:#5b5268;
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;color:var(--dark);background:#fff;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+
+.note-bar{background:#0e0817;color:#fff;font-size:13px;padding:8px 16px;display:flex;gap:6px 18px;justify-content:center;align-items:center;flex-wrap:wrap;text-align:center}
+.note-bar b{color:var(--brand)}
+.grp{display:inline-flex;gap:4px;align-items:center}
+.grp>span{opacity:.7;margin-right:4px}
+.note-bar button{font:inherit;font-weight:700;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:99px;padding:2px 12px;cursor:pointer}
+.note-bar button[aria-pressed=true]{background:#fff;color:var(--dark)}
+
+/* ---------- Hero: white, purple wash rising from the bottom edge ---------- */
+.hero{position:relative;overflow:hidden;text-align:center;padding:64px 0 0;color:var(--dark);
+  background:
+    radial-gradient(90% 34% at 50% 100%,rgba(104,65,158,.55),transparent 70%),
+    linear-gradient(180deg,#fff 0%,#fff 38%,#F4EFFA 58%,#E1D6F1 78%,#C4AEE3 100%)}
+.hero > .wrap{position:relative;z-index:2}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--primary)}
+h1{font-size:clamp(36px,6vw,72px);line-height:.95;letter-spacing:-.035em;font-weight:800;margin:16px auto 20px;max-width:13em;text-wrap:balance}
+h1 .grad{font-size:clamp(48px,7.6vw,92px);display:block;background:linear-gradient(100deg,var(--primary) 5%,var(--violet) 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--primary)}
+.lede{font-size:clamp(17px,1.5vw,21px);color:var(--muted);margin:0 auto;text-wrap:balance}
+.ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:26px 0 0}
+.btn{display:inline-flex;border-radius:999px;padding:15px 30px;font-weight:600;font-size:16px;border:2px solid transparent;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--secondary);color:#fff;box-shadow:0 12px 28px -10px rgba(242,101,34,.7)}
+.btn{align-items:center}
+.btn-price{position:relative;border-color:var(--secondary);color:#B3470E;background:#fff;transition:transform .15s,background .15s}
+.btn-price:hover{background:#FFF3EA}
+.btn-price:focus-visible,.btn-primary:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.btn-price .new-tag{position:absolute;top:-.6em;left:-.6em;transform:rotate(-8deg);padding:.28em .8em;border-radius:99px;background:linear-gradient(110deg,var(--primary),var(--violet));color:#fff;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;line-height:1.3;box-shadow:0 6px 14px -4px rgba(104,65,158,.6),0 0 0 2px #fff}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#pricing{scroll-margin-top:24px}
+
+/* ---------- Product strip ---------- */
+.strip{--rest:.5;--tilt:30deg;--gap:2em;font-size:clamp(11px,.95vw,16px);position:relative;z-index:1;margin-top:10px;height:22em;padding-top:.5em;overflow:hidden;
+  animation:rise 1.1s cubic-bezier(.2,.7,.2,1) .15s both}
+@keyframes rise{from{opacity:0;transform:translateY(3em)}}
+/* one tilt for the whole strip (top leans away), with the vanishing point at the middle of the window */
+.strip:not(.scroll){touch-action:pan-y}
+.tilt{transform:perspective(1200px) rotateX(var(--tilt));transition:transform .4s ease}
+.strip.scroll .tilt{transform:none}
+.track{position:relative;display:flex;width:max-content;will-change:transform}
+.set{display:flex;flex:none;padding-right:var(--gap)}
+.item{position:relative;display:flex;flex:none;align-items:flex-start;margin-right:var(--gap);outline:none}
+.set > .item:last-child{margin-right:0}
+.item.active{z-index:6}
+
+.shot{flex:none;display:block}
+.shot-in{display:block;height:23em;border-radius:1em 1em 0 0;overflow:hidden;background:#fff;opacity:var(--rest);
+  box-shadow:0 2em 4em -1.6em rgba(60,30,110,.4),0 0 0 1px rgba(104,65,158,.12);
+  transition:opacity .3s ease,transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .3s ease}
+.shot-in img{display:block;height:100%;width:auto;max-width:none}
+.strip.has-active .item:not(.active) .shot-in{opacity:calc(var(--rest) * .7)}
+/* subtle hover (also the whole hover state in cursor mode) */
+.item.hot .shot-in,.strip.has-active .item.hot:not(.active) .shot-in{opacity:1;transform:scale(1.03)}
+/* open */
+.item.active .shot-in,.item:focus-visible .shot-in{opacity:1;transform:translateY(-0.9em) scale(1.035);box-shadow:0 3em 5em -1.8em rgba(60,30,110,.55),0 0 0 1px rgba(104,65,158,.18)}
+.item:focus-visible .shot-in{outline:3px solid var(--primary);outline-offset:3px}
+
+/* the one phone: real mobile preview, framed here */
+.shot-in.phone{background:#2a2433;border-radius:2.7em 2.7em 0 0;padding:.7em;box-shadow:0 2em 4em -1.6em rgba(60,30,110,.5),inset 0 0 0 .15em #3d3549}
+.shot-in.phone img{border-radius:2.1em 2.1em 0 0;background:#fff}
+
+/* note card: absolutely positioned beside the slide, on whichever side has room. Nothing reflows. */
+.note{position:absolute;top:0;z-index:4;pointer-events:none}
+.item:not([data-side=left]) .note{left:100%;padding-left:.8em}
+.item[data-side=left] .note{right:100%;padding-right:.8em}
+.item.active .note,.item:focus-visible .note{pointer-events:auto}
+.card{width:17em;font-size:max(1em,13px);text-align:left;background:rgba(255,255,255,.95);border:1px solid rgba(104,65,158,.16);border-radius:1.2em;padding:1.3em 1.4em 1.4em;
+  box-shadow:0 1em 1.6em -1.2em rgba(60,30,110,.45);
+  opacity:0;transform:translate(-.8em,-1.2em);transition:opacity .25s ease,transform .4s cubic-bezier(.2,.7,.2,1)}
+.item[data-side=left] .card{transform:translate(.8em,-1.2em)}
+.item.active .card,.item:focus-visible .card{opacity:1;transform:translate(0,-1.2em);transition-delay:.05s}
+.card .k{font-size:.72em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.card h3{font-size:1.2em;line-height:1.15;letter-spacing:-.015em;font-weight:800;margin:.35em 0 .65em}
+.card ul{list-style:none;padding:0;display:grid;gap:.55em}
+.card li{position:relative;padding-left:1.4em;font-size:.9em;line-height:1.35;color:var(--muted)}
+.card li:before{content:"";position:absolute;left:0;top:.28em;width:.85em;height:.85em;border-radius:50%;background:var(--extralight) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2L9 4' fill='none' stroke='%2368419E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+
+/* Desktop: the in-slide copy of each note is visually hidden (still there for screen readers).
+   The visible card is the shared .pop below, drawn outside the tilted layer so it stays flat. */
+.strip:not(.scroll) .item .note{left:0;top:0;right:auto;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+.pop{position:absolute;left:0;top:0;z-index:7;pointer-events:none;opacity:0;transform:translateY(.5em);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.7,.2,1)}
+.pop.on{opacity:1;transform:none;pointer-events:auto}
+.pop[data-side=right]{padding-left:.8em}
+.pop[data-side=left]{padding-right:.8em}
+.pop .card{opacity:1;transform:none;transition:none}
+.strip.scroll .pop{display:none}
+
+/* ---------- Touch / narrow / reduced motion: native scroll row, tap to open ---------- */
+.strip.scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-left:20px;padding-right:20px;--rest:.88;scroll-snap-type:x proximity}
+.strip.scroll::-webkit-scrollbar{display:none}
+.strip.scroll .set.clone{display:none}
+.strip.scroll .item{scroll-snap-align:center}
+/* on a narrow screen the card sits over the lower part of its own slide instead of beside it */
+.strip.scroll .item .note{left:.8em;right:.8em;top:auto;bottom:.8em;padding:0}
+.strip.scroll .item .card{width:auto;transform:translateY(.8em)}
+.strip.scroll .item.active .card{transform:none}
+@media (max-width:800px){.hero{padding-top:44px}.strip{margin-top:20px;font-size:clamp(6px,1.9vw,11px)}}
+@media (prefers-reduced-motion:reduce){.strip{animation:none}.shot-in,.card{transition:none}}
+
+/* ---------- Floating cursor (Cursor + click mode) ---------- */
+.strip.cursor-mode,.strip.cursor-mode *{cursor:none}
+.cursor{position:fixed;left:0;top:0;width:7rem;height:7rem;margin:-3.5rem 0 0 -3.5rem;pointer-events:none;z-index:60;opacity:0;transition:opacity .2s}
+.cursor.on{opacity:1}
+.cursor .dot{position:absolute;inset:0;border-radius:50%;background:rgba(104,65,158,.95);box-shadow:0 .8rem 2rem -.6rem rgba(60,30,110,.6);transform:scale(.07);transition:transform .4s cubic-bezier(.2,.9,.25,1.15)}
+.cursor.big .dot{transform:scale(1)}
+.cursor .lbl{position:absolute;inset:0;display:grid;place-items:center;padding:1.2rem;text-align:center;color:#fff;font-size:.8rem;font-weight:700;line-height:1.2;opacity:0;transition:opacity .12s}
+.cursor.big .lbl{opacity:1;transition-delay:.14s}
+
+/* ---------- Lightbox (Lightbox mode) ---------- */
+html{scrollbar-gutter:stable}
+.lb{position:fixed;inset:0;z-index:100;overflow:hidden;color:#fff}
+.lb[hidden]{display:none}
+.lb::before{content:"";position:absolute;inset:0;background:rgba(16,9,28,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .3s ease}
+.lb.open::before{opacity:1}
+/* only .lb-scroll scrolls; the buttons and counter are its siblings, so they stay put */
+.lb-scroll{position:absolute;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;padding:5rem 6rem}
+.lb-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:4rem;align-items:center;width:100%;max-width:1280px;margin:auto}
+.lb-body.in{animation:lbin .4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes lbin{from{opacity:0;transform:translateX(var(--dx,0))}}
+.lb-fig{display:flex;justify-content:center;min-width:0}
+.lb-fig .shot-in{height:auto;width:auto;max-width:100%;opacity:1;transform:none;border-radius:1rem;box-shadow:0 2rem 5rem -1.5rem rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);transition:none}
+.lb-fig .shot-in:not(.phone){width:100%}
+.lb-fig .shot-in:not(.phone) img{width:100%;height:auto;max-height:70vh;object-fit:contain}
+.lb-fig .shot-in.phone{padding:.7rem;border-radius:2.6rem}
+.lb-fig .shot-in.phone img{width:auto;height:auto;max-width:100%;max-height:68vh;border-radius:2rem}
+.lb-text{opacity:0;transition:opacity .2s ease}
+.lb.open .lb-text{opacity:1;transition:opacity .4s ease .25s}
+.lb-k{font-size:.8rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#C8B2F5}
+.lb-title{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.08;letter-spacing:-.02em;font-weight:800;margin:.6rem 0 1.5rem}
+.lb-list{list-style:none;padding:0;display:grid;gap:1.1rem}
+.lb-list li{position:relative;padding-left:2.1rem;font-size:clamp(1.05rem,1.35vw,1.3rem);line-height:1.4;color:#e6ddf3}
+.lb-list li:before{content:"";position:absolute;left:0;top:.2em;width:1.3rem;height:1.3rem;border-radius:50%;background:rgba(200,178,245,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 6.2l2 2L9 4' fill='none' stroke='%23C8B2F5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+.lb-btn{position:absolute;z-index:3;width:3rem;height:3rem;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .2s ease,background .15s,border-color .15s}
+.lb.open .lb-btn{opacity:1;transition:opacity .4s ease .2s,background .15s,border-color .15s}
+.lb-btn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.6)}
+.lb-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.lb-btn svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lb-close{top:1.25rem;right:1.25rem}
+.lb-prev,.lb-next{top:50%;margin-top:-1.5rem}
+.lb-prev{left:1.25rem}.lb-next{right:1.25rem}
+.lb-count{position:absolute;z-index:3;top:1.75rem;left:2rem;font-size:.9rem;font-weight:700;letter-spacing:.08em;color:#b9aacd;opacity:0;transition:opacity .2s ease}
+.lb.open .lb-count{opacity:1;transition:opacity .4s ease .2s}
+.item.lb-src .shot-in{visibility:hidden}
+@media (max-width:800px){
+  .lb-scroll{padding:4.5rem 1.25rem 6rem;align-items:flex-start}
+  .lb-body{grid-template-columns:1fr;gap:1.6rem}
+  .lb-prev,.lb-next{top:auto;bottom:1.25rem;margin-top:0}
+  .lb-prev{left:1.25rem}.lb-next{right:1.25rem}
+  .lb-count{top:auto;bottom:2rem;left:0;right:0;text-align:center}
+  /* soft scrims so scrolling text slides under the fixed buttons instead of colliding with them */
+  .lb::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:6rem;background:linear-gradient(rgba(16,9,28,0),rgba(16,9,28,.96) 70%);pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){.lb::before,.lb-text,.lb-btn,.lb-count{transition:none}.lb-body.in{animation:none}}
+
+/* ---------- Below the hero ---------- */
+.trust{padding:40px 0 8px;text-align:center}
+.trust .lab{font-size:28px;font-weight:400;color:var(--primary)}
+.trust .lab strong{font-weight:800}
+.logos{display:flex;gap:18px 44px;flex-wrap:wrap;justify-content:center;margin-top:16px;font-weight:800;letter-spacing:-.02em;font-size:20px;color:#b4a9c4}
+.pricing{padding:72px 0;background:#fff;color:var(--dark);text-align:left}
+.pricing .eyebrow{color:var(--violet)}
+.pricing h2{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.025em;margin:10px 0 12px}
+.pricing .intro{color:var(--muted);max-width:40em}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:32px}
+.plan{border:1px solid var(--extralight);border-radius:20px;padding:28px;background:var(--superlight)}
+.plan.pop{background:linear-gradient(160deg,#1D122C,#3b2360);color:#fff;border:0}
+.plan .flag{display:inline-block;background:var(--secondary);color:#fff;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.12em;padding:3px 12px;margin-bottom:10px}
+.plan h3{font-size:24px;margin-bottom:4px}.plan .big{font-weight:800;color:var(--primary);margin-bottom:8px}.plan.pop .big{color:#c8b2f5}
+.plan p{color:var(--muted)}.plan.pop p{color:#d8cfe6}
+@media (max-width:700px){.plans{grid-template-columns:1fr}}
+.after{padding:56px 0;background:var(--superlight);color:var(--muted);font-size:15px;text-align:left}
+.after h3{color:var(--dark);font-size:20px;margin-bottom:8px}
+.after ul{padding-left:20px;display:grid;gap:6px;max-width:60em}
+</style>
+</head>
+<body>
+<div class="note-bar">
+  <span><b>Exploration only.</b></span>
+  <span class="grp" id="grp-mode"><span>Interaction</span><button type="button" data-mode="hover" aria-pressed="false">Hover opens note</button><button type="button" data-mode="cursor" aria-pressed="false">Cursor + click</button><button type="button" data-mode="lightbox" aria-pressed="true">Lightbox</button></span>
+  <span class="grp"><span>Tilt</span><button type="button" data-tilt="0" aria-pressed="false">Off</button><button type="button" data-tilt="20" aria-pressed="false">20°</button><button type="button" data-tilt="30" aria-pressed="true">30°</button></span>
+  <span class="grp"><span>Resting opacity</span><button type="button" data-o=".5" aria-pressed="true">50</button><button type="button" data-o=".65" aria-pressed="false">65</button><button type="button" data-o=".8" aria-pressed="false">80</button></span>
+</div>
+
+<header class="hero" id="hero">
+  <div class="wrap">
+    <div class="eyebrow">Fundraising software + donor management</div>
+    <h1>Every gift. Every donor. <span class="grad">One platform.</span></h1>
+    <p class="lede">Run campaigns, online donations, peer-to-peer fundraisers, events, and auctions, and manage every donor relationship, all with tools designed to work together.</p>
+    <div class="ctas"><a class="btn btn-primary" href="#">Request a Demo</a><a class="btn btn-price" href="#pricing"><span class="new-tag">New</span><span>Flexible pricing from $0</span></a></div>
+  </div>
+
+  <div class="strip" id="strip" role="region" aria-label="GiveSmart product highlights">
+    <div class="tilt">
+    <div class="track" id="track">
+      <div class="set" id="set">
+
+        <div class="item" role="group" tabindex="0" aria-label="Donor CRM dashboard" data-cta="See the CRM">
+          <div class="shot"><div class="shot-in"><img src="../../assets/images/hero-strip/crm-dashboard.webp" width="1800" height="896" alt="GiveSmart Donor CRM dashboard showing year-to-date giving, key statistics and donor retention gauges" loading="lazy"></div></div>
+          <div class="note"><div class="card">
+            <div class="k">Donor CRM</div>
+            <h3>Know where you stand the day you log in</h3>
+            <ul>
+              <li>Year-to-date giving front and center</li>
+              <li>Retention gauges show whether donors are coming back</li>
+              <li>Average gift, lifetime value and donor counts without building a report</li>
+            </ul>
+          </div></div>
+        </div>
+
+        <div class="item" role="group" tabindex="0" aria-label="Event site" data-cta="See event sites">
+          <div class="shot"><div class="shot-in"><img src="../../assets/images/hero-strip/event-site.webp" width="1800" height="1127" alt="A branded GiveSmart event site with the donation form open beside it" loading="lazy"></div></div>
+          <div class="note"><div class="card">
+            <div class="k">Event sites</div>
+            <h3>Give donors a place to register and give</h3>
+            <ul>
+              <li>Branded event page with Register, Donate and Become a Fundraiser buttons</li>
+              <li>The donation form opens beside the page, so donors don't lose their place</li>
+              <li>One-time, weekly, monthly or quarterly gifts</li>
+            </ul>
+          </div></div>
+        </div>
+
+        <div class="item" role="group" tabindex="0" aria-label="Campaign dashboard" data-cta="See campaigns">
+          <div class="shot"><div class="shot-in"><img src="../../assets/images/hero-strip/campaign-dashboard.webp" width="1800" height="958" alt="GiveSmart Fundraise dashboard showing total donations, subscribers and campaign progress bars" loading="lazy"></div></div>
+          <div class="note"><div class="card">
+            <div class="k">Online giving</div>
+            <h3>Every campaign, one dashboard</h3>
+            <ul>
+              <li>Collected, offline and pending donations in a single view</li>
+              <li>Progress toward each campaign's goal at a glance</li>
+              <li>Unique donors, gift counts and text subscribers alongside</li>
+            </ul>
+          </div></div>
+        </div>
+
+        <div class="item" role="group" tabindex="0" aria-label="Mobile donation form" data-cta="See mobile giving">
+          <div class="shot"><div class="shot-in phone"><img src="../../assets/images/hero-strip/phone-donation-form.webp" width="438" height="788" alt="GiveSmart donation form on a phone with preset gift amounts and recurring options" loading="lazy"></div></div>
+          <div class="note"><div class="card">
+            <div class="k">Mobile giving</div>
+            <h3>A donation form built for a phone</h3>
+            <ul>
+              <li>Preset gift amounts, or donors choose their own</li>
+              <li>Employer matching and honor or memory gifts built in</li>
+              <li>Make any gift recurring with one tap</li>
+            </ul>
+          </div></div>
+        </div>
+
+        <div class="item" role="group" tabindex="0" aria-label="Auction items" data-cta="See auctions">
+          <div class="shot"><div class="shot-in"><img src="../../assets/images/hero-strip/auction-items.webp" width="1800" height="889" alt="GiveSmart auction item shop with photos, prices and a click-to-donate tile" loading="lazy"></div></div>
+          <div class="note"><div class="card">
+            <div class="k">Auctions</div>
+            <h3>An item shop donors actually want to browse</h3>
+            <ul>
+              <li>Silent, live and donation items in one catalog</li>
+              <li>Photos, prices and bid status on every item</li>
+              <li>A "Click to donate" tile for gifts without an item</li>
+            </ul>
+          </div></div>
+        </div>
+
+        <div class="item" role="group" tabindex="0" aria-label="Donor profile" data-cta="See donor profiles">
+          <div class="shot"><div class="shot-in"><img src="../../assets/images/hero-strip/donor-profile.webp" width="1800" height="965" alt="GiveSmart donor profile with Smart Donor Score, giving over time and lifetime giving" loading="lazy"></div></div>
+          <div class="note"><div class="card">
+            <div class="k">Donor profiles</div>
+            <h3>See the whole donor in one place</h3>
+            <ul>
+              <li>Smart Donor Score and DonorSearch rating on every profile</li>
+              <li>Giving over time, compared year to year</li>
+              <li>Last gift, total gifts, average gift and lifetime giving at a glance</li>
+            </ul>
+          </div></div>
+        </div>
+
+        <div class="item" role="group" tabindex="0" aria-label="Gala dashboard" data-cta="See event tools">
+          <div class="shot"><div class="shot-in"><img src="../../assets/images/hero-strip/gala-dashboard.webp" width="1800" height="923" alt="GiveSmart event dashboard with total revenue, users, items, payments and tickets" loading="lazy"></div></div>
+          <div class="note"><div class="card">
+            <div class="k">Event management</div>
+            <h3>Run the whole event from one screen</h3>
+            <ul>
+              <li>Users, items, tickets, payments and revenue on a single dashboard</li>
+              <li>Live check-in counts as guests arrive</li>
+              <li>Run unpaid cards right from the payments panel</li>
+            </ul>
+          </div></div>
+        </div>
+
+      </div>
+    </div>
+    </div>
+    <div class="pop" id="pop" aria-hidden="true"><div class="card"></div></div>
+  </div>
+</header>
+
+<div class="cursor" id="cursor" aria-hidden="true"><div class="dot"></div><div class="lbl" id="cursor-lbl">Learn more</div></div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+  <div class="lb-count" id="lb-count" aria-live="polite"></div>
+  <button class="lb-btn lb-close" id="lb-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="lb-btn lb-prev" id="lb-prev" type="button" aria-label="Previous screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="lb-btn lb-next" id="lb-next" type="button" aria-label="Next screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="lb-scroll">
+  <div class="lb-body" id="lb-body">
+    <div class="lb-fig" id="lb-fig"></div>
+    <div class="lb-text"><div class="lb-k" id="lb-k"></div><h3 class="lb-title" id="lb-title"></h3><ul class="lb-list" id="lb-list"></ul></div>
+  </div>
+  </div>
+</div>
+
+<section class="trust"><div class="wrap">
+  <div class="lab"><strong>$14+ billion</strong> raised for nonprofits, schools, and foundations</div>
+  <div class="logos" aria-hidden="true"><span>CalCPA</span><span>Habitat for Humanity</span><span>American College of Cardiology</span><span>Big Brothers Big Sisters</span></div>
+</div></section>
+
+<section class="pricing" id="pricing"><div class="wrap">
+  <div class="eyebrow">Flexible pricing</div>
+  <h2>Starting at $0.</h2>
+  <p class="intro">Choose a pricing model that fits your organization. GiveSmart offers two pricing models to support your fundraising needs.</p>
+  <div class="plans">
+    <div class="plan"><h3>Annual Fee Subscription</h3><div class="big">Predictable pricing for consistent fundraising.</div><p>Pay a fixed annual subscription fee with no per-transaction fees. Perfect for established organizations.</p></div>
+    <div class="plan pop"><span class="flag">MOST POPULAR</span><h3>Pay-As-You-Go</h3><div class="big">$0 to get started. Pay only as you raise.</div><p>Get started with no annual upfront subscription fee and no surprise fees.</p></div>
+  </div>
+</div></section>
+
+<section class="after"><div class="wrap">
+  <h3>Notes on this direction</h3>
+  <ul>
+    <li>Screens are cropped from the demo-video captures: letterbox bars, browser chrome and stray cursors removed, then shown frameless with rounded corners. Five of the 13 captures (activity table, transaction search, event-site list, items table, item detail) were left out as too dense to carry a tile.</li>
+    <li><b>Hover opens note:</b> the note card is positioned beside the slide, on whichever side has room (left card for slides in the right half of the window, right card for the left half), and floats over its neighbors, so no slide has to travel across the page. The card is one shared, untilted element drawn outside the tilted layer and placed from the slide's on-screen box, so it stays flat and readable. The strip only nudges if the card would run off screen. Hover intent is 45ms in, 120ms out.</li>
+    <li><b>Cursor + click:</b> hovering a slide only brings it to full opacity with a small scale. A purple dot follows the pointer over the strip, grows into a labelled circle over a slide, and a click opens the note (click again, click elsewhere, or press Esc to close).</li>
+    <li><b>Lightbox:</b> same dot-and-circle cursor, but a click opens a dark full-viewport overlay with the screen enlarged beside larger light-on-dark bullets. Close with the X, Esc or a click on the backdrop; step through with the arrows, the arrow keys, or a swipe on touch. Focus is held inside the dialog and returns to the slide on close, and page scroll is locked while it is open. On a phone the layout stacks (screen above, text below) and the arrows move to the bottom. Unlike the other two modes, this one also works the same way on touch.</li>
+    <li>The phone is the only mobile view; it is the real mobile preview from the form editor, wrapped in a bezel here.</li>
+    <li>On phones the screens scale down with the viewport so even the widest one fits, the strip keeps drifting, and you can drag it sideways (autoplay pauses while you touch it and for two seconds after, and a flick coasts). A tap opens the lightbox. Reduced-motion users get a plain scroll row with no autoplay.</li>
+    <li>Keyboard: each slide is focusable and focus opens the note; Esc closes it. The duplicate set used for the seamless loop is hidden from assistive tech.</li>
+  </ul>
+</div></section>
+
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var canHover=matchMedia('(hover:hover)').matches;
+  var narrowMQ=matchMedia('(hover:none), (max-width:800px)');
+  var strip=document.getElementById('strip'),track=document.getElementById('track'),set1=document.getElementById('set');
+  var cursor=document.getElementById('cursor'),lbl=document.getElementById('cursor-lbl');
+  var pop=document.getElementById('pop'),popCard=pop.firstElementChild;
+  var lb=document.getElementById('lb'),lbBody=document.getElementById('lb-body'),lbFig=document.getElementById('lb-fig'),lbK=document.getElementById('lb-k'),
+      lbTitle=document.getElementById('lb-title'),lbList=document.getElementById('lb-list'),lbCount=document.getElementById('lb-count'),
+      lbClose=document.getElementById('lb-close'),lbPrev=document.getElementById('lb-prev'),lbNext=document.getElementById('lb-next');
+  var lbOpen=false,lbClosing=false,lbIdx=0,lastFocus=null;
+  var touching=false,holdUntil=0,drag=null,dragged=false;
+  var SPEED=38,mode='lightbox';
+  if(canHover)strip.classList.add('cursor-mode');
+  else{mode='lightbox';document.getElementById('grp-mode').style.display='none'}   // touch: the lightbox is the interaction
+
+  // seamless loop: aria-hidden duplicate of the set
+  var clone=set1.cloneNode(true);clone.removeAttribute('id');clone.classList.add('clone');clone.setAttribute('aria-hidden','true');
+  [].forEach.call(clone.querySelectorAll('[tabindex]'),function(e){e.removeAttribute('tabindex')});
+  [].forEach.call(clone.querySelectorAll('[aria-label]'),function(e){e.removeAttribute('aria-label')});
+  [].forEach.call(clone.querySelectorAll('img'),function(i){i.loading='eager'});
+  track.appendChild(clone);
+
+  var A=[].slice.call(set1.children),B=[].slice.call(clone.children),N=A.length,all=A.concat(B);
+  var scrollMode=false,visible=true,active=-1,hot=-1,hovering=false,x=0,v=0,nudge=0,last=performance.now();
+  var cx=0,cy=0,tx=0,ty=0,cOn=false,tm;
+
+  function em(){return parseFloat(getComputedStyle(strip).fontSize)}
+  function setMode(){
+    scrollMode=reduce;
+    strip.classList.toggle('scroll',scrollMode);
+    if(scrollMode){track.style.transform=''}
+    else{x=Math.max(0,set1.offsetWidth-10*em())}
+  }
+  narrowMQ.addEventListener&&narrowMQ.addEventListener('change',setMode);
+  addEventListener('resize',function(){if(!scrollMode){var W=set1.offsetWidth;x=((x%W)+W)%W}});
+
+  // of the two copies of slide k, the one nearer the middle of the window
+  function visibleCopy(k){
+    var vw=strip.clientWidth;
+    function d(el){return Math.abs(el.offsetLeft+el.firstElementChild.offsetWidth/2-x-vw/2)}
+    return d(A[k])<=d(B[k])?A[k]:B[k];
+  }
+  function setHot(k){
+    if(k===hot)return;hot=k;
+    for(var i=0;i<N;i++){var on=i===k;A[i].classList.toggle('hot',on);B[i].classList.toggle('hot',on)}
+  }
+  function setActive(k){
+    if(k===active)return;
+    active=k;
+    for(var i=0;i<N;i++){var on=i===k;A[i].classList.toggle('active',on);B[i].classList.toggle('active',on)}
+    strip.classList.toggle('has-active',k>=0);
+    if(k<0){pop.classList.remove('on');return}
+    var it,sh;
+    if(scrollMode){
+      it=A[k];sh=it.firstElementChild;
+      setTimeout(function(){strip.scrollTo({left:it.offsetLeft-(strip.clientWidth-sh.offsetWidth)/2,behavior:reduce?'auto':'smooth'})},60);
+      return;
+    }
+    // put the card on the side with room; nudge the strip only if it would still run off screen
+    it=visibleCopy(k);sh=it.firstElementChild;
+    popCard.innerHTML=A[k].querySelector('.card').innerHTML;
+    var vw=strip.clientWidth,l=it.offsetLeft-x,r=l+sh.offsetWidth,nw=pop.offsetWidth,m=1.5*em();
+    var side=(l+sh.offsetWidth/2)>vw/2?'left':'right';
+    pop.dataset.side=side;
+    nudge=0;
+    if(side==='right'){var over=r+nw+m-vw;if(over>0)nudge=over}
+    else{var under=l-nw-m;if(under<0)nudge=under}
+    placePop();
+    pop.classList.add('on');
+  }
+  // the card is flat and lives outside the tilted layer, so it is placed from the slide's on-screen box
+  function placePop(){
+    if(active<0||scrollMode)return;
+    var el=visibleCopy(active),r=el.querySelector('.shot-in').getBoundingClientRect(),s=strip.getBoundingClientRect();
+    var e=em(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+    var left=pop.dataset.side==='left'?r.left-s.left-pw:r.right-s.left;
+    var top=Math.max(.3*e,Math.min(r.top-s.top,strip.clientHeight-ph-.4*e));
+    pop.style.left=left.toFixed(1)+'px';pop.style.top=top.toFixed(1)+'px';
+  }
+  function intent(k){
+    clearTimeout(tm);
+    if(k===active)return;
+    tm=setTimeout(function(){setActive(k)},k<0?120:45);
+  }
+  function cursorState(k,inCard){
+    cursor.classList.toggle('big',k>=0&&!inCard);
+    if(k>=0)lbl.textContent=(k===active)?'Close':(A[k].dataset.cta||'Learn more');
+  }
+
+  strip.addEventListener('pointermove',function(e){
+    if(e.pointerType==='touch'||!canHover)return;
+    hovering=true;tx=e.clientX;ty=e.clientY;
+    if(!cOn){cx=tx;cy=ty;cOn=true;if(mode!=='hover')cursor.classList.add('on')}
+    var t=e.target,it=t.closest&&t.closest('.item'),k=it?all.indexOf(it)%N:-1,inPop=!!(t.closest&&t.closest('.pop'));
+    if(mode!=='hover'){setHot(inPop?-1:k);cursorState(k,inPop);return}
+    if(Math.abs(nudge)>2)return;        // let a nudge finish before reacting to what is now under the pointer
+    intent(inPop?active:k);
+  });
+  strip.addEventListener('pointerleave',function(e){
+    if(e.pointerType==='touch')return;
+    hovering=false;cOn=false;cursor.classList.remove('on','big');
+    clearTimeout(tm);setHot(-1);
+    tm=setTimeout(function(){setActive(-1)},mode!=='hover'?250:80);
+  });
+  strip.addEventListener('click',function(e){
+    if(dragged){dragged=false;return}
+    if(canHover&&mode==='hover')return;       // plain hover mode on a mouse: hover already did the work
+    var t=e.target;if(t.closest&&t.closest('.pop'))return;
+    var it=t.closest&&t.closest('.item');
+    if(mode==='lightbox'){if(it)openLB(all.indexOf(it)%N);return}
+    if(!it){setActive(-1);return}
+    var k=all.indexOf(it)%N;
+    setActive(active===k?-1:k);
+    if(mode==='cursor')cursorState(k,false);
+  });
+  A.forEach(function(it,k){
+    // keyboard focus only: a mouse click also focuses the slide (mousedown), which would open the note
+    // before the click handler runs, and the click would then toggle it shut again
+    it.addEventListener('focusin',function(){if(mode!=='lightbox'&&it.matches(':focus-visible'))setActive(k)});
+    it.addEventListener('keydown',function(e){if(mode==='lightbox'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openLB(k)}});
+    it.addEventListener('focusout',function(e){if(!it.contains(e.relatedTarget)&&active===k)setActive(-1)});
+  });
+  addEventListener('keydown',function(e){
+    if(lbOpen){
+      if(e.key==='Escape'){e.preventDefault();closeLB()}
+      else if(e.key==='ArrowRight'){stepLB(1)}
+      else if(e.key==='ArrowLeft'){stepLB(-1)}
+      else if(e.key==='Tab'){            // keep focus inside the dialog
+        var f=[lbClose,lbPrev,lbNext],i=f.indexOf(document.activeElement);
+        e.preventDefault();f[i<0?0:(i+(e.shiftKey?-1:1)+f.length)%f.length].focus();
+      }
+      return;
+    }
+    if(e.key==='Escape'&&active>=0){setActive(-1);if(document.activeElement&&strip.contains(document.activeElement))document.activeElement.blur()}
+  });
+
+  // ---- lightbox ----
+  function onScreen(r){var s=strip.getBoundingClientRect();return r.right>s.left+40&&r.left<s.right-40&&r.bottom>s.top&&r.top<s.bottom}
+  function setSrc(k){all.forEach(function(el){el.classList.remove('lb-src')});if(k>=0){A[k].classList.add('lb-src');B[k].classList.add('lb-src')}}
+  function renderLB(k,dir,still){
+    lbIdx=k;
+    var it=A[k],card=it.querySelector('.card');
+    lbFig.innerHTML='';
+    var s=it.querySelector('.shot-in').cloneNode(true);
+    [].forEach.call(s.querySelectorAll('img'),function(i){i.loading='eager'});
+    lbFig.appendChild(s);
+    lbK.textContent=card.querySelector('.k').textContent;
+    lbTitle.textContent=card.querySelector('h3').textContent;
+    lbList.innerHTML=card.querySelector('ul').innerHTML;
+    lbCount.textContent=(k+1)+' / '+N;
+    setSrc(k);
+    lbBody.classList.remove('in');
+    if(!still){lbBody.style.setProperty('--dx',((dir||0)*2.5)+'rem');void lbBody.offsetWidth;lbBody.classList.add('in')}
+  }
+  // FLIP: the lightbox image travels between the slide's on-screen box and its place in the lightbox
+  function boxes(k){
+    var dst=lbFig.firstElementChild;if(!dst||!dst.animate||reduce)return null;
+    var src=visibleCopy(k).querySelector('.shot-in'),a=src.getBoundingClientRect(),b=dst.getBoundingClientRect();
+    if(!onScreen(a)||!b.width||!b.height)return null;
+    return {dst:dst,tf:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+(a.width/b.width)+','+(a.height/b.height)+')',op:parseFloat(getComputedStyle(src).opacity)||1};
+  }
+  function flyIn(k){
+    var f=boxes(k);if(!f)return;
+    f.dst.style.transformOrigin='0 0';
+    f.dst.animate([{transform:f.tf,opacity:f.op},{transform:'none',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.7,.2,1)'});
+  }
+  function openLB(k){
+    if(lbOpen||lbClosing)return;
+    lbOpen=true;lastFocus=document.activeElement;
+    hovering=false;cOn=false;cursor.classList.remove('on','big');setHot(-1);
+    document.documentElement.style.overflow='hidden';
+    lb.hidden=false;
+    renderLB(k,0,true);
+    void lb.offsetWidth;lb.classList.add('open');
+    flyIn(k);
+    lbClose.focus({preventScroll:true});
+  }
+  function closeLB(instant){
+    if(!lbOpen)return;
+    lbOpen=false;lbClosing=true;lb.classList.remove('open');document.documentElement.style.overflow='';
+    var done=false,k=lbIdx;
+    function finish(){
+      if(done)return;done=true;
+      lb.hidden=true;lbClosing=false;setSrc(-1);
+      if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+    }
+    var f=instant?null:boxes(k);
+    if(!f){
+      var d=lbFig.firstElementChild;
+      if(!instant&&!reduce&&d&&d.animate){d.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'});setTimeout(finish,300)}
+      else finish();
+      return;
+    }
+    f.dst.style.transformOrigin='0 0';
+    var an=f.dst.animate([{transform:'none',opacity:1},{transform:f.tf,opacity:f.op}],{duration:380,easing:'cubic-bezier(.3,.1,.2,1)',fill:'forwards'});
+    an.onfinish=finish;setTimeout(finish,700);
+  }
+  function stepLB(d){if(lbOpen)renderLB((lbIdx+d+N)%N,d)}
+  lbClose.addEventListener('click',function(){closeLB()});
+  lbPrev.addEventListener('click',function(){stepLB(-1)});
+  lbNext.addEventListener('click',function(){stepLB(1)});
+  lb.addEventListener('click',function(e){if(!(e.target.closest&&e.target.closest('.lb-fig,.lb-text,.lb-btn')))closeLB()});
+  var sx=0,sy=0;
+  lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  lb.addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)stepLB(dx<0?1:-1);
+  },{passive:true});
+
+  // touch / pen: drag the strip sideways (vertical swipes still scroll the page via touch-action:pan-y).
+  // Autoplay pauses while touching and for 2s after, and the release velocity decays into the normal drift.
+  strip.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'||scrollMode||lbOpen)return;
+    drag={id:e.pointerId,start:e.clientX,last:e.clientX,t:e.timeStamp,vx:0};dragged=false;touching=true;
+  });
+  strip.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var dx=e.clientX-drag.last,dt=Math.max(1,e.timeStamp-drag.t);
+    if(Math.abs(e.clientX-drag.start)>8)dragged=true;
+    if(dragged){x-=dx;drag.vx=.75*drag.vx+.25*(-dx/dt*1000)}
+    drag.last=e.clientX;drag.t=e.timeStamp;
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    if(dragged)v=Math.max(-1800,Math.min(1800,drag.vx));
+    drag=null;touching=false;holdUntil=performance.now()+2000;
+    setTimeout(function(){dragged=false},50);
+  }
+  strip.addEventListener('pointerup',endDrag);
+  strip.addEventListener('pointercancel',endDrag);
+
+  if('IntersectionObserver' in window)new IntersectionObserver(function(en){visible=en[0].isIntersecting},{threshold:0}).observe(strip);
+
+  function frame(t){
+    requestAnimationFrame(frame);
+    var dt=Math.min((t-last)/1000,.05);last=t;
+    if(mode!=='hover'&&cOn){
+      var f=reduce?1:Math.min(1,dt*16);cx+=(tx-cx)*f;cy+=(ty-cy)*f;
+      cursor.style.transform='translate3d('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px,0)';
+    }
+    if(scrollMode||!visible)return;
+    var W=set1.offsetWidth,vw=strip.clientWidth;
+    v+=(((hovering||touching||performance.now()<holdUntil||active>=0||lbOpen||lbClosing)?0:SPEED)-v)*Math.min(1,dt*3);
+    x+=v*dt;
+    if(nudge){var d=nudge*Math.min(1,dt*6);x+=d;nudge-=d;if(Math.abs(nudge)<.5){x+=nudge;nudge=0}}
+    while(x>=W)x-=W;
+    while(x<0)x+=W;
+    track.style.transform='translate3d('+(-x).toFixed(2)+'px,0,0)';
+    if(active>=0)placePop();
+  }
+  setMode();
+  requestAnimationFrame(frame);
+
+  // note-bar controls
+  function group(sel,fn){
+    var bs=[].slice.call(document.querySelectorAll(sel));
+    bs.forEach(function(b){b.onclick=function(){fn(b);bs.forEach(function(o){o.setAttribute('aria-pressed',o===b)})}});
+  }
+  group('[data-mode]',function(b){
+    mode=b.dataset.mode;
+    clearTimeout(tm);setActive(-1);setHot(-1);closeLB(true);
+    strip.classList.toggle('cursor-mode',mode!=='hover'&&canHover);
+    cursor.classList.remove('on','big');
+  });
+  group('[data-tilt]',function(b){strip.style.setProperty('--tilt',b.dataset.tilt+'deg')});
+  group('[data-o]',function(b){strip.style.setProperty('--rest',b.dataset.o)});
+})();
+</script>
+</body>
+</html>

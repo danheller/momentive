@@ -1,0 +1,39 @@
+/**
+ * momentive/upcoming-events — carousel mode (more than 3 events).
+ *
+ * Markup is hooked up by the shared `.resources-slider` code in
+ * assets/js/sliders.js (Splide: 3 / 2 / 1 per page, dot pagination).
+ * Cards reuse the global .story-card styling. With 3 or fewer events the
+ * block keeps its static .column-grid and none of this applies.
+ */
+
+/* Pre-Splide / editor-preview state: behave like the 3-column grid. */
+.upcoming-events__grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: var(--wp--preset--spacing--small, 1.5rem);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.upcoming-events__item {
+	display: flex;
+	flex-direction: column;
+}
+
+/* Once Splide takes over, it owns layout and gap (set in sliders.js). */
+.upcoming-events__grid.splide__list {
+	display: flex;
+	gap: 0;
+}
+
+.upcoming-events-block.resources-slider {
+	padding-bottom: var(--wp--preset--spacing--small);
+}
+
+@media (max-width: 781px) {
+	.upcoming-events__grid:not(.splide__list) {
+		grid-template-columns: 1fr;
+	}
+}

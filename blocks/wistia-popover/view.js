@@ -2,39 +2,103 @@
 	'use strict';
 
 	/**
-	 * Wire up any .js-video-play button to open the nearest wistia-player popover.
+	 * Wistia popover — on-demand loading.
 	 *
-	 * Editors add the class via the button block's Advanced → Additional CSS class
-	 * panel. No markup changes to the button itself are needed.
+	 * Wistia's player.js (plus the publicApi/popover/hls chunks it pulls in) is
+	 * ~600 KB and ~600 ms of CPU on a throttled mobile run, and <wistia-player>
+	 * starts fetching media as soon as it upgrades. The block's poster is a plain
+	 * child of the (not yet upgraded) <wistia-player> element, so it displays fine
+	 * without any Wistia code. This script therefore loads player.js only when
+	 * someone shows intent:
 	 *
-	 * Scoping: looks for wistia-player inside the same column first so the right
-	 * player opens when multiple video blocks appear on one page. Falls back to
-	 * the first player on the page if no column ancestor is found.
+	 *   - hover / touchstart / keyboard focus on a block  → warm up (load script)
+	 *   - click on the poster or a .js-video-play button  → load, then open
 	 *
-	 * Timing: Wistia's player.js is async. By the time a user clicks the button it
-	 * will almost always be loaded, but we guard against the rare case where it
-	 * isn't by deferring to customElements.whenDefined().
+	 * Nothing from Wistia is requested on page load.
 	 */
+
+	var PLAYER_SRC = 'https://fast.wistia.com/player.js';
+	var loading    = null;
+
+	/** Inject player.js once; resolves when the custom element is defined. */
+	function loadWistia() {
+		if ( loading ) return loading;
+
+		loading = new Promise( function ( resolve, reject ) {
+			if ( window.customElements && customElements.get( 'wistia-player' ) ) {
+				resolve();
+				return;
+			}
+			var s     = document.createElement( 'script' );
+			s.src     = PLAYER_SRC;
+			s.async   = true;
+			s.onload  = function () {
+				customElements.whenDefined( 'wistia-player' ).then( resolve );
+			};
+			s.onerror = function () {
+				loading = null; // allow a retry on the next interaction
+				reject( new Error( 'Wistia player failed to load' ) );
+			};
+			document.head.appendChild( s );
+		} );
+
+		return loading;
+	}
+
+	/** Find the player for a .js-video-play button (same scoping as before). */
+	function playerForButton( btn ) {
+		var container = btn.closest( '.wp-block-column, .post-sidebar, .post-layout' );
+		return ( container || document ).querySelector( 'wistia-player' );
+	}
+
+	// ── Warm up on intent ────────────────────────────────────────────────────
+	[ 'pointerenter', 'touchstart', 'focusin' ].forEach( function ( type ) {
+		document.addEventListener(
+			type,
+			function ( e ) {
+				if ( e.target.closest && e.target.closest( '.wistia-popover, .js-video-play' ) ) {
+					loadWistia().catch( function () {} );
+				}
+			},
+			{ passive: true, capture: true }
+		);
+	} );
+
+	// ── Poster / link click before the player is ready ───────────────────────
+	document.addEventListener( 'click', function ( e ) {
+		var block = e.target.closest && e.target.closest( '.wistia-popover' );
+		if ( ! block || block.dataset.wistiaReady === '1' ) return;
+
+		e.preventDefault();
+		e.stopPropagation();
+
+		loadWistia().then( function () {
+			block.dataset.wistiaReady = '1';
+			// Give Wistia a frame to attach its handlers to the slotted trigger,
+			// then replay the click so its own popover logic handles it.
+			requestAnimationFrame( function () {
+				var trigger = block.querySelector( '[slot] figure, [slot] a, [slot]' );
+				if ( trigger ) trigger.click();
+			} );
+		} ).catch( function () {} );
+	}, true );
+
+	// ── .js-video-play buttons (added via Additional CSS class) ──────────────
 	function initVideoTriggers() {
 		document.querySelectorAll( '.js-video-play' ).forEach( function ( btn ) {
 			btn.addEventListener( 'click', function ( e ) {
 				e.preventDefault();
 
-				// Walk up to the nearest column/section and search within it;
-				// fall back to the first player on the page.
-				var container = btn.closest( '.wp-block-column, .post-sidebar, .post-layout' );
-				var player    = ( container || document ).querySelector( 'wistia-player' );
-
+				var player = playerForButton( btn );
 				if ( ! player ) return;
 
-				if ( typeof player.play === 'function' ) {
-					player.play();
-				} else {
-					// Wistia still defining the custom element — wait, then play.
-					customElements.whenDefined( 'wistia-player' ).then( function () {
+				loadWistia().then( function () {
+					var block = player.closest( '.wistia-popover' );
+					if ( block ) block.dataset.wistiaReady = '1';
+					if ( typeof player.play === 'function' ) {
 						player.play();
-					} );
-				}
+					}
+				} ).catch( function () {} );
 			} );
 		} );
 	}

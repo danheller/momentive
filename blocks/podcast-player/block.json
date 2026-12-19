@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/podcast-player",
+	"title": "Podcast Player",
+	"description": "Player and 'listen on' links for the current podcast episode: YouTube video when there is one, otherwise an audio player. No settings: reads the episode's own fields.",
+	"category": "momentive",
+	"icon": "controls-play",
+	"keywords": [ "podcast", "episode", "audio", "player", "listen" ],
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	},
+	"supports": {
+		"align": false,
+		"mode": false,
+		"jsx": false,
+		"anchor": true,
+		"html": false
+	}
+}

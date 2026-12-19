@@ -1,0 +1,49 @@
+{
+    "key": "group_6c1a7d3e5b010",
+    "title": "Featured Resources Block Settings",
+    "fields": [
+        {
+            "key": "field_6c1a7d3e5b011",
+            "label": "Fill empty slots with latest resources",
+            "name": "fill_with_latest",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Featured resources are chosen in Settings → Featured Content (drag to reorder; the first is the lead). If fewer than three are available, top up with the newest resources so the layout stays full.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "allow_in_bindings": 0,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "momentive\/featured-resources"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": 0,
+    "display_title": "",
+    "allow_ai_access": false,
+    "ai_description": "",
+    "modified": 1792000000
+}

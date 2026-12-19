@@ -3,7 +3,7 @@ add_action( 'init', function() {
 	register_block_type( get_template_directory() . '/blocks/webinar-schedule' );
 
 	// Registered (not enqueued) here so other blocks that render webinar /
-	// product-overview cards — e.g. momentive/latest-resources — can enqueue
+	// product-overview cards — e.g. momentive/featured-resources — can enqueue
 	// it by handle at render time.
 	wp_register_style(
 		'momentive-webinar-schedule',

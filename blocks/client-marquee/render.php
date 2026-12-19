@@ -84,12 +84,14 @@ while ( $clients->have_posts() ) {
 	$name     = get_the_title();
 	$logo_url = '';
 	$logo_alt = $name;
+	$logo_id  = 0;
 
 	if ( 'mono' === $logo_variant ) {
 		$mono = get_field( 'logo_mono', $id );
 		if ( ! empty( $mono['url'] ) ) {
 			$logo_url = esc_url( $mono['url'] );
 			$logo_alt = ! empty( $mono['alt'] ) ? $mono['alt'] : $name;
+			$logo_id  = (int) ( $mono['ID'] ?? 0 );
 		}
 	}
 
@@ -101,14 +103,31 @@ while ( $clients->have_posts() ) {
 				$logo_url = esc_url( $src[0] );
 				$alt_meta = get_post_meta( $thumb_id, '_wp_attachment_image_alt', true );
 				$logo_alt = $alt_meta ?: $name;
+				$logo_id  = (int) $thumb_id;
 			}
 		}
 	}
 
 	if ( ! $logo_url ) continue;
 
+	// Logos display at most 12rem x 3.25rem (192x52 CSS px). Serve a 2x-sized copy
+	// (generated on first request, see inc/image-sizes.php) instead of the original
+	// upload. Falls back to the original for SVGs and images already that small.
+	$logo_w = 0;
+	$logo_h = 0;
+	if ( $logo_id && function_exists( 'momentive_image_size' ) ) {
+		$sized = momentive_image_size( $logo_id, 384, 104 );
+		if ( $sized ) {
+			$logo_url = esc_url( $sized['url'] );
+			$logo_w   = $sized['width'];
+			$logo_h   = $sized['height'];
+		}
+	}
+
 	$items[] = [
 		'url'        => $logo_url,
+		'width'      => $logo_w,
+		'height'     => $logo_h,
 		'alt'        => esc_attr( $logo_alt ),
 		'name'       => esc_attr( $name ),
 		'client_url' => get_field( 'client_url', $id ) ? esc_url( get_field( 'client_url', $id ) ) : '',
@@ -128,13 +147,19 @@ if ( ! $items ) return;
  */
 $figure = function ( array $item, bool $aria_hidden = false, bool $show_name = false ): string {
 	$img_attrs = sprintf(
-		'src="%s" alt="%s" fetchpriority="low" decoding="async"',
+		'src="%s" alt="%s" fetchpriority="low" decoding="async"%s',
 		$item['url'],
-		$aria_hidden ? '' : $item['alt'] // duplicates need no alt (aria-hidden on parent)
+		$aria_hidden ? '' : $item['alt'], // duplicates need no alt (aria-hidden on parent)
+		$item['width'] ? sprintf( ' width="%d" height="%d"', $item['width'], $item['height'] ) : ''
 	);
 
 	$inner = $item['client_url']
-		? sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer"><img %s /></a>', $item['client_url'], $img_attrs )
+		? sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer"%s><img %s /></a>',
+			$item['client_url'],
+			$aria_hidden ? ' tabindex="-1"' : '', // aria-hidden duplicates must not be keyboard-focusable
+			$img_attrs
+		)
 		: sprintf( '<img %s />', $img_attrs );
 
 	$data_name = ( $show_name && ! $aria_hidden && ! empty( $item['name'] ) )
@@ -252,9 +277,10 @@ if ( 'marquee' === $mode ) {
 	foreach ( $items as $item ) {
 		// Grid logos are likely below the fold — lazy load is appropriate here.
 		$img_attrs = sprintf(
-			'src="%s" alt="%s" loading="lazy" decoding="async"',
+			'src="%s" alt="%s" loading="lazy" decoding="async"%s',
 			$item['url'],
-			$item['alt']
+			$item['alt'],
+			$item['width'] ? sprintf( ' width="%d" height="%d"', $item['width'], $item['height'] ) : ''
 		);
 		$inner = $item['client_url']
 			? sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer"><img %s /></a>', $item['client_url'], $img_attrs )

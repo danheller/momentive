@@ -77,6 +77,7 @@ function momentive_award_recipients_setup(): void {
 			'excerpt',    // Optional: card excerpt fallback
 			'thumbnail',  // Optional featured image
 			'revisions',
+			'page-attributes', // menu_order = winner order in the stack layout
 		],
 		'rewrite'            => [
 			'slug'       => 'award-recipients',

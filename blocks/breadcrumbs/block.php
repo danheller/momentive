@@ -84,8 +84,11 @@ function momentive_breadcrumbs_render( array $attributes ): string {
 			}
 		}
 	
+		// Let a post type add its own parents (e.g. comparisons: Products > {Product}).
+		$crumbs = apply_filters( 'momentive_breadcrumb_ancestors', $crumbs, $post );
+
 		// Current post — use ACF breadcrumb_title if available, else post title.
-		$label = momentive_breadcrumb_label( $post->ID );
+		$label = apply_filters( 'momentive_breadcrumb_current_label', momentive_breadcrumb_label( $post->ID ), $post );
 	
 		$crumbs[] = [
 			'label' => $label,

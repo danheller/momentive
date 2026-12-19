@@ -15,7 +15,9 @@
 		"mediaHeight": { "type": "integer", "default": 0 },
 		"inset":       { "type": "string",  "enum": [ "none", "left", "right" ], "default": "none" },
 		"parallax":    { "type": "boolean", "default": true },
-		"photoParallax": { "type": "boolean", "default": true }
+		"photoParallax": { "type": "boolean", "default": true },
+		"plain":       { "type": "boolean", "default": false },
+		"aspect":      { "type": "number",  "default": 1.2 }
 	},
 	"supports": {
 		"anchor": true,

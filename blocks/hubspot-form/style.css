@@ -171,6 +171,62 @@
 	}
 
 	/* -------------------------------------------------------------------------
+	 * Unified variant — add the class "unified" (Advanced > Additional CSS
+	 * class) to join the email field and button into a single pill.
+	 * The pill owns the border/background/focus ring; the input inside it is
+	 * borderless and the button sits flush against the inner edge.
+	 * -------------------------------------------------------------------------*/
+
+	&.unified {
+		.hubspot-form__capture {
+			flex-wrap: nowrap;
+			gap: 0;
+			padding: .25rem;
+			border: 2px solid var(--menu-border-color, currentColor);
+			border-radius: 999px;
+			background: var(--light-color);
+			transition: border-color .2s ease, box-shadow .2s ease;
+
+			/* Focus ring on the whole pill, not just the input. */
+			&:focus-within {
+				border-color: var(--button-background);
+				box-shadow: 0 0 0 .15rem color-mix(in srgb, var(--button-background) 30%, transparent);
+			}
+		}
+
+		.hubspot-form__email-input {
+			flex: 1 1 auto;
+			border: 0;
+			border-radius: 999px 0 0 999px;
+			background: transparent;
+			box-shadow: none;
+			padding: .5rem .5rem .5rem 1.25rem;
+
+			&:focus {
+				border: 0;
+				box-shadow: none;
+			}
+		}
+
+		.hubspot-form__submit {
+			border-radius: 999px;
+			white-space: nowrap;
+		}
+
+		/* Narrow screens: stay one pill, just tighten the button. */
+		@media (max-width: 480px) {
+			.hubspot-form__email-input {
+				padding-left: 1rem;
+				font-size: .9375rem;
+			}
+			.hubspot-form__submit {
+				padding: .75rem 1rem;
+				font-size: .9375rem;
+			}
+		}
+	}
+
+	/* -------------------------------------------------------------------------
 	 * Step 2: modal overlay + panel
 	 * -------------------------------------------------------------------------*/
 }

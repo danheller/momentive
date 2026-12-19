@@ -46,6 +46,9 @@
       "background": false,
       "gradients": false
     },
+    "typography": {
+      "fontSize": true
+    },
     "spacing": {
       "margin": true,
       "padding": true

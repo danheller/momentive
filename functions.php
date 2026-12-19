@@ -57,15 +57,24 @@ add_action( 'init', function () {
 	load_theme_textdomain( 'momentive', get_template_directory() . '/languages' );
 } );
 
+/**
+ * Cache-busting version for a theme asset: the file's modified time, so the
+ * URL changes whenever the file does (no cache purge needed after deploys).
+ * Falls back to the theme version if the file is missing.
+ */
+function momentive_asset_ver( string $relative_path ) {
+	$file = get_template_directory() . '/' . ltrim( $relative_path, '/' );
+	return file_exists( $file ) ? filemtime( $file ) : wp_get_theme()->get( 'Version' );
+}
+
 // Register site-utils on init so blocks that list it as a dependency can
 // reference it at registration time (wp_enqueue_scripts runs later).
 add_action( 'init', function () {
-	$ver = wp_get_theme()->get( 'Version' );
 	wp_register_script(
 		'site-utils',
 		get_stylesheet_directory_uri() . '/assets/js/site-utils.js',
 		[],
-		$ver,
+		momentive_asset_ver( 'assets/js/site-utils.js' ),
 		true
 	);
 } );
@@ -76,30 +85,36 @@ add_action( 'init', function () {
 ==============================================================================*/
 
 add_action( 'wp_head', function (): void {
-	echo '<link rel="preconnect" href="https://cmp.osano.com">' . "\n";
+	echo '<link rel="preconnect" href="https://cmp.osano.com">' . "\n" . '<link rel="preconnect" href="https://www.googletagmanager.com">' . "\n";
+
+	// Figtree variable font: it's in the critical request chain (every page's
+	// text uses it) and is otherwise only discovered after momentive.css parses.
+	// crossorigin is required for font preloads even when same-origin.
+	printf(
+		'<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n",
+		esc_url( get_template_directory_uri() . '/assets/fonts/Figtree-Variable.woff2' )
+	);
 }, 1 );
 
 add_action( 'wp_enqueue_scripts', 'momentive_enqueue' );
 
 function momentive_enqueue() {
 
-	$ver = wp_get_theme()->get( 'Version' );
-
 	// Main stylesheet — compiled from /assets/scss/momentive.scss.
 	wp_enqueue_style(
 		'momentive',
 		get_template_directory_uri() . '/assets/css/momentive.css',
 		[],
-		$ver
+		momentive_asset_ver( 'assets/css/momentive.css' )
 	);
 
-	// Splide slider — loaded globally because sliders appear on multiple
-	// page types. Consider conditional loading if performance becomes a concern.
-	wp_enqueue_style(
+	// Splide CSS: registered here, enqueued only on pages that use a slider.
+	// See momentive_enqueue_splide_css_when_needed() below.
+	wp_register_style(
 		'splide',
 		get_template_directory_uri() . '/assets/css/splide.css',
 		[],
-		$ver
+		momentive_asset_ver( 'assets/css/splide.css' )
 	);
 
 	// site-utils is registered on init (above) so it's available as a
@@ -111,7 +126,7 @@ function momentive_enqueue() {
 		'momentive',
 		get_template_directory_uri() . '/assets/js/momentive.js',
 		[ 'site-utils' ],
-		$ver,
+		momentive_asset_ver( 'assets/js/momentive.js' ),
 		true // load in footer
 	);
 
@@ -119,10 +134,42 @@ function momentive_enqueue() {
 		'sliders',
 		get_stylesheet_directory_uri() . '/assets/js/sliders.js',
 		[],
-		$ver,
+		momentive_asset_ver( 'assets/js/sliders.js' ),
 		true // footer
 	);
 
+}
+
+/**
+ * Load splide.css only when the page also loads the slider script.
+ *
+ * Every Splide user in the theme goes through the 'sliders' script: the
+ * render_block filter below, solution-resources (direct
+ * enqueue), and product-marquee (its view script depends on 'sliders'). So
+ * "is 'sliders' queued, directly or as a dependency?" is a reliable proxy for
+ * "does this page need splide.css?". Runs late so render-time enqueues (block
+ * themes render the template before wp_head) have already happened.
+ *
+ * If a new slider ever looks unstyled, make sure its code enqueues 'sliders'
+ * (or depends on it) rather than adding a separate Splide path.
+ */
+add_action( 'wp_enqueue_scripts', 'momentive_enqueue_splide_css_when_needed', 100 );
+
+function momentive_enqueue_splide_css_when_needed(): void {
+	$scripts = wp_scripts();
+
+	foreach ( $scripts->queue as $handle ) {
+		$needs = ( 'sliders' === $handle );
+
+		if ( ! $needs && isset( $scripts->registered[ $handle ] ) ) {
+			$needs = in_array( 'sliders', (array) $scripts->registered[ $handle ]->deps, true );
+		}
+
+		if ( $needs ) {
+			wp_enqueue_style( 'splide' );
+			return;
+		}
+	}
 }
 
 // conditionally enqueue slider javascript based on slider classes
@@ -175,6 +222,13 @@ add_filter( 'render_block', function( $content, $block ) {
 // for the handle list and why this rewrites style_loader_tag instead of a
 // hand-rolled wp_head() output.
 require get_template_directory() . '/inc/defer-styles.php';
+
+// Withholds Advanced Ads' own JS/CSS (and the jQuery it drags in) from pages
+// that don't show ads. Always on, like defer-styles.
+require get_template_directory() . '/inc/advanced-ads-scope.php';
+
+// Drops emoji scripts/styles and unused discovery links from <head>. Always on.
+require get_template_directory() . '/inc/head-cleanup.php';
 
 // Auto-discovered, per-page CSS for one-off Elementor-relic styling that
 // doesn't belong in the global stylesheet. See the file for the convention.
@@ -234,6 +288,11 @@ function momentive_register_block_styles() {
 			// nothing, since no light-mode version of this treatment exists.
 			'bg-glow-lights'       => __( 'Glow Lights (dark mode)', 'momentive' ),
 			'sticky-bar'           => __( 'Sticky Bar', 'momentive' ),
+			// Big-number stats with optional stacked labels (momentive.scss 4.10).
+			// `stat-row` wraps several `stat`s; each `stat` holds a figure group
+			// (eyebrow / `stat-number` paragraph / eyebrow) beside a description.
+			'stat-row'             => __( 'Stat Row',              'momentive' ),
+			'stat'                 => __( 'Stat',                  'momentive' ),
 		],
 
 		'core/list' => [
@@ -251,6 +310,10 @@ function momentive_register_block_styles() {
 		'core/paragraph' => [
 			'eyebrow'   => __( 'Eyebrow',         'momentive' ),
 			'uppercase' => __( 'Uppercase Label', 'momentive' ),
+			// The big number inside a `stat` group. Counts up from 0 on scroll
+			// (SiteUtils.initCountUp); inline prefix/suffix ("$", "+", "X") are
+			// just part of the text.
+			'stat-number' => __( 'Stat Number',    'momentive' ),
 		],
 
 		'core/table' => [
@@ -282,6 +345,7 @@ function momentive_register_block_styles() {
 		'core/button' => [
 			'superlight'  => __( 'Superlight',  'momentive' ), // blue pill
 			'transparent' => __( 'Transparent', 'momentive' ), // no fill, no border
+			'outline-new' => __( 'Outline + New badge', 'momentive' ), // orange outline, starburst "New" badge before the label
 		],
 
 		'core/social-links' => [

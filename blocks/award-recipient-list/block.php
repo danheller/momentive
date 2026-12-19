@@ -21,7 +21,7 @@ if ( ! function_exists( 'momentive_register_award_recipient_list_block' ) ) {
 			'momentive-award-recipient-list',
 			get_template_directory_uri() . '/blocks/award-recipient-list/award-recipient-list.css',
 			[],
-			wp_get_theme()->get( 'Version' )
+			filemtime( get_template_directory() . '/blocks/award-recipient-list/award-recipient-list.css' )
 		);
 
 		wp_register_script(
@@ -35,7 +35,7 @@ if ( ! function_exists( 'momentive_register_award_recipient_list_block' ) ) {
 		wp_register_script(
 			'momentive-award-recipient-list-editor',
 			get_template_directory_uri() . '/blocks/award-recipient-list/editor.js',
-			[ 'wp-blocks', 'wp-block-editor', 'wp-element' ],
+			[ 'wp-blocks', 'wp-block-editor', 'wp-element', 'wp-components' ],
 			wp_get_theme()->get( 'Version' ),
 			true
 		);
@@ -62,22 +62,101 @@ add_action( 'enqueue_block_assets', function (): void {
 // Render callback
 // ──────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Stack layout: one full-width card per recipient (image left, award pill +
+ * name + description right). No filter bar. Mirrors the hand-built 2026 markup.
+ * People get a round headshot; organizations get a fixed-width logo.
+ */
+if ( ! function_exists( 'momentive_award_recipient_list_render_stack' ) ) {
+	function momentive_award_recipient_list_render_stack( array $recipients, array $attributes ): string {
+		$id_attr = ! empty( $attributes['anchor'] ) ? ' id="' . esc_attr( $attributes['anchor'] ) . '"' : '';
+		$class   = 'award-recipient-list award-recipient-list--stack' . ( ! empty( $attributes['className'] ) ? ' ' . esc_attr( $attributes['className'] ) : '' );
+		if ( ! empty( $attributes['align'] ) ) {
+			$class .= ' align' . esc_attr( $attributes['align'] );
+		}
+
+		ob_start();
+		?>
+		<div<?php echo $id_attr; ?> class="<?php echo esc_attr( $class ); ?>">
+			<?php foreach ( $recipients as $recipient ) :
+				$award     = get_field( 'award_received', $recipient->ID );
+				$is_person = (bool) get_field( 'individual_recipient', $recipient->ID );
+				$desc      = get_field( 'award_recipient_description', $recipient->ID );
+
+				if ( $is_person ) {
+					$image_field = get_field( 'individual_photo', $recipient->ID );
+					$name        = (string) get_field( 'individual_name', $recipient->ID );
+					$org         = (string) get_field( 'organization_name', $recipient->ID );
+					// "Person, Organization" heading when both are present.
+					if ( $name && $org ) {
+						$name .= ', ' . $org;
+					}
+				} else {
+					$image_field = get_field( 'organization_logo', $recipient->ID );
+					$name        = (string) get_field( 'organization_name', $recipient->ID );
+				}
+				if ( ! $name ) {
+					$name = $recipient->post_title;
+				}
+
+				$image_id = is_array( $image_field ) ? (int) ( $image_field['id'] ?? 0 ) : (int) $image_field;
+				$image    = $image_id ? wp_get_attachment_image( $image_id, 'large', false, [ 'loading' => 'lazy', 'alt' => $name ] ) : '';
+
+				$blog_post = get_field( 'related_blog_post', $recipient->ID );
+				$url       = $blog_post ? get_permalink( is_object( $blog_post ) ? $blog_post->ID : (int) $blog_post ) : '';
+			?>
+			<article class="arl-stack-card">
+				<div class="arl-stack-card__media<?php echo $is_person ? ' is-person' : ' is-logo'; ?>">
+					<?php echo $image; ?>
+				</div>
+				<div class="arl-stack-card__content">
+					<?php if ( $award ) : ?>
+					<p class="is-style-eyebrow shape-pill"><?php echo esc_html( 'Bring on Better™ ' . $award ); ?></p>
+					<?php endif; ?>
+					<h3 class="arl-stack-card__name"><?php echo esc_html( $name ); ?></h3>
+					<?php if ( $desc ) : ?>
+					<div class="arl-stack-card__description"><?php echo $desc; ?></div>
+					<?php endif; ?>
+					<?php if ( $url ) : ?>
+					<div class="read-more chevron"><a href="<?php echo esc_url( $url ); ?>">Read the spotlight</a></div>
+					<?php endif; ?>
+				</div>
+			</article>
+			<?php endforeach; ?>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+}
+
 if ( ! function_exists( 'momentive_award_recipient_list_render' ) ) {
 	function momentive_award_recipient_list_render( array $attributes ): string {
 
 		// 1. Fetch all published award recipients, newest year first then title.
-		$recipients = get_posts( [
+		$layout       = ( $attributes['layout'] ?? 'grid' ) === 'stack' ? 'stack' : 'grid';
+		$year_f       = (int) ( $attributes['year'] ?? 0 );
+		$show_filters = ! empty( $attributes['showFilters'] );
+
+		// Within a year, menu_order (page-attributes) sets winner order; ties fall back to title.
+		$query = [
 			'post_type'      => 'award-recipient',
 			'post_status'    => 'publish',
 			'posts_per_page' => -1,
 			'meta_key'       => 'year_awarded',
-			'orderby'        => 'meta_value_num',
-			'order'          => 'DESC',
+			'orderby'        => [ 'meta_value_num' => 'DESC', 'menu_order' => 'ASC', 'title' => 'ASC' ],
 			'no_found_rows'  => true,
-		] );
+		];
+		if ( $year_f ) {
+			$query['meta_query'] = [ [ 'key' => 'year_awarded', 'value' => $year_f, 'type' => 'NUMERIC' ] ];
+		}
+		$recipients = get_posts( $query );
 
 		if ( empty( $recipients ) ) {
 			return '';
+		}
+
+		if ( 'stack' === $layout ) {
+			return momentive_award_recipient_list_render_stack( $recipients, $attributes );
 		}
 
 		// 2. Collect unique filter options from the result set.
@@ -113,6 +192,7 @@ if ( ! function_exists( 'momentive_award_recipient_list_render' ) ) {
 		?>
 		<div<?php echo $id_attr; ?> class="<?php echo esc_attr( $block_class ); ?>">
 
+			<?php if ( $show_filters ) : ?>
 			<!-- Filter bar -->
 			<div class="arl-filters" role="group" aria-label="<?php esc_attr_e( 'Filter award recipients', 'momentive' ); ?>">
 
@@ -165,6 +245,7 @@ if ( ! function_exists( 'momentive_award_recipient_list_render' ) ) {
 				<?php endif; ?>
 
 			</div><!-- .arl-filters -->
+			<?php endif; ?>
 
 			<!-- Card grid -->
 			<div class="arl-grid">

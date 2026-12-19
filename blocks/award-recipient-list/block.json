@@ -3,10 +3,25 @@
   "apiVersion": 3,
   "name": "momentive/award-recipient-list",
   "title": "Award Recipient List",
-  "description": "Filterable grid of Award Recipient posts. Filter by award category and year; all filtering is client-side.",
+  "description": "Award Recipient posts as a filterable grid, or as a stacked list of winners for a single year.",
   "category": "momentive",
   "icon": "awards",
-  "keywords": [ "award", "recipient", "grid", "filter" ],
+  "keywords": [ "award", "recipient", "grid", "stack", "winners", "filter" ],
+  "attributes": {
+    "layout": {
+      "type": "string",
+      "enum": [ "grid", "stack" ],
+      "default": "grid"
+    },
+    "showFilters": {
+      "type": "boolean",
+      "default": false
+    },
+    "year": {
+      "type": "string",
+      "default": ""
+    }
+  },
   "supports": {
     "html": false,
     "anchor": true,

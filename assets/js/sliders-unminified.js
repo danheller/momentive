@@ -220,13 +220,6 @@ var n,t;n=this,t=function(){"use strict";var v="(prefers-reduced-motion: reduce)
 			},
 		};
 
-		if ( which.classList.contains( 'news-slider' ) ) {
-			options.arrows     = false;
-			options.pagination = true;
-			options.perPage    = 1;
-			options.interval   = 8000;
-		}
-
 		if ( which.classList.contains( 'resources-slider' ) ) {
 			options.arrows      = false;
 			options.pagination  = true;
@@ -251,6 +244,7 @@ var n,t;n=this,t=function(){"use strict";var v="(prefers-reduced-motion: reduce)
 
 		if ( which.classList.contains( 'single-slide' ) ) {
 			options.type       = 'fade';
+			options.drag       = false;
 			options.perPage    = 1;
 			options.perMove    = 1;
 			options.autoWidth  = false;
@@ -258,10 +252,16 @@ var n,t;n=this,t=function(){"use strict";var v="(prefers-reduced-motion: reduce)
 			options.rewind     = false;
 			options.padding    = 0;
 			options.speed      = 1200;
-			options.drag       = false;
 			options.breakpoints = {};   // ← clear breakpoints so slide-mode overrides don't interfere
 			// single-slide blocks autoplay on enter
 			// which.classList.add( 'autoplay-on-enter' );
+			if( window.innerWidth < 640 ) {
+				options.type = 'slide';
+				options.drag = true;
+				// Lets the CSS move the card styling from .splide__list (which
+				// translates while dragging) to the stationary .splide__track.
+				which.classList.add( 'is-draggable' );
+			}
 		}
 
 		if ( which.classList.contains( 'has-pagination' ) ) {
@@ -372,8 +372,7 @@ var n,t;n=this,t=function(){"use strict";var v="(prefers-reduced-motion: reduce)
 		// positioned arrows and pagination buttons (anchored with bottom:) to
 		// jump. Both min- and max-height are set so the wrapper can't grow or
 		// shrink; overflow:hidden on the wrapper clips any temporary track growth.
-		if ( ( which.classList.contains( 'testimonials-slider' ) &&  ! which.classList.contains( 'single-slide' ) ) ||
-		     which.classList.contains( 'news-slider' ) ) {
+		if ( which.classList.contains( 'testimonials-slider' ) &&  ! which.classList.contains( 'single-slide' ) ) {
 			const lockHeight = () => {
 				const root = sp.root;
 				root.style.minHeight = '';
@@ -429,7 +428,7 @@ var n,t;n=this,t=function(){"use strict";var v="(prefers-reduced-motion: reduce)
 		const existingTrack = el.querySelector( '.wp-block-query' );
 	
 		if ( existingTrack ) {
-			// Query loop structure — same approach as news-slider
+			// Query loop structure
 			el.classList.add( 'splide', 'slider' );
 			existingTrack.classList.add( 'splide__track', 'alignfull' );
 	
@@ -446,31 +445,15 @@ var n,t;n=this,t=function(){"use strict";var v="(prefers-reduced-motion: reduce)
 		}
 	} );
 
-	document.querySelectorAll( '.news-slider' ).forEach( el => {
-		el.classList.add( 'splide', 'slider' );
-		el.id = 'splide-number-' + splidenumber;
-
-		const track = el.querySelector( '.wp-block-query' );
-		if ( track ) track.classList.add( 'splide__track', 'alignfull' );
-
-		const list = el.querySelector( '.wp-block-post-template' );
-		if ( list ) {
-			list.classList.add( 'splide__list' );
-			list.querySelectorAll( 'li' ).forEach( li => li.classList.add( 'splide__slide' ) );
-		}
-
-		setupslider( el, splidenumber++ );
-	} );
-
 	document.querySelectorAll( '.resources-slider' ).forEach( el => {
 		el.classList.add( 'splide', 'slider' );
 		el.id = 'splide-number-' + splidenumber;
 
 		// Shared by momentive/solution-resources and momentive/latest-resources.
-		const track = el.querySelector( '.solution-resources__track, .latest-resources__track' );
+		const track = el.querySelector( '.solution-resources__track, .latest-resources__track, .upcoming-events__track' );
 		if ( track ) track.classList.add( 'splide__track' );
 
-		const list = el.querySelector( '.solution-resources__grid, .latest-resources__grid' );
+		const list = el.querySelector( '.solution-resources__grid, .latest-resources__grid, .upcoming-events__grid' );
 		if ( list ) {
 			list.classList.add( 'splide__list' );
 			list.querySelectorAll( 'li' ).forEach( li => li.classList.add( 'splide__slide' ) );

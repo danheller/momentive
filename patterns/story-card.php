@@ -28,11 +28,22 @@ $heading_level = isset( $card_heading_level ) ? (int) $card_heading_level : 3;
 $top_label     = isset( $card_top_label ) ? (string) $card_top_label : null;
 $permalink     = get_permalink();
 $title         = get_the_title();
+
+// Opt-in (get_template_part() $args): also emit the top label inside the
+// lower label, hidden by default. A layout that drops the image (e.g. the
+// compact cards in featured-resources' lead layout) can show it
+// there in CSS so the type label and the category chips share one row.
+$inline_label  = ! empty( $args['inline_label'] );
 ?>
 <div class="story-card">
 
     <?php // ── Top label ──────────────────────────────────────────────────── ?>
 
+    <?php
+    // Captured (not echoed directly) so the same markup can be reused inside
+    // the lower label below when $inline_label is set.
+    ob_start();
+    ?>
     <?php if ( null !== $top_label ) : ?>
         <?php if ( '' !== $top_label ) : ?>
         <p class="top-label wp-block-paragraph"><?php echo esc_html( $top_label ); ?></p>
@@ -75,21 +86,23 @@ $title         = get_the_title();
         <p class="top-label wp-block-paragraph"><?php echo esc_html( $type_label ); ?></p>
         <?php endif; ?>
     <?php endif; ?>
+    <?php
+    $top_label_html = trim( ob_get_clean() );
+    echo $top_label_html;
+    ?>
 
     <?php // ── Featured image ─────────────────────────────────────────────── ?>
 
-    <figure style="aspect-ratio:16/9;">
+    <figure>
         <a href="<?php echo esc_url( $permalink ); ?>" tabindex="-1" aria-hidden="true">
             <?php if ( has_post_thumbnail() ) :
                 the_post_thumbnail( 'large', [
-                    'style' => 'width:100%;height:100%;object-fit:cover;',
                     'alt'   => '',  // decorative — title link below is the accessible label
                 ] );
             else : ?>
                 <img src="<?php echo esc_url( get_template_directory_uri() . '/assets/images/default-card-image.webp' ); ?>"
                      alt=""
-                     loading="lazy"
-                     style="width:100%;height:100%;object-fit:cover;">
+                     loading="lazy">
             <?php endif; ?>
         </a>
     </figure>
@@ -98,35 +111,48 @@ $title         = get_the_title();
 
     <div class="story-content">
 		<?php // Lower label: categories, linked — blog posts only 
-			if ( $is_blog ) :
+/*			if ( $is_blog ) :*/
 			$cats = get_the_category();
 			if ( ! empty( $cats ) ) :
 				$cat_links = array_map( 'momentive_term_link_with_color', $cats );
 			?>
 			<div class="taxonomy-category lower-label wp-block-post-terms">
+				<?php
+				// Duplicate of the top label (see $inline_label above). Hidden
+				// by default (momentive.scss); display:none also keeps it out
+				// of the accessibility tree, so it's never read twice.
+				if ( $inline_label && '' !== $top_label_html ) {
+					echo preg_replace( '/class="top-label\b/', 'class="top-label top-label--inline', $top_label_html, 1 );
+					echo '<span class="wp-block-post-terms__separator"> </span>';
+				}
+				?>
 				<?php echo implode(
 					'<span class="wp-block-post-terms__separator"> </span>',
 					$cat_links
 				); ?>
 			</div>
-			<?php endif; ?>
+			<?php /*endif;*/ ?>
 		<?php endif; ?>
 
         <<?php echo 'h' . $heading_level; ?> class="wp-block-post-title">
             <a href="<?php echo esc_url( $permalink ); ?>"><?php echo esc_html( $title ); ?></a>
         </<?php echo 'h' . $heading_level; ?>>
 
+		<?php
+		// Schedule: date / time / timezone for time-sensitive post types,
+		// above the excerpt. webinar-schedule.php renders nothing for on-demand posts.
+		if ( in_array( $post_type, [ 'webinar', 'product-overview' ], true ) ) :
+			// The "Next Live Demo" eyebrow belongs on the singular view only,
+			// so suppress it on cards (the REST/JS cards never include it).
+			add_filter( 'momentive_overview_schedule_eyebrow', '__return_empty_string' );
+			get_template_part( 'blocks/webinar-schedule/webinar-schedule' );
+			remove_filter( 'momentive_overview_schedule_eyebrow', '__return_empty_string' );
+		endif;
+		?>
+
         <div class="wp-block-post-excerpt">
             <p><?php echo wp_trim_words( get_the_excerpt(), 20, '…' ); ?></p>
         </div>
-
-		<?php
-		// Schedule: date / time / timezone for time-sensitive post types.
-		// webinar-schedule.php renders nothing for on-demand posts.
-		if ( in_array( $post_type, [ 'webinar', 'product-overview' ], true ) ) :
-			get_template_part( 'blocks/webinar-schedule/webinar-schedule' );
-		endif;
-		?>
 
         <div class="meta">
         	<?php
@@ -143,15 +169,9 @@ $title         = get_the_title();
 					. '</a>';
 			}
 
-			// Date: suppress for webinars/product-overviews (schedule block handles it)
-			// and for events (no publish date is meaningful as a "post date" for events).
-			if ( ! in_array( $post_type, [ 'webinar', 'product-overview', 'event' ], true ) ) : ?>
-				<div class="wp-block-post-date">
-					<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>">
-						<?php echo esc_html( get_the_date( 'F j, Y' ) ); ?>
-					</time>
-				</div>
-			<?php endif; ?>
+			// Type-specific date: event start, on-demand air date, otherwise last updated.
+			echo momentive_resource_card_date_html( get_the_ID() );
+			?>
         </div>
 
     </div>

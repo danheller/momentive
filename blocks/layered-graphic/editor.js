@@ -40,11 +40,14 @@
 			var set = props.setAttributes;
 
 			var insetPct = a.inset === 'none' ? 0 : 16;
+			var plain = !! a.plain && ! a.mediaUrl;
+			if ( plain ) { insetPct = 0; }
 			var ratio = a.mediaWidth && a.mediaHeight ? a.mediaWidth / a.mediaHeight : 1.2;
+			if ( plain ) { ratio = a.aspect || 1.2; }
 			ratio = ratio / ( 1 - insetPct / 100 );
 
 			var blockProps = useBlockProps( {
-				className: 'layered-graphic layered-graphic--editor' + ( a.inset !== 'none' ? ' has-inset-' + a.inset : '' ) + ( a.photoParallax === false ? ' no-photo-drift' : '' ),
+				className: 'layered-graphic layered-graphic--editor' + ( a.inset !== 'none' && ! plain ? ' has-inset-' + a.inset : '' ) + ( plain ? ' is-plain' : '' ) + ( a.photoParallax === false ? ' no-photo-drift' : '' ),
 				style: { '--lg-inset': insetPct + '%', '--lg-aspect': ratio.toFixed( 4 ) },
 				'data-parallax': '0',
 			} );
@@ -85,7 +88,21 @@
 							},
 						} )
 					),
-					el( TextControl, {
+					! a.mediaUrl && el( ToggleControl, {
+						label: __( 'No photo (coloured frame only)', 'momentive' ),
+						checked: !! a.plain,
+						onChange: function ( v ) { set( { plain: v } ); },
+						help: __( 'For dashboard-style graphics built entirely from overlays. Set the frame colour in the Color panel.', 'momentive' ),
+					} ),
+					plain && el( RangeControl, {
+						label: __( 'Aspect ratio (width ÷ height)', 'momentive' ),
+						value: a.aspect || 1.2,
+						min: 0.5,
+						max: 3,
+						step: 0.05,
+						onChange: function ( v ) { set( { aspect: v || 1.2 } ); },
+					} ),
+					a.mediaUrl && el( TextControl, {
 						label: __( 'Alt text', 'momentive' ),
 						value: a.mediaAlt,
 						onChange: function ( v ) { set( { mediaAlt: v } ); },
@@ -125,7 +142,7 @@
 				? el( 'figure', { className: 'lg-photo' }, el( 'img', { src: a.mediaUrl, alt: a.mediaAlt } ) )
 				: null;
 
-			if ( ! a.mediaUrl ) {
+			if ( ! a.mediaUrl && ! plain ) {
 				return el(
 					'div',
 					blockProps,
@@ -138,7 +155,7 @@
 								onSelect: onSelect,
 								accept: 'image/*',
 								allowedTypes: [ 'image' ],
-							} )
+							}, el( Button, { variant: 'tertiary', onClick: function () { set( { plain: true } ); } }, __( 'Start without a photo', 'momentive' ) ) )
 						)
 					)
 				);
@@ -214,7 +231,7 @@
 			] ),
 			range( __( 'Horizontal offset (%)', 'momentive' ), 'offsetX', -40, 60, 1, __( 'Negative values hang the overlay outside the graphic.', 'momentive' ) ),
 			range( __( 'Vertical offset (%)', 'momentive' ), 'offsetY', -40, 60, 1 ),
-			opts.widthControl ? range( __( 'Width (% of graphic)', 'momentive' ), 'width', 0, 100, 1, __( '0 sizes the overlay to its content (good for pills).', 'momentive' ) ) : null,
+			opts.widthControl ? range( __( 'Width (% of graphic)', 'momentive' ), 'width', 0, 100, 0.5, __( '0 sizes the overlay to its content (good for pills).', 'momentive' ) ) : null,
 		];
 
 		return [
@@ -383,8 +400,8 @@
 					label: __( 'Look', 'momentive' ),
 					value: a.look,
 					options: [
-						{ label: __( 'Large, accent colour, plain icon (e.g. “Donate”)', 'momentive' ), value: 'accent' },
-						{ label: __( 'Dark text, icon on a tinted tile (e.g. “Automated Reporting”)', 'momentive' ), value: 'chip' },
+						{ label: __( 'Large, accent color, plain icon', 'momentive' ), value: 'accent' },
+						{ label: __( 'Dark text, icon on a tinted tile', 'momentive' ), value: 'chip' },
 					],
 					onChange: function ( v ) { set( { look: v } ); },
 				} )
@@ -427,13 +444,31 @@
 							options: [
 								{ label: __( 'Progress bar', 'momentive' ), value: 'bar' },
 								{ label: __( 'Gauge', 'momentive' ), value: 'gauge' },
+								{ label: __( 'Donut', 'momentive' ), value: 'donut' },
 								{ label: __( 'Bar chart', 'momentive' ), value: 'bars' },
 							],
 							onChange: function ( v ) { set( { variant: v } ); },
 						} ),
+						a.variant === 'donut'
+							? el( TextControl, {
+								label: __( 'Segments (%, comma-separated)', 'momentive' ),
+								help: __( 'e.g. 50, 17, 17, 16 draws four shades, darkest first, clockwise from the top, with no label. Leave empty for a single ring filled to the value below.', 'momentive' ),
+								value: a.segments,
+								onChange: function ( v ) { set( { segments: v } ); },
+							} )
+							: null,
+						a.variant === 'bars'
+							? el( RangeControl, {
+								label: __( 'Dashed reference line (% of height, 0 = none)', 'momentive' ),
+								value: a.line || 0,
+								min: 0,
+								max: 100,
+								onChange: function ( v ) { set( { line: v === undefined ? 0 : v } ); },
+							} )
+							: null,
 						a.variant === 'bars'
 							? el( TextControl, {
-								label: __( 'Bar heights (0–100, comma-separated)', 'momentive' ),
+								label: __( 'Bar heights (0–100, comma-separated; use 70/40 for a two-tone stacked bar)', 'momentive' ),
 								value: a.values,
 								onChange: function ( v ) { set( { values: v } ); },
 							} )

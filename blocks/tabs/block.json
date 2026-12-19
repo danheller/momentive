@@ -7,6 +7,16 @@
 	"icon": "table-row-after",
 	"description": "Tabbed content container. Add Tab Panel blocks inside, each with a label and optional icon.",
 	"keywords": [ "tabs", "tabbed", "panels", "navigation" ],
+	"attributes": {
+		"navHeading": {
+			"type": "string",
+			"default": ""
+		},
+		"contentHeading": {
+			"type": "string",
+			"default": ""
+		}
+	},
 	"supports": {
 		"anchor": true,
 		"html": false,

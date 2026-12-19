@@ -25,9 +25,9 @@ add_action( 'init', function (): void {
 	// Shared stylesheet: parent, overlay, meter and the paragraph block styles.
 	wp_register_style(
 		'momentive-layered-graphic',
-		$uri . '/layered-graphic.css',
+		get_stylesheet_directory_uri() . '/assets/css/layered-graphic.css',
 		[],
-		filemtime( $dir . '/layered-graphic.css' )
+		filemtime( get_template_directory() . '/assets/css/layered-graphic.css')
 	);
 
 	wp_register_style(
@@ -41,7 +41,7 @@ add_action( 'init', function (): void {
 	wp_register_script(
 		'momentive-layered-graphic',
 		$uri . '/layered-graphic.js',
-		[],
+		[ 'site-utils' ], // SiteUtils.createCountUp (shared count-up)
 		filemtime( $dir . '/layered-graphic.js' ),
 		true
 	);

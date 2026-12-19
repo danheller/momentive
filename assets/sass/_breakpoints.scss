@@ -69,46 +69,53 @@ $xxlarge-top:    $screen-xxlarge;
 ==============================================================*/
 
 // Usage: @media #{$medium-up} { … }
-// Three variants per size: -below (max-width), -range (min+max), -up (min-width).
+// Three variants per size: -below (width < X), -range (min+max), -up (min-width).
+//
+// -below uses the range-syntax `(width < X)` (exclusive) rather than
+// `(max-width: X)` (inclusive). -up is `min-width: X` (inclusive), so with an
+// inclusive -below, BOTH matched at exactly X px and the two rule sets fought
+// (e.g. at 1120px the desktop nav and the mobile drawer styles both applied,
+// stacking the menu). Exclusive -below makes the pair mutually exclusive.
+// All -below and -range variables use the exclusive form.
 
 $screen: "only screen" !default;
 
 $landscape: "#{$screen} and (orientation: landscape)" !default;
 $portrait:  "#{$screen} and (orientation: portrait)"  !default;
 
-$xxsmall-below: "#{$screen} and (max-width: #{$xxsmall-top})" !default;
-$xxsmall-range: "#{$screen} and (min-width: #{$xxsmall-base}) and (max-width: #{$xxsmall-top})" !default;
+$xxsmall-below: "#{$screen} and (width < #{$xxsmall-top})" !default;
+$xxsmall-range: "#{$screen} and (min-width: #{$xxsmall-base}) and (width < #{$xxsmall-top})" !default;
 $xxsmall-up:    "#{$screen} and (min-width: #{$xxsmall-top})" !default;
 
-$xsmall-below:  "#{$screen} and (max-width: #{$xsmall-top})" !default;
-$xsmall-range:  "#{$screen} and (min-width: #{$xsmall-base}) and (max-width: #{$xsmall-top})" !default;
+$xsmall-below:  "#{$screen} and (width < #{$xsmall-top})" !default;
+$xsmall-range:  "#{$screen} and (min-width: #{$xsmall-base}) and (width < #{$xsmall-top})" !default;
 $xsmall-up:     "#{$screen} and (min-width: #{$xsmall-top})" !default;
 
-$small-below:   "#{$screen} and (max-width: #{$small-top})" !default;
-$small-range:   "#{$screen} and (min-width: #{$small-base}) and (max-width: #{$small-top})" !default;
+$small-below:   "#{$screen} and (width < #{$small-top})" !default;
+$small-range:   "#{$screen} and (min-width: #{$small-base}) and (width < #{$small-top})" !default;
 $small-up:      "#{$screen} and (min-width: #{$small-top})" !default;
 
-$medium-below:  "#{$screen} and (max-width: #{$medium-top})" !default;
-$medium-range:  "#{$screen} and (min-width: #{$medium-base}) and (max-width: #{$medium-top})" !default;
+$medium-below:  "#{$screen} and (width < #{$medium-top})" !default;
+$medium-range:  "#{$screen} and (min-width: #{$medium-base}) and (width < #{$medium-top})" !default;
 $medium-up:     "#{$screen} and (min-width: #{$medium-top})" !default;
 
-$mediumish-below: "#{$screen} and (max-width: #{$mediumish-top})" !default;
-$mediumish-range: "#{$screen} and (min-width: #{$mediumish-base}) and (max-width: #{$mediumish-top})" !default;
+$mediumish-below: "#{$screen} and (width < #{$mediumish-top})" !default;
+$mediumish-range: "#{$screen} and (min-width: #{$mediumish-base}) and (width < #{$mediumish-top})" !default;
 $mediumish-up:    "#{$screen} and (min-width: #{$mediumish-top})" !default;
 
-$large-below:   "#{$screen} and (max-width: #{$large-top})" !default;
-$large-range:   "#{$screen} and (min-width: #{$large-base}) and (max-width: #{$large-top})" !default;
+$large-below:   "#{$screen} and (width < #{$large-top})" !default;
+$large-range:   "#{$screen} and (min-width: #{$large-base}) and (width < #{$large-top})" !default;
 $large-up:      "#{$screen} and (min-width: #{$large-top})" !default;
 
-$largish-below: "#{$screen} and (max-width: #{$largish-top})" !default;
-$largish-range: "#{$screen} and (min-width: #{$largish-base}) and (max-width: #{$largish-top})" !default;
+$largish-below: "#{$screen} and (width < #{$largish-top})" !default;
+$largish-range: "#{$screen} and (min-width: #{$largish-base}) and (width < #{$largish-top})" !default;
 $largish-up:    "#{$screen} and (min-width: #{$largish-top})" !default;
 
-$xlarge-below:  "#{$screen} and (max-width: #{$xlarge-top})" !default;
-$xlarge-range:  "#{$screen} and (min-width: #{$xlarge-base}) and (max-width: #{$xlarge-top})" !default;
+$xlarge-below:  "#{$screen} and (width < #{$xlarge-top})" !default;
+$xlarge-range:  "#{$screen} and (min-width: #{$xlarge-base}) and (width < #{$xlarge-top})" !default;
 $xlarge-up:     "#{$screen} and (min-width: #{$xlarge-top})" !default;
 
-$xxlarge-below: "#{$screen} and (max-width: #{$xxlarge-top})" !default;
-$xxlarge-range: "#{$screen} and (min-width: #{$xxlarge-base}) and (max-width: #{$xxlarge-top})" !default;
+$xxlarge-below: "#{$screen} and (width < #{$xxlarge-top})" !default;
+$xxlarge-range: "#{$screen} and (min-width: #{$xxlarge-base}) and (width < #{$xxlarge-top})" !default;
 $xxlarge-up:    "#{$screen} and (min-width: #{$xxlarge-top})" !default;
 

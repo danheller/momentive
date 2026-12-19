@@ -71,7 +71,7 @@
  * @return string[] Registered post type slugs.
  */
 function momentive_get_resource_post_types(): array {
-	$types = [ 'post', 'case-study', 'webinar', 'whitepaper', 'infographic', 'guide', 'video', 'event', 'interactive-tool', 'toolkit' ];
+	$types = [ 'post', 'case-study', 'webinar', 'whitepaper', 'infographic', 'guide', 'video', 'event', 'interactive-tool', 'toolkit', 'podcast-episode' ];
 
 	// Only ever return types that actually exist — a filter adding a
 	// not-yet-built slug shouldn't be able to break the query below.
@@ -337,7 +337,7 @@ function momentive_resource_visibility_meta_query(): array {
 /**
  * Newest resources across all resource post types, honoring the Archive
  * Visibility toggles. Solution-agnostic (unlike
- * momentive_query_resources_for_solution()) — used by momentive/latest-resources.
+ * momentive_query_resources_for_solution()) — used by momentive/featured-resources to top up empty slots.
  *
  * @param array $args {
  *     @type int      $count      Max posts. Default 3.

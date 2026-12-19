@@ -1,0 +1,55 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"color": {
+			"palette": [
+				{ "color": "#ffffff",            "name": "White",              "slug": "base" },
+				{ "color": "#000000",            "name": "Black",              "slug": "contrast" },
+				{ "color": "rgb(245, 245, 247)", "name": "Neutral",            "slug": "neutral" },
+				{ "color": "#00A5B5",            "name": "Accent Color",       "slug": "primary" },
+				{ "color": "#C7EBEF",            "name": "Light Accent",       "slug": "light-accent" },
+				{ "color": "#E0F4F6",            "name": "Extra Light Accent", "slug": "extralight-accent" },
+				{ "color": "#F0FAFB",            "name": "Super Light Accent", "slug": "superlight-accent" },
+				{ "color": "#F0A800",            "name": "Amber",              "slug": "secondary" },
+				{ "color": "#2A2F38",            "name": "Dark Slate",         "slug": "dark" },
+				{ "color": "#6CCAD5",            "name": "Brand Teal",         "slug": "brand" },
+				{ "color": "#DAF3F5",            "name": "Light Teal",         "slug": "aqua" },
+				{ "color": "#7B61FF",            "name": "Purple",             "slug": "purple" },
+				{ "color": "#D73F5D",            "name": "Rose",               "slug": "rose" }
+			],
+			"gradients": [
+				{
+					"gradient": "linear-gradient(rgb(255, 255, 255), rgb(240, 250, 251))",
+					"name": "White to Super Light Accent",
+					"slug": "white-to-superlight"
+				},
+				{
+					"gradient": "linear-gradient(rgb(224, 244, 246), rgb(255, 255, 255))",
+					"name": "Light Accent to White",
+					"slug": "vertical"
+				},
+				{
+					"gradient": "linear-gradient(rgb(255, 255, 255), rgb(240, 250, 251), rgb(255, 255, 255))",
+					"name": "White to Super Light Accent to White",
+					"slug": "white-light-white"
+				},
+				{
+					"gradient": "linear-gradient(90deg, rgb(224, 244, 246) 0%, rgb(240, 250, 251) 100%)",
+					"name": "Horizontal Light Accent to Super Light Accent",
+					"slug": "light-to-superlight-horizontal"
+				},
+				{
+					"gradient": "linear-gradient(180deg, rgb(42, 47, 56) 30%, rgb(27, 31, 38) 100%)",
+					"name": "Dark Slate",
+					"slug": "dark-navy"
+				},
+				{
+					"gradient": "linear-gradient(180deg, rgb(42, 47, 56), rgb(0, 96, 108))",
+					"name": "Dark Slate to Deep Teal",
+					"slug": "navy-purple"
+				}
+			]
+		}
+	}
+}

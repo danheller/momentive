@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find your association management fit (prototype)</title>
+<style>
+:root{
+  --blue:#0078FF; --blue-dark:#0066DB; --navy:#141D3C; --ink:#000; --mute:#585858;
+  --line:#DCDFE4; --tint:#EFF9FD; --tint2:#E0F3FB; --orange:#F26522; --orange-dark:#D9540F;
+  --soft:#F5F5F7; --bg:#fff; --warn:#8A3A10;
+  /* left-hand stage: swap this one line for the light option, e.g. rgb(239,249,253) (then flip --on-stage tokens) */
+  --stage-bg:linear-gradient(rgb(20,29,60) 30%, rgb(19,40,112) 100%);
+  --on-stage:#fff; --on-stage-mute:rgba(255,255,255,.72); --on-stage-line:rgba(255,255,255,.28);
+  --on-stage-fill:rgba(255,255,255,.07); --on-stage-link:#9CCBFF;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stage :focus-visible{outline-color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* placeholder site chrome */
+.site{border-bottom:1px solid var(--line);background:#fff;position:relative;z-index:2}
+.site .in{padding:0 clamp(20px,3.5vw,64px);height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.wordmark{font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--navy)}
+.site nav{display:flex;gap:28px;color:var(--mute);font-size:15px}
+.pill{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--navy);background:var(--tint2);border-radius:999px;padding:3px 10px}
+
+/* split layout: dark stage left, results right, edge to edge */
+.split{display:grid;grid-template-columns:clamp(400px,36vw,620px) minmax(0,1fr);min-height:calc(100vh - 68px)}
+.stage{background:var(--stage-bg);color:var(--on-stage);padding:0 clamp(24px,3.4vw,64px)}
+.stage-inner{position:sticky;top:0;padding:clamp(28px,5vh,56px) 8px 48px;display:flex;flex-direction:column;gap:20px;max-height:100vh;overflow:auto}
+.eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--on-stage-link)}
+.results{padding:clamp(28px,5vh,56px) clamp(24px,3.6vw,72px) 72px}
+.summary{margin:0 0 20px;font-size:13px;line-height:1.5;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-dark)}
+
+/* answer chips */
+.said{display:flex;flex-wrap:wrap;gap:8px}
+.said:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--on-stage-line);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;font-weight:600}
+.chip button{border:0;background:transparent;width:22px;height:22px;border-radius:50%;line-height:1;font-size:16px;color:#fff;padding:0}
+.chip button:hover{background:rgba(255,255,255,.2)}
+
+/* progress */
+.prog{display:flex;gap:6px}
+.prog i{flex:1;height:4px;border-radius:3px;background:rgba(255,255,255,.22);max-width:64px}
+.prog i.on{background:#5BA8FF}
+
+.qcard h2{margin:0;font-size:clamp(26px,2.4vw,36px);line-height:1.18;letter-spacing:-.015em;font-weight:700;color:#fff}
+.qcard .why-asked{margin:10px 0 0;font-size:14px;color:var(--on-stage-mute)}
+.opts{display:grid;gap:10px;margin-top:22px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--on-stage-line);background:var(--on-stage-fill);color:#fff;border-radius:14px;padding:12px 14px;min-height:54px;transition:border-color .15s,background .15s,transform .15s}
+.opt:hover{border-color:#8CC4FF;background:rgba(255,255,255,.12)}
+.opt[aria-pressed="true"]{border-color:#fff;background:var(--blue)}
+.opt svg{flex:none;width:24px;height:24px;stroke:#8CC4FF;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.opt[aria-pressed="true"] svg{stroke:#fff}
+.opt .l{font-weight:600;font-size:15px;line-height:1.3}
+.opt .h{display:block;font-weight:400;font-size:13px;color:var(--on-stage-mute)}
+.opt[aria-pressed="true"] .h{color:#fff}
+.box{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.6);display:grid;place-items:center}
+.opt[aria-pressed="true"] .box{background:#fff;border-color:#fff}
+.opt[aria-pressed="true"] .box::after{content:"";width:9px;height:5px;border-left:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:rotate(-45deg) translate(1px,-1px)}
+
+.ta-wrap{margin-top:22px}
+textarea{width:100%;min-height:84px;resize:vertical;border:1.5px solid var(--on-stage-line);border-radius:14px;padding:12px 14px;font-size:15px;background:rgba(255,255,255,.08);color:#fff}
+textarea::placeholder{color:rgba(255,255,255,.55)}
+.ta-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.heard{margin-top:12px;font-size:14px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.12);color:#DCEBFF}
+.heard.none{background:rgba(242,101,34,.22);color:#FFD9C4}
+
+.linkbtn{border:0;background:none;padding:0;color:var(--on-stage-link);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:48px;border:2px solid transparent;font-weight:700;font-size:16px}
+.btn.primary{background:var(--orange);color:#fff}
+.btn.primary:hover{background:var(--orange-dark)}
+.btn.primary[disabled]{background:rgba(255,255,255,.14);color:rgba(255,255,255,.45);cursor:not-allowed}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.7);color:#fff;min-height:40px;padding:0 18px;font-size:15px}
+.btn.ghost:hover{background:rgba(255,255,255,.12)}
+.qfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.qfoot .r{display:flex;gap:16px;align-items:center}
+
+/* shortlist + form */
+.pick{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.16)}
+.pick:first-of-type{border-top:0;margin-top:8px}
+.pick strong{display:block;font-size:17px}
+.pick .why{font-size:14px;color:var(--on-stage-mute)}
+.cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.form{display:grid;gap:10px;margin-top:18px}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{font-size:13px;font-weight:600;display:block;margin-bottom:3px;color:var(--on-stage-mute)}
+.form input{width:100%;border:1.5px solid transparent;border-radius:10px;padding:9px 11px;font-size:15px;min-height:44px;background:#fff;color:#000}
+.thanks{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.12);margin-top:16px}
+
+/* logo tiles (theme icons: knock-out marks, tinted by currentColor) */
+.logo{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden;display:block}
+.logo svg{display:block;width:100%;height:100%}
+.logo.sm{width:44px;height:44px;border-radius:10px}
+.stage .logo {border: 1px solid rgba(255,255,255,.25)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px}
+.card{position:relative;border:1.5px solid var(--line);border-radius:20px;padding:20px;background:#fff;display:flex;flex-direction:column;gap:12px;transition:background .25s,border-color .25s,box-shadow .25s}
+.card.s-strong{border-color:var(--blue);background:var(--tint);box-shadow:0 8px 24px rgba(0,120,255,.14)}
+.card.s-strong.top{border-width:2.5px}
+.card.s-unlikely{background:var(--soft);border-color:#E6E6EA}
+.card.s-unlikely .name,.card.s-unlikely .tag{opacity:.6}
+.card.s-unlikely .logo{filter:grayscale(1);opacity:.55}
+.ribbon{position:absolute;top:-11px;left:18px;background:var(--blue);color:#fff;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 10px;border-radius:999px}
+.c-head{display:flex;gap:14px;align-items:center;padding-right:28px}
+.name{font-weight:700;font-size:19px;line-height:1.2}
+.tag{font-size:14px;color:var(--mute);line-height:1.35;margin-top:2px}
+.go{position:absolute;top:16px;right:16px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--mute);opacity:.55}
+.go:hover,.go:focus-visible{opacity:1;background:rgba(0,0,0,.06);color:var(--blue-dark)}
+.go svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fitrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pips{display:flex;gap:4px}
+.pips span{width:22px;height:7px;border-radius:4px;background:#DCDFE4}
+.s-strong .pips span.on{background:var(--blue)}
+.s-possible .pips span.on{background:#6FA8E8}
+.s-unlikely .pips span.on{background:#B8BCC4}
+.badge{font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--mute)}
+.s-strong .badge{color:#0a56b3}
+.s-unlikely .badge{color:#7A7A80}
+.reasons{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;line-height:1.35}
+.reasons li{display:flex;gap:8px}
+.reasons li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;margin-top:7px;background:var(--blue)}
+.reasons li.neg::before{background:#9A9AA2}
+.reasons li.neg{color:#4a4a50}
+.c-foot{margin-top:auto}
+.whynot{border:0;background:none;padding:0;color:var(--blue-dark);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.addons{margin-top:22px;padding:14px 16px;border:1px dashed #B9C6D6;border-radius:14px;font-size:14px}
+.addons[hidden]{display:none}
+.addons b{margin-right:10px;color:var(--navy)}
+.addons a{display:inline-block;margin:2px 8px 2px 0;padding:3px 10px;border-radius:999px;background:var(--tint2);color:#0b3a73;font-weight:600;text-decoration:none;font-size:13px}
+.noneline{margin-top:18px;padding:12px 14px;border-radius:12px;background:#FEF0E9;color:var(--warn);font-size:14px}
+.noneline[hidden]{display:none}
+
+/* notes drawer */
+.notes{padding:24px clamp(20px,3.5vw,64px) 48px;border-top:1px solid var(--line)}
+.notes details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--soft);max-width:1100px}
+.notes summary{cursor:pointer;font-weight:700}
+.notes ul{margin:10px 0 0 18px;padding:0;font-size:14px}
+.notes pre{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;overflow:auto;max-height:280px}
+
+@media (max-width:980px){
+  .split{grid-template-columns:1fr;min-height:0}
+  .stage{padding:0 20px}
+  .stage-inner{position:static;max-height:none;padding:28px 0 32px}
+  .results{padding:28px 16px 48px}
+  .site nav{display:none}
+}
+@media (max-width:560px){
+  .opts.two{grid-template-columns:1fr}
+  .form .row{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg-wa" viewBox="0 0 36 36"><rect width="36" height="36" fill="white"/><path d="M36 36H0V0H36V36ZM14.7559 3.87109C13.8982 3.59051 13.0667 4.26826 13.2822 5.14453C13.7623 7.09552 15.1012 9.55121 18.1279 10.6504C17.7384 11.3642 17.3884 12.2378 17.1504 13.292C11.7251 11.8933 7.45874 14.0467 7.66992 20.9316L7.69824 21.4277C8.13907 26.5586 12.923 31.7627 18.5811 31.6182C24.4216 31.4687 28.9826 25.6763 28.8203 20.3906C28.2551 13.1732 24.2324 11.9877 19.0977 13.251C19.4539 11.9744 19.9995 11.0945 20.4727 10.5205C20.7643 10.1667 21.0322 9.92424 21.2188 9.77539C21.312 9.70101 21.3851 9.64975 21.4297 9.62012C21.4513 9.60576 21.4662 9.59632 21.4736 9.5918C21.4758 9.59046 21.4778 9.58929 21.4785 9.58887L21.4766 9.58984C21.4759 9.59025 21.4745 9.59128 21.4736 9.5918H21.4707C21.9235 9.33798 22.0854 8.76652 21.832 8.31348C21.5782 7.86055 21.0049 7.69851 20.5518 7.95215L20.9355 8.63867C20.5515 7.95262 20.5512 7.9519 20.5508 7.95215L20.5498 7.95312L20.5479 7.9541C20.5464 7.95494 20.5447 7.95603 20.543 7.95703C20.5394 7.95907 20.535 7.96113 20.5303 7.96387C20.5208 7.96939 20.5089 7.97695 20.4951 7.98535C20.4675 8.00216 20.431 8.02494 20.3877 8.05371C20.3007 8.11151 20.1841 8.19441 20.0459 8.30469C19.9456 8.38471 19.8349 8.48058 19.7148 8.59082C19.6615 7.04261 18.5497 5.11299 14.7559 3.87109ZM18.5664 15.3457C21.278 14.5325 23.2228 14.5007 24.4697 15.124C25.544 15.6611 26.6563 16.992 26.9395 20.4883C26.9918 22.5823 26.1068 24.8854 24.5322 26.6963C22.9568 28.5081 20.8256 29.6796 18.5332 29.7383C16.2392 29.7969 14.0335 28.735 12.3438 27.001C10.6448 25.2572 9.61445 22.9797 9.5498 20.874C9.45083 17.6475 10.45 16.1118 11.5703 15.415C12.794 14.6542 14.7937 14.4834 17.4531 15.335L18.0078 15.5137L18.5664 15.3457Z" fill="currentColor"/></symbol>
+<symbol id="lg-mc" viewBox="0 0 74 74"><rect width="74" height="74" fill="white"/>
+<path fill="currentColor" d="M74 74H0V0H74V74ZM32.6514 27.3076C29.8376 26.2732 27.0937 28.9896 28.0996 31.8135L37.3799 57.8457C38.4765 60.921 42.7987 60.9944 43.999 57.958L47.4336 49.2695C47.8634 48.1825 48.7417 47.3329 49.8428 46.9404L59.0273 43.667C62.1424 42.5562 62.1645 38.158 59.0605 37.0166L32.6514 27.3076ZM56.3701 40.3271L48.4873 43.1387C46.2898 43.922 44.5373 45.6166 43.6797 47.7861L40.7344 55.2354L32.2598 31.4639L56.3701 40.3271ZM22.7432 31.8945C22.3688 30.845 21.2138 30.2969 20.1641 30.6709L14.4443 32.71C13.3948 33.0842 12.8471 34.2385 13.2207 35.2881C13.595 36.338 14.7499 36.886 15.7998 36.5117L21.5195 34.4727C22.5691 34.0983 23.1171 32.9442 22.7432 31.8945ZM16.5713 21.1826C15.5645 20.705 14.3608 21.1342 13.8828 22.1406C13.4051 23.1476 13.8339 24.3513 14.8408 24.8291L20.3271 27.4326C21.3342 27.9104 22.5379 27.4807 23.0156 26.4736C23.493 25.4667 23.0645 24.2628 22.0576 23.7852L16.5713 21.1826ZM36.7949 13.9736C35.7881 13.496 34.5844 13.9251 34.1064 14.9316L31.5029 20.418C31.0252 21.425 31.4549 22.6287 32.4619 23.1064C33.4689 23.5841 34.6727 23.1554 35.1504 22.1484L37.7529 16.6621C38.2303 15.6553 37.8015 14.4514 36.7949 13.9736ZM26.2256 14.5352C25.8512 13.4857 24.6961 12.9375 23.6465 13.3115C22.5969 13.6859 22.0498 14.8409 22.4238 15.8906L24.4629 21.6104C24.8371 22.6601 25.9912 23.208 27.041 22.834C28.0907 22.4596 28.6389 21.3047 28.2646 20.2549L26.2256 14.5352Z"></path></symbol>
+<symbol id="lg-netforum" viewBox="0 0 42 42"><rect width="42" height="42" fill="white"/>
+<g><rect fill="currentColor" y="0.0488281" width="41.8995" height="41.9029" rx="12.4865"></rect><path d="M42 42.0488H0V0.0488281H42V42.0488ZM19.9648 12.9688C18.1963 12.9616 16.4962 13.6565 15.2354 14.9014V14.9023C14.613 15.5271 14.1191 16.2687 13.7822 17.085C13.6651 17.3688 13.5684 17.6601 13.4912 17.9561C12.3187 18.1384 11.2254 18.6894 10.376 19.542C9.32176 20.6002 8.72885 22.0358 8.72852 23.5322C8.72791 24.2737 8.87304 25.0081 9.15527 25.6934C9.43756 26.3787 9.85181 27.0017 10.374 27.5264C10.8962 28.051 11.5167 28.467 12.1992 28.751C12.8816 29.0348 13.6129 29.1806 14.3516 29.1807H19.9814V29.1758H26.5742C28.3236 29.1757 30.0013 28.478 31.2383 27.2363C32.4753 25.9946 33.1709 24.3107 33.1709 22.5547C33.147 20.8143 32.4406 19.1529 31.2061 17.9307C29.9715 16.7086 28.3071 16.0234 26.5732 16.0234C26.2451 16.0234 25.9194 16.0476 25.5986 16.0957C25.3365 15.6809 25.0293 15.2922 24.6777 14.9395C23.427 13.6846 21.7332 12.976 19.9648 12.9688Z" fill="currentColor"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M33.1708 22.5547C33.1708 24.3108 32.4758 25.9949 31.2387 27.2366C30.0016 28.4783 28.3238 29.1759 26.5743 29.1759H19.9766V22.5547C20.0004 20.8143 20.706 19.1533 21.9406 17.931C23.1752 16.7087 24.8396 16.0234 26.5737 16.0234C28.3078 16.0234 29.9721 16.7087 31.2067 17.931C32.4413 19.1533 33.1469 20.8143 33.1708 22.5547V22.5547Z" fill="white" fill-opacity="0.7"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M8.73047 23.5315C8.7308 22.0351 9.3232 20.6 10.3774 19.5418C11.4316 18.4836 12.8614 17.889 14.3522 17.8887V17.8887C15.091 17.8877 15.8227 18.0328 16.5055 18.3158C17.1884 18.5987 17.809 19.014 18.3318 19.5378C18.8547 20.0616 19.2697 20.6837 19.553 21.3685C19.8362 22.0534 19.9823 22.7875 19.9828 23.529V29.1807H14.3535C13.6146 29.1807 12.883 29.0345 12.2005 28.7506C11.518 28.4666 10.8979 28.0504 10.3756 27.5258C9.85343 27.0011 9.43935 26.3783 9.15706 25.693C8.87477 25.0076 8.72981 24.2731 8.73047 23.5315V23.5315Z" fill="white" fill-opacity="0.7"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M15.2367 14.901C16.4975 13.6561 18.1973 12.9617 19.9658 12.9688C21.7343 12.976 23.4285 13.6841 24.6793 14.9391C25.9301 16.1941 26.6363 17.8943 26.6441 19.6695C26.6519 21.4446 25.9607 23.151 24.721 24.4171L19.9788 29.1758L15.2367 24.4171C14.6143 23.7923 14.1205 23.0506 13.7837 22.2344C13.4468 21.4181 13.2734 20.5432 13.2734 19.6597C13.2734 18.7761 13.4468 17.9012 13.7837 17.0849C14.1205 16.2687 14.6143 15.527 15.2367 14.9022V14.901Z" fill="white" fill-opacity="0.7"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M25.6584 16.0879C24.0981 16.3073 22.6675 17.0799 21.6254 18.266C20.5832 19.4521 19.9984 20.9733 19.9766 22.5546V29.1758L24.7187 24.4172C25.791 23.3403 26.4678 21.9302 26.6385 20.4173C26.8091 18.9044 26.4636 17.3782 25.6584 16.0879V16.0879Z" fill="white" fill-opacity="0.7"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M19.9783 23.529C19.9773 22.0325 19.3842 20.5977 18.3295 19.54C17.2749 18.4823 15.8449 17.8883 14.354 17.8887V17.8887C14.0657 17.8885 13.7779 17.9108 13.4931 17.9552C13.1958 19.0914 13.2003 20.2859 13.5064 21.4197C13.8124 22.5535 14.4093 23.5869 15.2373 24.417L19.9795 29.1756V23.524L19.9783 23.529Z" fill="white" fill-opacity="0.5"></path></g></symbol>
+<symbol id="lg-cobalt" viewBox="0 0 46 46"><rect width="44" height="44" fill="#fff" id="rect1" x="1" y="1" /><path d="M46 46H0V0H46V46ZM10.9033 16.0713C9.09565 17.8881 8.08105 20.3473 8.08105 22.9102C8.08116 25.4728 9.0958 27.9314 10.9033 29.748L10.916 29.7207C12.7316 31.5306 15.1903 32.5468 17.7539 32.5469C20.3176 32.5469 22.7772 31.5307 24.5928 29.7207L30.1191 24.1914C30.3046 24.0059 30.4523 23.7853 30.5527 23.543C30.653 23.3007 30.7041 23.0405 30.7041 22.7783C30.704 22.5163 30.6529 22.2567 30.5527 22.0146C30.4523 21.7723 30.3046 21.5517 30.1191 21.3662C29.9336 21.1807 29.7131 21.034 29.4707 20.9336C29.2285 20.8333 28.9692 20.7813 28.707 20.7812C28.4447 20.7812 28.1847 20.8332 27.9424 20.9336C27.7 21.034 27.4794 21.1807 27.2939 21.3662L21.7676 26.8955C20.7032 27.9599 19.2592 28.5586 17.7539 28.5586C16.2487 28.5585 14.8056 27.9599 13.7412 26.8955C12.6769 25.8312 12.0782 24.388 12.0781 22.8828C12.0781 21.3775 12.6768 19.9335 13.7412 18.8691L17.9756 14.6523L18.6621 13.9629H13.0117L10.9033 16.0713ZM28.8682 13.0537C26.3043 13.0537 23.8445 14.0711 22.0293 15.8818L16.5029 21.4082C16.1283 21.7828 15.918 22.2915 15.918 22.8213C15.9181 23.351 16.1284 23.8589 16.5029 24.2334C16.8775 24.6079 17.3854 24.8183 17.915 24.8184C18.4448 24.8184 18.9535 24.608 19.3281 24.2334L24.8545 18.707C25.9189 17.6426 27.3629 17.0439 28.8682 17.0439C30.3733 17.044 31.8165 17.6427 32.8809 18.707C33.9452 19.7714 34.5439 21.2146 34.5439 22.7197C34.5439 24.225 33.9452 25.669 32.8809 26.7334L28.6465 30.9648L27.9717 31.6543H33.6104L35.7188 29.5459C37.526 27.7297 38.541 25.2712 38.541 22.709C38.5409 20.1469 37.5259 17.6892 35.7188 15.873L35.7061 15.8818C33.8909 14.0712 31.432 13.0538 28.8682 13.0537Z" fill="currentColor"/></symbol>
+<symbol id="lg-ym" viewBox="0 0 46 46"><rect width="46" height="46" fill="white"/><path d="M46 46H0V0H46V46ZM12.5967 28.7949C12.1679 29.7829 11.7167 30.1055 10.9863 30.1055C10.4495 30.1055 9.93464 29.9323 9.46191 29.6748L8.58105 31.6074C9.37554 32.0373 10.1701 32.2949 11.2656 32.2949C13.0904 32.2949 14.0993 31.436 15.002 29.1172L19.5107 17.458H16.8047L13.8633 25.874L10.6426 17.458H7.87207L12.5967 28.7949ZM34.3701 17.2217C32.6521 17.2218 31.4501 18.0154 30.5264 19.2178C29.9254 18.0154 28.7874 17.2218 27.1553 17.2217C25.417 17.2217 24.4286 18.1658 23.6982 19.1748V17.458H21.0996V28.7939H23.6982V22.418C23.6982 20.6573 24.6866 19.583 26.125 19.583C27.5635 19.583 28.4219 20.5713 28.4219 22.332V28.7939H31.0205V22.3965C31.0205 20.5717 31.9876 19.583 33.4473 19.583C34.9068 19.583 35.7441 20.5495 35.7441 22.3525V28.7949H38.3428V21.5596C38.3428 18.7892 36.8389 17.2217 34.3701 17.2217Z" fill="currentColor"/></symbol>
+<symbol id="lg-ts" viewBox="0 0 74 74"><rect width="74" height="74" fill="white"/>
+<path d="M74 74H0V0H74V74ZM36.998 8C33.9164 8 31.4092 10.5071 31.4092 13.5889C31.4093 17.0945 32.5954 20.3294 34.5889 22.9102C34.0521 23.3343 33.4845 23.7037 32.8975 24.0176C32.8184 24.0607 32.7392 24.1019 32.6602 24.1426C32.6004 24.1737 32.5403 24.2018 32.4805 24.2305C32.4301 24.2544 32.3824 24.2788 32.332 24.3027C32.3033 24.3171 32.2719 24.3318 32.2432 24.3438C32.1906 24.3676 32.1404 24.3916 32.0879 24.4131C32.0521 24.4298 32.0182 24.4437 31.9824 24.458C31.9178 24.4867 31.8551 24.5132 31.7881 24.5371C31.7666 24.5466 31.7451 24.5563 31.7236 24.5635C31.6613 24.5898 31.596 24.6167 31.5312 24.6406C31.5074 24.6501 31.4858 24.6575 31.4619 24.667C31.4069 24.6861 31.3519 24.708 31.2969 24.7295C30.4822 25.0242 29.6268 25.2305 28.7402 25.3359C28.7402 25.3359 28.7402 25.3333 28.7402 25.3311C28.3257 22.0959 26.8752 18.971 24.3975 16.4932C22.2192 14.3149 18.6733 14.3149 16.4951 16.4932C14.3169 18.6715 14.3169 22.2182 16.4951 24.3965C18.9727 26.8741 22.0973 28.3213 25.332 28.7383H25.3369C25.0805 30.8783 24.2489 32.8893 22.9189 34.5859H22.917C20.2571 32.5274 17.0074 31.4102 13.5879 31.4102C12.0952 31.4102 10.691 31.9926 9.63672 33.0469C8.5824 34.1036 8.00006 35.5081 8 37.001V37.0107C8.0024 38.4989 8.58474 39.8987 9.63672 40.9531C10.6934 42.0098 12.0952 42.5893 13.5879 42.5918C17.0961 42.5918 20.3289 41.4054 22.9121 39.4092H22.915C24.2473 41.1057 25.0785 43.1165 25.335 45.2588C25.335 45.2588 25.3295 45.2588 25.3271 45.2588C22.0923 45.6758 18.9679 47.1238 16.4902 49.6016C14.312 51.7799 14.312 55.3266 16.4902 57.5049C16.495 57.5096 16.5001 57.5142 16.5049 57.5166C18.6855 59.6828 22.2202 59.6784 24.3936 57.5049C26.8736 55.0247 28.3184 51.8996 28.7354 48.667C28.7354 48.667 28.7354 48.6645 28.7354 48.6621C30.8799 48.9185 32.89 49.7527 34.5889 51.085V51.0869C32.5952 53.6677 31.4069 56.903 31.4092 60.4111C31.4092 61.952 32.0376 63.35 33.0488 64.3613C34.06 65.3724 35.4574 66 36.998 66H37.0117C38.4997 65.9976 39.8968 65.4152 40.9512 64.3633C42.0055 63.3089 42.5879 61.9041 42.5879 60.4111C42.5878 56.9916 41.4714 53.7419 39.4131 51.082V51.0801C41.1096 49.7501 43.12 48.9186 45.2598 48.6621C45.1759 48.0103 45.1333 47.3509 45.1357 46.6943L45.1436 47.1865C45.159 47.6797 45.1969 48.1716 45.2598 48.6621V48.6689C45.6767 51.9017 47.1248 55.027 49.6025 57.5049C51.5579 59.4601 54.6154 59.6611 56.7959 58.1035C57.045 57.9287 57.2798 57.73 57.5049 57.5049C57.7014 57.3084 57.8814 57.0975 58.042 56.8818C59.6667 54.6963 59.4842 51.5829 57.5049 49.6035C55.0248 47.1234 51.9024 45.6787 48.6699 45.2617H48.668C48.7566 44.5045 48.9237 43.7636 49.1514 43.0566C49.1801 42.968 49.2095 42.8792 49.2383 42.793C49.2429 42.7859 49.2453 42.7766 49.25 42.7695C49.2692 42.7072 49.2905 42.6468 49.3145 42.5869C49.3384 42.5175 49.3672 42.4503 49.3936 42.3809C49.396 42.3713 49.4011 42.3615 49.4082 42.3496C49.4345 42.2755 49.4611 42.2061 49.4922 42.1367C49.5017 42.1129 49.511 42.0937 49.5205 42.0723C49.5541 41.9908 49.59 41.9135 49.626 41.832C49.6618 41.7507 49.7006 41.6696 49.7412 41.5859C49.7412 41.5787 49.7486 41.5712 49.751 41.5664C49.7725 41.5185 49.7988 41.4703 49.8203 41.4248C49.8658 41.3362 49.9115 41.2474 49.957 41.1611C50.2757 40.5503 50.6539 39.9703 51.0898 39.4121H51.0928C53.6736 41.4082 56.9088 42.5942 60.4121 42.5918C63.4888 42.5916 65.9928 40.0921 66 37.0176V37.0039L65.9932 36.9941C65.9932 33.9148 63.4864 31.4059 60.4072 31.4082C56.8991 31.4082 53.6638 32.5941 51.083 34.5879H51.0781C49.7459 32.8913 48.9146 30.8806 48.6582 28.7383H48.665C51.9 28.3213 55.0252 26.8767 57.5029 24.3965C59.6788 22.2206 59.6813 18.6827 57.5127 16.502L57.5029 16.4932C55.3247 14.3148 51.7802 14.3148 49.5996 16.4932C47.122 18.971 45.6743 22.0955 45.2549 25.3281C45.2549 25.3281 45.2549 25.3307 45.2549 25.333C43.1129 25.0766 41.1002 24.2453 39.4014 22.9131C38.9988 23.4331 38.5625 23.9267 38.0977 24.3916H38.0996C37.7451 24.7485 37.3765 25.0817 36.998 25.3955C38.0523 26.2629 39.2241 26.9887 40.4844 27.5518C40.5657 27.5876 40.6516 27.6262 40.7354 27.6621C40.8167 27.698 40.8987 27.7316 40.9824 27.7627C41.0232 27.7819 41.0692 27.7967 41.1123 27.8135C41.1697 27.8374 41.2273 27.8617 41.2871 27.8809C41.3661 27.9096 41.443 27.94 41.5244 27.9688C41.6178 28.0023 41.7084 28.0343 41.8018 28.0654C42.904 28.4369 44.0426 28.6788 45.1904 28.7891V28.7959C45.3534 30.4662 45.7873 32.0579 46.4463 33.5293C46.5277 33.7185 46.616 33.903 46.707 34.085C46.7406 34.1497 46.7745 34.2146 46.8057 34.2793C46.8367 34.3391 46.8679 34.3988 46.9014 34.4609C46.9589 34.5712 47.0188 34.6818 47.0811 34.792L47.084 34.7939C47.5225 35.5704 48.0281 36.3039 48.5889 36.9893L48.5938 36.9941C48.91 37.3775 49.2455 37.7494 49.5977 38.1016H49.5947C49.2377 37.7493 48.9047 37.3795 48.5908 36.9961C48.5429 37.0536 48.5 37.1115 48.4521 37.1689C48.4114 37.2193 48.3704 37.2719 48.332 37.3223C48.2913 37.3774 48.2454 37.4298 48.207 37.4873C48.1639 37.54 48.1213 37.5958 48.083 37.6533C48.0519 37.694 48.0253 37.7323 47.9941 37.7754C47.9367 37.8544 47.8788 37.9338 47.8213 38.0176C47.795 38.0581 47.764 38.101 47.7354 38.1416C47.7282 38.1512 47.7206 38.1609 47.7158 38.1729L47.6104 38.3359C47.5026 38.4964 47.4019 38.6574 47.3037 38.8203C47.2679 38.88 47.2322 38.9398 47.2012 38.9971C47.1604 39.0618 47.1268 39.1248 47.0908 39.1895C47.0525 39.2541 47.0169 39.3188 46.9834 39.3857C46.9475 39.4504 46.9109 39.5149 46.875 39.582C46.8391 39.6466 46.8083 39.7114 46.7725 39.7783C46.739 39.8453 46.7053 39.9126 46.6719 39.9795C46.6311 40.0634 46.5896 40.15 46.5488 40.2314C46.4674 40.4016 46.3932 40.5746 46.3213 40.7471C46.2974 40.8043 46.2739 40.8617 46.25 40.9189C46.2357 40.9572 46.2189 40.9983 46.2021 41.0342C46.195 41.0629 46.1828 41.087 46.1709 41.1133C46.1062 41.2762 46.0462 41.4441 45.9863 41.6094C45.9815 41.6213 45.9794 41.6336 45.9746 41.6455C45.5768 42.7742 45.3102 43.9631 45.1904 45.1973V45.2021C43.7551 45.3411 42.3338 45.6831 40.9775 46.2295C40.8963 46.2606 40.8151 46.2966 40.7314 46.3301C40.6476 46.366 40.5604 46.4021 40.4766 46.4404C39.2163 47.0036 38.047 47.7297 36.9951 48.5947H36.9932C36.6074 48.911 36.2379 49.2464 35.8857 49.5986H35.8838C36.2406 49.2394 36.6095 48.9041 36.9902 48.5928C34.5916 46.6182 31.7283 45.4874 28.793 45.2021H28.7832C28.2897 45.1542 27.7913 45.127 27.2979 45.127V45.123C27.7985 45.1231 28.2945 45.1464 28.7832 45.1943C28.4956 42.2636 27.3666 39.3978 25.3945 36.999H25.3926C25.3926 36.999 25.3926 36.9936 25.3926 36.9912C26.2407 35.9609 26.9544 34.8175 27.5127 33.5859C27.5438 33.5165 27.5758 33.4468 27.6045 33.375C27.6523 33.2675 27.6972 33.1597 27.7402 33.0498C27.7738 32.9636 27.8083 32.8796 27.8418 32.791C27.8729 32.7096 27.9039 32.6303 27.9326 32.5488C27.959 32.4721 27.9873 32.395 28.0137 32.3184C28.409 31.1731 28.6682 29.9895 28.7832 28.7939C28.7832 28.7939 28.7832 28.7885 28.7832 28.7861C28.8311 28.2926 28.8574 27.7943 28.8574 27.3008H28.8623C28.8623 27.8015 28.8379 28.2974 28.79 28.7861C28.941 28.7718 29.0922 28.755 29.2432 28.7334C29.3294 28.7214 29.4157 28.7116 29.502 28.6973C29.5834 28.6853 29.6627 28.6741 29.7441 28.6621C29.8064 28.6525 29.8664 28.6428 29.9287 28.6309C29.9381 28.6308 29.9476 28.6283 29.957 28.626C29.969 28.626 29.9812 28.6206 29.9932 28.6182C30.0435 28.6086 30.0942 28.5994 30.1445 28.5898C30.2043 28.5779 30.2669 28.5657 30.3291 28.5537C30.396 28.5394 30.4608 28.527 30.5254 28.5127C30.5469 28.5079 30.5713 28.5038 30.5928 28.499C30.6548 28.4847 30.7144 28.4704 30.7764 28.4561C30.7931 28.4513 30.8104 28.4482 30.8271 28.4434C30.9062 28.4242 30.9854 28.4049 31.0645 28.3857C31.1459 28.3642 31.2297 28.3428 31.3135 28.3213C31.3973 28.2974 31.4787 28.2759 31.5625 28.252C31.6391 28.2304 31.7183 28.2065 31.7949 28.1826C31.8572 28.1634 31.9221 28.1436 31.9844 28.1221C32.0393 28.1054 32.0945 28.087 32.1494 28.0703C32.2045 28.0535 32.2603 28.0338 32.3154 28.0146C32.3944 27.9883 32.4712 27.9599 32.5479 27.9336C32.6293 27.9048 32.7086 27.8729 32.79 27.8418C32.8762 27.8083 32.9627 27.7747 33.0488 27.7412C33.1733 27.6909 33.2955 27.6386 33.4199 27.5859C33.4749 27.562 33.53 27.538 33.585 27.5117C34.8142 26.9558 35.9599 26.2389 36.9902 25.3906L36.9951 25.3857C37.3785 25.0694 37.7478 24.7366 38.0977 24.3867C38.5625 23.9219 38.9959 23.4281 39.3984 22.9082C39.3984 22.9082 39.3984 22.9077 39.3984 22.9053C41.3921 20.3244 42.5781 17.0893 42.5781 13.5811C42.5876 10.5089 40.086 8.00479 37.0068 8H36.998ZM36.9932 53.6133C38.3829 55.5878 39.1328 57.9415 39.1328 60.4072C39.1327 60.9797 38.9096 61.516 38.5049 61.9209H38.5068C38.1043 62.3235 37.5728 62.544 37.0049 62.5488H36.9902C35.8089 62.5487 34.8506 61.5881 34.8506 60.4092C34.8506 57.9433 35.6009 55.5903 36.9932 53.6133ZM25.2344 48.7559C24.8294 51.0682 23.7344 53.2826 21.9541 55.0654C21.1226 55.8969 19.7758 55.899 18.9395 55.0771C18.9347 55.0724 18.9296 55.0701 18.9248 55.0654C18.0909 54.2315 18.0909 52.8725 18.9248 52.0361C20.7076 50.2533 22.922 49.1584 25.2344 48.7559ZM48.749 48.7529C51.0615 49.1603 53.2757 50.2508 55.0586 52.0361H55.0605C55.6883 52.6639 55.8444 53.5912 55.5234 54.3652C55.4204 54.6193 55.2642 54.8564 55.0605 55.0625C54.8257 55.2973 54.5482 55.4658 54.2559 55.5664C53.5034 55.83 52.6337 55.6616 52.0322 55.0625C50.2494 53.2796 49.154 51.0654 48.749 48.7529ZM45.8428 42.082C45.6526 42.687 45.4986 43.302 45.3838 43.9229C45.4981 43.3021 45.6511 42.6869 45.8428 42.082ZM13.5879 34.8564C16.0537 34.8564 18.4049 35.6062 20.3818 36.9961C18.4073 38.3884 16.0537 39.1387 13.5879 39.1387V39.1416C13.0153 39.1415 12.4782 38.9186 12.0732 38.5137C11.6708 38.1112 11.4512 37.5766 11.4463 37.0088V36.999C11.4463 36.4264 11.6684 35.8893 12.0732 35.4844C12.4782 35.0794 13.0153 34.8589 13.5879 34.8564ZM60.4023 34.8564C61.5836 34.8565 62.5442 35.8148 62.542 36.9961V37.0088C62.537 38.1828 61.5787 39.1391 60.4023 39.1367C57.9389 39.1367 55.5902 38.3885 53.6133 37.001C55.5375 35.6494 57.8766 34.854 60.4023 34.8564ZM45.2578 28.7959C45.6124 28.8294 45.9647 28.8459 46.3193 28.8555C45.9647 28.8483 45.6124 28.8294 45.2578 28.7959ZM52.0391 18.9326C52.8754 18.0963 54.2315 18.0987 55.0654 18.9326L55.0752 18.9424C55.8993 19.7763 55.8969 21.1275 55.0654 21.959C53.2826 23.7418 51.0682 24.8348 48.7559 25.2422C49.1632 22.9297 50.2563 20.7155 52.0391 18.9326ZM18.9316 18.9297C19.7655 18.0958 21.1246 18.0958 21.9609 18.9297C23.7437 20.7125 24.8362 22.9269 25.2412 25.2393C22.9289 24.8342 20.7144 23.7418 18.9316 21.959C18.0979 21.125 18.0978 19.766 18.9316 18.9297ZM37.0098 11.4482C38.1863 11.4531 39.1426 12.4123 39.1426 13.5889C39.1425 16.1119 38.3493 18.4529 36.998 20.377C35.6107 18.4025 34.8604 16.0522 34.8604 13.5889C34.8604 12.4098 35.821 11.4482 37 11.4482H37.0098Z" fill="currentColor"/></symbol>
+<symbol id="lg-nimble" viewBox="0 0 46 46"><rect width="46" height="46" fill="white"/>
+<path d="M46 46H0V0H46V46ZM20.626 33.9307C21.4346 34.1143 22.2772 34.2109 23.1426 34.2109C23.6618 34.2109 24.1738 34.1763 24.6748 34.1084L23.9717 28.916C23.7002 28.9539 23.4219 28.9717 23.1426 28.9717C22.6781 28.9717 22.223 28.9203 21.7861 28.8184L20.626 33.9307ZM28.3594 25.9697C28.2898 26.0894 28.2152 26.2095 28.1367 26.3232C27.806 26.813 27.4057 27.251 26.9482 27.6211L30.2412 31.7295C31.3029 30.8848 32.2073 29.8517 32.9072 28.6846L28.3594 25.9697ZM12.8994 27.8096C13.4977 29.0389 14.3132 30.1442 15.293 31.0771L18.9365 27.2666C18.4168 26.763 17.9887 26.166 17.6777 25.501L12.8994 27.8096ZM23.1426 19.7031C22.4615 19.7041 21.8401 19.9074 21.3174 20.2598C20.7946 20.6113 20.3777 21.1119 20.1309 21.6953C19.967 22.0827 19.876 22.5086 19.876 22.9619C19.876 23.6418 20.0802 24.2614 20.4326 24.7842C20.7835 25.3045 21.2868 25.7192 21.8701 25.9648C22.2606 26.1293 22.6879 26.2207 23.1426 26.2207C23.8237 26.2207 24.445 26.0165 24.9678 25.665C25.4905 25.3145 25.9055 24.8129 26.1523 24.2305C26.3177 23.8411 26.4092 23.4153 26.4092 22.9619V22.9609C26.4076 22.2818 26.2043 21.6628 25.8516 21.1416C25.4986 20.6202 24.9971 20.2052 24.4121 19.959C24.0228 19.7942 23.5965 19.7031 23.1426 19.7031ZM28.7441 20.7451C29.0057 21.3964 29.1532 22.1049 29.168 22.8408L34.5166 22.8184C34.5112 21.4158 34.2517 20.0756 33.7783 18.8369L28.7441 20.7451ZM12.8809 17.9639C12.3029 19.1671 11.929 20.4857 11.8105 21.8779L17.1475 22.3398C17.2235 21.6108 17.4288 20.9186 17.7441 20.29L12.8809 17.9639ZM24.957 17.2295C25.5143 17.4062 26.0398 17.6595 26.5127 17.9805C26.6231 18.0542 26.7305 18.1313 26.835 18.2129L30.2051 13.9736C29.1482 13.1348 27.9366 12.4815 26.6221 12.0615L24.957 17.2295ZM20.582 11.8105C19.2285 12.1202 17.9677 12.6702 16.8467 13.416L19.8545 17.9248C20.1511 17.7324 20.4658 17.5646 20.7949 17.4248C21.1177 17.2875 21.4543 17.1803 21.8027 17.1006L20.582 11.8105Z" fill="currentColor"/></symbol>
+<symbol id="lg-aptify" viewBox="0 0 42 42"><rect width="42" height="42" fill="white"/>
+<path d="M0 0H42V42H0ZM17.4092 20.3809C16.1421 24.1019 13.5289 31.7318 13.5166 31.7676H11.543V32.2188H14.6436L17.3398 24.0498C17.3119 24.1377 17.2949 24.1926 17.2949 24.1963C18.6363 22.5994 20.3467 21.1158 22.0391 19.9082L24.2695 27.1348H22.292V27.626H27.6318V27.1367H26.6797L23.9697 18.5244C23.9819 18.561 23.9937 18.5964 24.0059 18.6338C24.1241 18.5677 24.2653 18.4705 24.3828 18.4023C28.1798 16.201 32.2635 14.7947 36.5693 14.0029C36.8153 13.9576 37.0702 13.9432 37.3623 13.834C37.263 13.8218 37.2243 13.8152 37.1855 13.8115C35.425 13.6573 33.6806 13.8009 31.9502 14.127C28.983 14.6857 26.1882 15.7791 23.583 17.2959L21.7559 11.4873H20.4238C20.4073 11.5362 18.3863 17.5101 17.4092 20.3809ZM21.6074 18.5098C21.5902 18.5221 20.6078 19.2288 19.8545 19.832C19.1487 20.3975 18.4014 21.0537 18.2979 21.1445L20.4287 14.6885L21.6074 18.5098Z" fill="currentColor"></path></symbol>
+</svg>
+<header class="site"><div class="in"><span class="wordmark">momentive</span><nav><span>Products</span><span>Solutions</span><span>Who we serve</span><span>Resources</span></nav><span class="pill">Prototype</span></div></header>
+
+<main class="split">
+  <section class="stage" aria-label="Your situation">
+    <div class="stage-inner">
+      <h1 class="eyebrow">Find your association management software (AMS)</h1>
+      <div class="said" id="said" aria-label="What you've told us"></div>
+      <div id="card"></div>
+    </div>
+  </section>
+
+  <section class="results" aria-label="Association management systems">
+    <h2 class="summary" id="summary" aria-live="polite">The candidates</h2>
+    <div class="grid" id="grid"></div>
+    <div class="noneline" id="noneline" hidden>Nothing here looks like a clear match yet. Talk to one of our experts and we'll tell you honestly what we'd suggest.</div>
+    <div class="addons" id="addons" hidden></div>
+  </section>
+</main>
+
+<div class="notes">
+  <details>
+    <summary>Prototype notes: gaps, assumptions and live data</summary>
+    <ul>
+      <li>Fit scores for all eight products are placeholders inferred from product-page copy and the earlier Get Started prototype. Product marketing needs to review every row.</li>
+      <li>Free-text reading is a keyword simulation. In production it calls the existing Anthropic integration (server-side) and returns the same structured signals; disclose AI use.</li>
+      <li>MemberClicks vs ThreeSixty for trade associations and chambers is unresolved. Both light up for trade here, with ThreeSixty slightly ahead to match the earlier prototype.</li>
+      <li>Only WildApricot has a public "free to start" claim. No other prices are shown.</li>
+      <li>Missing: global or multi-entity signal, migration source ("what do you use today?"), budget, timeline, certification depth.</li>
+      <li>Stage color is one CSS variable (<code>--stage-bg</code>); the light alternative is rgb(239,249,253) with the <code>--on-stage-*</code> tokens flipped to dark.</li>
+    </ul>
+    <p style="margin:12px 0 4px;font-weight:600">Live state and scores</p>
+    <pre id="dev"></pre>
+  </details>
+</div>
+
+<script>
+/*ENGINE*/
+const BANDS=[
+  {id:'u500',label:'Under $500K'},{id:'s500',label:'$500K to $3M'},{id:'m3',label:'$3M to $10M'},
+  {id:'m10',label:'$10M to $20M'},{id:'m20',label:'$20M+'}];
+const ORGS=[
+  {id:'pro',label:'Professional association',help:'Members share a profession or field',short:'professional associations'},
+  {id:'trade',label:'Trade association or chamber',help:'Members are businesses or companies',short:'trade associations and chambers'},
+  {id:'club',label:'Club or community group',help:'Members share an interest or a place',short:'clubs and community groups'},
+  {id:'amc',label:'Association management company',help:'You manage associations for clients',short:'management companies'},
+  {id:'union',label:'Union or federation',help:'Members are workers or member organizations',short:'unions and federations'}];
+const STAFF=[{id:'s1',label:'1 to 2'},{id:'s3',label:'3 to 10'},{id:'s10',label:'More than 10'}];
+const PLATFORMS=[
+  {id:'sf',label:'Salesforce',help:'Your team already works in Salesforce'},
+  {id:'dyn',label:'Microsoft Dynamics',help:'Your team already works in Dynamics 365'},
+  {id:'none',label:'No preference',help:'Or not sure yet'}];
+const PROBLEMS=[
+  {id:'retention',label:"Members aren't renewing",short:'renewals and retention',ic:'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5'},
+  {id:'stack',label:"Our tools don't work together",short:'connecting your tools',ic:'M3 4h7v7H3zM14 13h7v7h-7zM10 8h3a1 1 0 0 1 1 1v4'},
+  {id:'admin',label:'Admin work is eating our time',short:'cutting admin work',ic:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2'},
+  {id:'segment',label:'We treat every member the same',short:'personalizing by member',ic:'M4 6h16M7 12h10M10 18h4'},
+  {id:'community',label:"Members aren't connecting",short:'member community',ic:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2.5 3 5'},
+  {id:'proof',label:"I can't show our value",short:'reporting and proving value',ic:'M5 20V10M12 20V4M19 20v-7'}];
+const EXTRAS=[
+  {id:'events',label:'Events and conferences',addon:'A2Z Events',url:'/products/a2z-events/'},
+  {id:'learning',label:'Learning and education',addon:'Path LMS',url:'/products/path-lms/'},
+  {id:'careers',label:'Career center',addon:'Momentive Careers',url:'/products/momentive-careers/'},
+  {id:'cert',label:'Certification',addon:'Certification Management',url:'/products/certification-management/'},
+  {id:'community',label:'Online community',addon:'Community',url:'/solutions/community/'},
+  {id:'volunteers',label:'Volunteers',addon:'VolunteerMatters',url:'/products/volunteermatters/'},
+  {id:'fundraising',label:'Fundraising',addon:'GiveSmart',url:'/products/givesmart/'},
+  {id:'accounting',label:'Accounting',addon:'MIP Accounting',url:'/products/mip-accounting/'}];
+
+/* ---- fit matrix (DRAFT: inferred from product-page copy; needs product marketing review) ---- */
+const PRODUCTS={
+ wa:{name:'WildApricot',mono:'WA',color:'#e18a48',url:'/products/wild-apricot/',
+  tag:'Free to start for small-staff organizations',
+  size:{fit:['u500'],ok:['s500']},
+  sizeFit:'Built for small, lean teams, and free to start',
+  sizeOut:'Built for small teams; an organization your size usually outgrows it',
+  org:{club:'strong',pro:'ok',trade:'ok',amc:'weak',union:'weak'},
+  orgWhy:'Made for clubs and community groups',
+  problems:{retention:1,stack:2,admin:2,segment:0,community:1,proof:0},
+  why:{stack:'Dues, events and communications in one place',admin:'Runs your whole program from one place'},
+  staff:{s1:10,s3:0,s10:-12},staffWhy:{s1:'Sized for a one or two person team',s10:'More staff than it is built for'},
+  extras:{events:3}, extrasWhy:{events:'Event registration and payments built in'}},
+ ym:{name:'YourMembership AMS',mono:'YM',color:'#bdca41',url:'/products/yourmembership-ams/',
+  tag:'All-in-one AMS for small-staff associations',
+  size:{fit:['s500'],ok:['u500','m3']},
+  sizeFit:'Right-sized for small-staff associations',
+  sizeOut:'Built for small-staff associations; yours is larger',
+  org:{pro:'strong',trade:'ok',club:'ok',amc:'ok',union:'weak'},
+  orgWhy:'Made for professional associations',
+  problems:{retention:3,stack:1,admin:3,segment:1,community:3,proof:1},
+  why:{retention:'Built to increase engagement and retention',admin:'Automates operations to cut manual work',community:'Community and career tools are built in'},
+  staff:{s1:0,s3:0,s10:4},staffWhy:{},
+  extras:{community:5,careers:5}, extrasWhy:{community:'Community tools are built in',careers:'Career tools are built in'}},
+ mc:{name:'MemberClicks',mono:'MC',color:'#2b93d1',url:'/products/memberclicks/',
+  tag:'Dues, events and member data in one connected system',
+  size:{fit:['s500'],ok:['u500','m3']},
+  sizeFit:'Right-sized for small to mid-size associations and chambers',
+  sizeOut:'Built for smaller teams than yours',
+  org:{amc:'strong',trade:'ok',pro:'ok',club:'ok',union:'weak'},
+  orgWhy:'Made for chambers and the teams that manage them',
+  problems:{retention:2,stack:2,admin:3,segment:1,community:1,proof:2},
+  why:{retention:'Automated dues reminders keep renewals from slipping',stack:'Members, dues and events in one connected system',admin:'Automated invoicing and reminders',proof:'Reporting your whole team can reach'},
+  staff:{s1:0,s3:0,s10:0},staffWhy:{},
+  extras:{events:5}, extrasWhy:{events:'Event registration, payments and reporting in one place'}},
+ ts:{name:'ThreeSixty',mono:'3S',color:'#d85553',url:'/products/threesixty/',
+  tag:'Configurable AMS for membership, financials and events',
+  size:{fit:['s500'],ok:['u500','m3']},
+  sizeFit:'Configurable for associations at your size',
+  sizeOut:'Built for smaller teams than yours',
+  org:{trade:'strong',pro:'ok',amc:'ok',union:'ok',club:'weak'},
+  orgWhy:'Made for trade associations',
+  problems:{retention:1,stack:2,admin:2,segment:1,community:0,proof:3},
+  why:{proof:'Real-time reporting without IT support',stack:'Membership, financials and events in one platform',admin:'Configurable without custom development',segment:'Adapts to how your organization works'},
+  staff:{s1:0,s3:0,s10:0},staffWhy:{},
+  extras:{events:5,accounting:5}, extrasWhy:{events:'Events live alongside membership',accounting:'Financials connected to membership'}},
+ netforum:{name:'NetForum AMS',mono:'NF',color:'#68419e',url:'/products/netforum-ams/',
+  tag:'Mid-size AMS with a faster, lower-risk go-live',
+  size:{fit:['m3','m10'],ok:['s500','m20']},
+  sizeFit:'Right-sized for mid-size associations, without enterprise overhead',
+  sizeOut:'A mid-size platform; likely more than you need',
+  org:{pro:'strong',trade:'ok',amc:'ok',union:'ok',club:'weak'},
+  orgWhy:'Made for professional associations',
+  problems:{retention:1,stack:2,admin:2,segment:1,community:1,proof:2},
+  why:{stack:'Member portal, events and reporting in one connected platform',proof:'Reporting built into the platform',admin:'A proven path to go live in 4 to 6 months'},
+  staff:null,staffWhy:{},
+  extras:{events:5}, extrasWhy:{events:'Events built into the platform'}},
+ nimble:{name:'Nimble AMS',mono:'NA',color:'#E09033',url:'/products/nimble-ams/',platform:'sf',
+  tag:'Salesforce-based AMS with AI insights for complex associations',
+  size:{fit:['m10','m20'],ok:['m3']},
+  sizeFit:'Built for larger, more complex associations',
+  sizeOut:'Built for larger, more complex associations than yours',
+  org:{pro:'strong',trade:'ok',union:'ok',amc:'ok',club:'weak'},
+  orgWhy:'Made for professional associations',
+  platformWhy:'Built on Salesforce, which you already run',
+  platformOut:'Built on Salesforce; you said Dynamics',
+  problems:{retention:3,stack:3,admin:3,segment:3,community:1,proof:2},
+  why:{retention:'AI flags at-risk members before they lapse',stack:'Built on Salesforce, with a 360-degree view of every member',admin:"Automates the workflows that eat your team's week",segment:'A full 360-degree view of every member',proof:'AI-powered member insights'},
+  staff:null,staffWhy:{},
+  extras:{}, extrasWhy:{}},
+ cobalt:{name:'Cobalt AMS',mono:'CA',color:'#18276c',url:'/products/cobalt-ams/',platform:'dyn',
+  tag:'AMS on Microsoft Dynamics 365 with certification built in',
+  size:{fit:['m10','m20'],ok:['m3']},
+  sizeFit:'An enterprise-grade platform for larger associations',
+  sizeOut:'An enterprise platform; likely more than you need at your size',
+  org:{pro:'strong',trade:'ok',union:'ok',amc:'ok',club:'weak'},
+  orgWhy:'Made for professional associations',
+  platformWhy:'Built on Dynamics 365, which you already run',
+  platformOut:'Built on Dynamics 365; you said Salesforce',
+  problems:{retention:1,stack:3,admin:2,segment:1,community:0,proof:3},
+  why:{stack:'Built on Dynamics 365 with Microsoft 365 integration',proof:'Power BI reporting is included',admin:'Membership, certification and reporting in one platform'},
+  staff:null,staffWhy:{},
+  extras:{cert:8}, extrasWhy:{cert:'Certification and credentialing built in, not bolted on'}},
+ aptify:{name:'Aptify',mono:'AP',color:'#e65244',url:'/products/aptify/',
+  tag:'Enterprise AMS for large, global associations',
+  size:{fit:['m20'],ok:['m10']},
+  sizeFit:'Enterprise AMS for large, global associations',
+  sizeOut:'An enterprise system; likely more than you need at your size',
+  org:{union:'strong',pro:'ok',trade:'ok',amc:'weak',club:'weak'},
+  orgWhy:'Made for unions, federations and large societies',
+  problems:{retention:1,stack:2,admin:1,segment:2,community:0,proof:3},
+  why:{proof:'Enterprise-level financial visibility and reporting',segment:'Handles complex membership structures at scale',stack:'Configurable and extensible to fit how you work'},
+  staff:null,staffWhy:{},
+  extras:{accounting:5}, extrasWhy:{accounting:'Complex financial management built in'}}
+};
+const ORDER=['aptify','cobalt','nimble','netforum','ts','mc','ym','wa'];
+
+function newState(){return{problems:[],org:null,rev:null,staff:null,platform:null,extras:[],skipped:[]}}
+function sigCount(s){return(s.problems.length?1:0)+(s.org?1:0)+(s.rev?1:0)+(s.staff?1:0)+(s.platform&&s.platform!=='none'?1:0)+(s.extras.length?1:0)}
+
+function evaluate(st){
+  const sig=sigCount(st);
+  const rows=ORDER.map((id,idx)=>{
+    const p=PRODUCTS[id];let score=50;const pos=[],neg=[];let hard=false;
+    if(st.problems.length){
+      const vals=st.problems.map(k=>p.problems[k]||0);
+      const avg=vals.reduce((a,b)=>a+b,0)/(3*vals.length);
+      score+=(avg-0.45)*50;
+      st.problems.forEach(k=>{const f=p.problems[k]||0;
+        if(f>=2&&p.why[k])pos.push({w:f*4,t:p.why[k]});
+        if(f===0)neg.push({w:12,t:'Less focus on '+PROBLEMS.find(x=>x.id===k).short});});
+    }
+    if(st.rev){
+      if(p.size.fit.includes(st.rev)){score+=20;pos.push({w:20,t:p.sizeFit});}
+      else if(p.size.ok.includes(st.rev)){score+=6;}
+      else{score-=30;hard=true;neg.push({w:100,t:p.sizeOut});}
+    }
+    if(st.staff&&p.staff){const d=p.staff[st.staff]||0;score+=d;
+      if(d>=8&&p.staffWhy[st.staff])pos.push({w:d,t:p.staffWhy[st.staff]});
+      if(d<=-8&&p.staffWhy[st.staff])neg.push({w:-d,t:p.staffWhy[st.staff]});}
+    if(st.platform==='sf'||st.platform==='dyn'){
+      if(p.platform===st.platform){score+=25;pos.push({w:25,t:p.platformWhy});}
+      else if(p.platform){score-=25;hard=true;neg.push({w:90,t:p.platformOut});}
+    }
+    if(st.org){const o=p.org[st.org],sh=ORGS.find(x=>x.id===st.org).short;
+      if(o==='strong'){score+=12;pos.push({w:12,t:p.orgWhy});}
+      else if(o==='weak'){score-=10;neg.push({w:10,t:'Not designed with '+sh+' in mind'});}}
+    let eb=0;st.extras.forEach(e=>{const v=p.extras[e]||0;if(v){eb+=v;pos.push({w:v,t:p.extrasWhy[e]});}});
+    score+=Math.min(eb,10);
+    pos.sort((a,b)=>b.w-a.w);neg.sort((a,b)=>b.w-a.w);
+    return{id,idx,score,pos,neg,hard,state:'neutral'};
+  });
+  if(sig>0){
+    const top=Math.max(...rows.filter(r=>!r.hard).map(r=>r.score));
+    rows.forEach(r=>{
+      if(r.hard||(sig>=2&&r.score<35))r.state='unlikely';
+      else if(r.score>=Math.max(62,top-7))r.state='strong';
+      else r.state='possible';
+    });
+  }
+  return rows.sort((a,b)=>{const rk={strong:0,neutral:1,possible:1,unlikely:2};
+    return rk[a.state]-rk[b.state]||b.score-a.score||a.idx-b.idx;});
+}
+
+function eligible(st){
+  const small=!st.rev||st.rev==='u500'||st.rev==='s500';
+  const large=!st.rev||['m3','m10','m20'].includes(st.rev);
+  const q=[];
+  if(!st.org)q.push('org');if(!st.rev)q.push('rev');
+  if(!st.staff&&small&&st.rev)q.push('staff');
+  if(!st.platform&&large)q.push('platform');
+  if(!st.extras.length)q.push('extras');
+  return q.filter(x=>!st.skipped.includes(x));
+}
+function optionsFor(q){
+  return q==='org'?ORGS.map(o=>({org:o.id})):q==='rev'?BANDS.map(o=>({rev:o.id})):
+    q==='staff'?STAFF.map(o=>({staff:o.id})):q==='platform'?PLATFORMS.map(o=>({platform:o.id})):
+    EXTRAS.map(o=>({extras:[o.id]}));
+}
+function nextQuestion(st){
+  let best=null;
+  eligible(st).forEach(q=>{
+    const per={};ORDER.forEach(id=>per[id]={states:new Set(),min:1e9,max:-1e9});
+    optionsFor(q).forEach(o=>{
+      const s2=Object.assign({},st,o);
+      evaluate(s2).forEach(r=>{const x=per[r.id];x.states.add(r.state);x.min=Math.min(x.min,r.score);x.max=Math.max(x.max,r.score);});
+    });
+    const ids=ORDER.filter(id=>per[id].states.size>1);
+    const movers=ORDER.slice().sort((a,b)=>(per[b].max-per[b].min)-(per[a].max-per[a].min)).slice(0,2);
+    const range=ORDER.reduce((a,id)=>a+(per[id].max-per[id].min),0)/ORDER.length;
+    const impact=ids.length*10+range/10;
+    if(!best||impact>best.impact)best={q,impact,changed:ids.length,movers};
+  });
+  return best&&best.changed>0?best:null;
+}
+
+/* simulated free-text reading: returns structured signals */
+function parseText(t){
+  const NW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,fifty:50};
+  const s=t.toLowerCase().replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|fifty)(?=[\s-]*(?:person|people|staff|employees|full))/g,w=>NW[w]),out=[];
+  const add=(field,value,label)=>out.push({field,value,label});
+  if(/salesforce/.test(s))add('platform','sf','Runs on Salesforce');
+  else if(/dynamics|microsoft|power bi|office 365|m365/.test(s))add('platform','dyn','Runs on Microsoft');
+  if(/chamber/.test(s))add('org','trade','Chamber');
+  else if(/trade (association|group)/.test(s))add('org','trade','Trade association');
+  else if(/\bunion\b|federation/.test(s))add('org','union','Union or federation');
+  else if(/\bamc\b|management company/.test(s))add('org','amc','Management company');
+  else if(/\bclub\b|community group|hobby|alumni/.test(s))add('org','club','Club or community group');
+  else if(/professional association|\bsociety\b|\bsociety's/.test(s))add('org','pro','Professional association');
+  if(/renew|lapse|churn|retention|retain|drop(ping)? off|cancel/.test(s))add('problem','retention',"Members aren't renewing");
+  if(/spreadsheet|silo|disconnected|integrat|too many (tools|systems)|duct tape|don'?t talk|patched together/.test(s))add('problem','stack',"Our tools don't work together");
+  if(/manual|admin|hours|paperwork|time[- ]consuming|overwhelm|behind|buried/.test(s))add('problem','admin','Admin work is eating our time');
+  if(/personaliz|segment|every member the same|one[- ]size|targeted/.test(s))add('problem','segment','We treat every member the same');
+  if(/connect(ing)? with each other|network|engag|involve|participat|\bcommunity\b/.test(s)&&!/online community/.test(s))add('problem','community',"Members aren't connecting");
+  if(/report|prove|\broi\b|board|value|metrics|dashboard|justify/.test(s))add('problem','proof',"I can't show our value");
+  if(/certif|credential/.test(s))add('extra','cert','Certification');
+  if(/conference|trade ?show|\bevents?\b/.test(s))add('extra','events','Events and conferences');
+  if(/career|job board/.test(s))add('extra','careers','Career center');
+  if(/volunteer/.test(s))add('extra','volunteers','Volunteers');
+  if(/fundrais|donor|gala/.test(s))add('extra','fundraising','Fundraising');
+  if(/accounting|bookkeep|financials/.test(s))add('extra','accounting','Accounting');
+  if(/online community|member forum/.test(s))add('extra','community','Online community');
+  if(/\b(courses?|training|continuing education)\b/.test(s))add('extra','learning','Learning and education');
+  let m=s.match(/(\d+)[\s-]*(?:person|people|staff|employees|full[- ]time)/);
+  if(m){const n=+m[1];add('staff',n<=2?'s1':n<=10?'s3':'s10',n+' staff');}
+  else if(/just me|one person|solo|one[- ]person/.test(s))add('staff','s1','1 to 2 staff');
+  m=s.match(/\$\s?(\d+(?:\.\d+)?)\s?(m\b|million|k\b|thousand)/);
+  if(m){let v=parseFloat(m[1]);v*=/^m|million/.test(m[2])?1e6:1e3;
+    add('rev',v<5e5?'u500':v<3e6?'s500':v<1e7?'m3':v<2e7?'m10':'m20',BANDS.find(b=>b.id===(v<5e5?'u500':v<3e6?'s500':v<1e7?'m3':v<2e7?'m10':'m20')).label);}
+  return out;
+}
+function applySignals(st,sigs){
+  const applied=[];
+  sigs.forEach(x=>{
+    if(x.field==='problem'){if(!st.problems.includes(x.value)){st.problems.push(x.value);applied.push(x);}}
+    else if(x.field==='extra'){if(!st.extras.includes(x.value)){st.extras.push(x.value);applied.push(x);}}
+    else if(!st[x.field]){st[x.field]=x.value;applied.push(x);}
+  });
+  return applied;
+}
+/*ENDENGINE*/
+/* ===================== UI ===================== */
+let S=newState();
+let stage='problems';      // problems | q | done
+let curQ=null, askedWhy=null, heardMsg=null, showForm=false, submitted=null, copied=false, draftExtras=[], exIdx=0;
+let openCards=new Set();
+const $=id=>document.getElementById(id);
+const ico=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+const logo=(id,cls)=>'<span class="logo '+(cls||'')+'" style="color:'+PRODUCTS[id].color+'"><svg aria-hidden="true"><use href="#lg-'+id+'" width="100%" height="100%"/></svg></span>';
+const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const track=(name,data)=>{try{(window.dataLayer=window.dataLayer||[]).push(Object.assign({event:'ams_finder_'+name},data||{}))}catch(e){}};
+
+/* ---- board ---- */
+const gridEl=$('grid'), cardEls={};
+ORDER.forEach(id=>{const el=document.createElement('article');el.className='card';el.dataset.id=id;gridEl.appendChild(el);cardEls[id]=el;});
+
+function pips(r){
+  const n=r.state==='unlikely'?(r.hard?0:1):Math.max(1,Math.min(5,Math.ceil((r.score-30)/15)));
+  return '<span class="pips" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<span class="'+(i<=n?'on':'')+'"></span>').join('')+'</span>';
+}
+function renderBoard(){
+  const rows=evaluate(S), sig=sigCount(S);
+  const before={};ORDER.forEach(id=>before[id]=cardEls[id].getBoundingClientRect());
+  const labels={strong:'Strong fit',possible:'Possible',unlikely:'Probably not'};
+  rows.forEach((r,i)=>{
+    const p=PRODUCTS[r.id],el=cardEls[r.id],open=openCards.has(r.id);
+    const top=r.state==='strong'&&i===0&&sig>0;
+    el.className='card s-'+r.state+(top?' top':'');
+    let lines='',foot='',meter='';
+    if(sig>0){
+      meter='<div class="fitrow">'+pips(r)+'<span class="badge">'+labels[r.state]+'</span></div>';
+      if(r.state==='unlikely'){
+        lines=(open?r.neg:r.neg.slice(0,1)).map(x=>'<li class="neg">'+x.t+'</li>').join('');
+        foot='<button class="whynot" data-act="toggle" data-id="'+r.id+'" aria-expanded="'+open+'">'+(open?'Hide':'Why not?')+'</button>';
+      }else{
+        lines=(open?r.pos:r.pos.slice(0,2)).map(x=>'<li>'+x.t+'</li>').join('');
+        if(open)lines+=r.neg.map(x=>'<li class="neg">'+x.t+'</li>').join('');
+        if(!lines)lines='<li class="neg">Nothing in your answers points to it yet</li>';
+        if(r.pos.length>2||r.neg.length)foot='<button class="whynot" data-act="toggle" data-id="'+r.id+'" aria-expanded="'+open+'">'+(open?'Less':'Why?')+'</button>';
+      }
+    }
+    el.innerHTML=(top?'<span class="ribbon">Best match so far</span>':'')+
+      '<a class="go" href="'+p.url+'" data-act="visit" data-id="'+r.id+'" aria-label="Open the '+p.name+' page">'+ARROW+'</a>'+
+      '<div class="c-head">'+logo(r.id)+'<div><div class="name">'+p.name+'</div><div class="tag">'+p.tag+'</div></div></div>'+
+      meter+(lines?'<ul class="reasons">'+lines+'</ul>':'')+(foot?'<div class="c-foot">'+foot+'</div>':'');
+    el.title=r.state==='unlikely'&&r.neg[0]?r.neg[0].t:'';
+    gridEl.appendChild(el);
+  });
+  if(!reduce)ORDER.forEach(id=>{const a=before[id],b=cardEls[id].getBoundingClientRect();
+    const dx=a.left-b.left,dy=a.top-b.top;
+    if((dx||dy)&&cardEls[id].animate)cardEls[id].animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.7,.2,1)'});});
+  const c={strong:0,possible:0,unlikely:0,neutral:0};rows.forEach(r=>c[r.state]++);
+  $('summary').textContent=sig===0?'The candidates':c.strong+' strong '+(c.strong===1?'candidate':'candidates')+' · '+c.possible+' possible · '+c.unlikely+' probably not';
+  $('noneline').hidden=!(sig>=2&&c.strong===0&&c.unlikely>=6);
+  const ad=$('addons');
+  if(S.extras.length){
+    ad.hidden=false;
+    ad.innerHTML='<b>Add-ons</b>'+S.extras.map(e=>{const x=EXTRAS.find(y=>y.id===e);return '<a href="'+x.url+'">'+x.addon+'</a>';}).join('');
+  }else ad.hidden=true;
+  $('dev').textContent=JSON.stringify({answers:S,ranked:rows.map(r=>({id:r.id,state:r.state,score:Math.round(r.score)}))},null,1);
+}
+
+/* ---- chips ---- */
+function renderSaid(){
+  const items=[];
+  S.problems.forEach(k=>items.push({l:PROBLEMS.find(x=>x.id===k).label,rm:()=>{S.problems=S.problems.filter(x=>x!==k)}}));
+  if(S.org)items.push({l:ORGS.find(x=>x.id===S.org).label,rm:()=>{S.org=null;unskip('org')}});
+  if(S.rev)items.push({l:BANDS.find(x=>x.id===S.rev).label,rm:()=>{S.rev=null;unskip('rev')}});
+  if(S.staff)items.push({l:STAFF.find(x=>x.id===S.staff).label+' staff',rm:()=>{S.staff=null;unskip('staff')}});
+  if(S.platform)items.push({l:PLATFORMS.find(x=>x.id===S.platform).label,rm:()=>{S.platform=null;unskip('platform')}});
+  S.extras.forEach(k=>items.push({l:EXTRAS.find(x=>x.id===k).label,rm:()=>{S.extras=S.extras.filter(x=>x!==k)}}));
+  const box=$('said');box.innerHTML='';
+  items.forEach(it=>{const c=document.createElement('span');c.className='chip';c.append(it.l);
+    const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Remove '+it.l);b.textContent='×';
+    b.onclick=()=>{it.rm();heardMsg=null;if(stage==='problems')draw();else route();};c.appendChild(b);box.appendChild(c);});
+}
+function unskip(q){S.skipped=S.skipped.filter(x=>x!==q)}
+
+/* ---- conversation ---- */
+function route(){
+  if(sigCount(S)===0){stage='problems';}
+  else{
+    const nq=nextQuestion(S);
+    if(nq){stage='q';curQ=nq.q;askedWhy=nq;}
+    else stage='done';
+  }
+  draw();
+}
+function progress(){
+  const answered=(S.problems.length?1:0)+(S.org?1:0)+(S.rev?1:0)+(S.staff?1:0)+(S.platform?1:0)+(S.extras.length?1:0)+S.skipped.length;
+  const rem=stage==='done'?0:eligible(S).length;
+  const total=Math.max(3,Math.min(6,answered+Math.max(rem,stage==='problems'?3:1)));
+  const cur=stage==='done'?total:Math.min(total,stage==='problems'?1:answered+1);
+  let h='<div class="prog" role="img" aria-label="Step '+cur+' of about '+total+'">';
+  for(let i=1;i<=total;i++)h+='<i class="'+(i<=cur?'on':'')+'"></i>';
+  return h+'</div>';
+}
+function draw(){renderSaid();renderBoard();drawCard();}
+function drawCard(){
+  const el=$('card');
+  if(stage==='problems')return drawProblems(el);
+  if(stage==='done')return drawDone(el);
+  drawQuestion(el);
+}
+
+const EX=["We're a six-person chamber. Renewals are a mess, everything is in spreadsheets, and our board wants to see what we've accomplished.",
+          "Large professional society on Salesforce. We lose members after year one and want to spot at-risk members earlier."];
+
+function drawProblems(el){
+  el.innerHTML='<div class="qcard">'+progress()+
+   '<h2 style="margin-top:18px">What problem are you trying to solve?</h2>'+
+   '<div class="opts two" id="popts"></div>'+
+   '<div class="ta-wrap"><label class="sr" for="free">Describe it in your own words</label>'+
+   '<textarea id="free" placeholder="Or describe it in your own words"></textarea>'+
+   '<div class="ta-row"><button class="linkbtn" id="ex" type="button">Try an example</button><button class="btn ghost" id="addtxt" type="button">Add</button></div>'+
+   (heardMsg?'<div class="heard '+(heardMsg.none?'none':'')+'" role="status">'+heardMsg.text+'</div>':'')+
+   '</div>'+
+   '<div class="qfoot"><span></span><button class="btn primary" id="cont" type="button" '+(sigCount(S)?'':'disabled')+'>Continue</button></div></div>';
+  const box=$('popts');
+  PROBLEMS.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='opt';
+    const on=S.problems.includes(p.id);b.setAttribute('aria-pressed',on);
+    b.innerHTML=ico(p.ic)+'<span class="l">'+p.label+'</span>';
+    b.onclick=()=>{S.problems=on?S.problems.filter(x=>x!==p.id):S.problems.concat(p.id);heardMsg=null;track('problem_toggle',{problem:p.id});draw();};
+    box.appendChild(b);});
+  $('ex').onclick=()=>{$('free').value=EX[exIdx++%EX.length];$('free').focus();};
+  $('addtxt').onclick=()=>{
+    const v=$('free').value.trim();if(!v)return;
+    const got=applySignals(S,parseText(v));
+    track('free_text',{signals:got.length});
+    heardMsg=got.length?{text:'Picked up: '+got.map(g=>g.label).join(' · ')}
+      :{none:true,text:"Nothing specific picked up. Try naming the problem, or choose above."};
+    $('free').value='';
+    if(got.length)route();else draw();
+  };
+  $('cont').onclick=()=>{track('problems_done',{n:S.problems.length});heardMsg=null;route();};
+}
+
+function drawQuestion(el){
+  const q=curQ;const T={
+    org:['What kind of organization are you?',ORGS],
+    rev:["What's your annual revenue?",BANDS],
+    staff:['How many staff run your membership?',STAFF],
+    platform:['Do you already run on a CRM platform?',PLATFORMS],
+    extras:['What else do you run?',EXTRAS]}[q];
+  const why=(askedWhy&&askedWhy.q===q)?'<p class="why-asked">Narrows '+askedWhy.changed+' of 8 options</p>':'';
+  el.innerHTML='<div class="qcard">'+progress()+'<h2 style="margin-top:18px">'+T[0]+'</h2>'+why+'<div class="opts" id="qopts"></div>'+
+    '<div class="qfoot"><button class="linkbtn" id="skip" type="button">Skip</button><span class="r">'+
+    '<button class="linkbtn" id="finish" type="button">See my shortlist</button>'+(q==='extras'?'<button class="btn primary" id="xdone" type="button">Continue</button>':'')+'</span></div></div>';
+  const box=$('qopts');
+  if(q==='extras')draftExtras=S.extras.slice();
+  T[1].forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';
+    if(q==='extras'){
+      b.setAttribute('aria-pressed',draftExtras.includes(o.id));
+      b.innerHTML='<span class="box"></span><span class="l">'+o.label+'</span>';
+      b.onclick=()=>{draftExtras=draftExtras.includes(o.id)?draftExtras.filter(x=>x!==o.id):draftExtras.concat(o.id);
+        b.setAttribute('aria-pressed',draftExtras.includes(o.id));S.extras=draftExtras.slice();renderBoard();renderSaid();};
+    }else{
+      b.innerHTML='<span class="l">'+o.label+(o.help?'<span class="h">'+o.help+'</span>':'')+'</span>';
+      b.onclick=()=>{S[q]=o.id;track('answer',{q:q,v:o.id});heardMsg=null;route();};
+    }
+    box.appendChild(b);});
+  $('skip').onclick=()=>{S.skipped.push(q);track('skip',{q:q});route();};
+  $('finish').onclick=()=>{stage='done';track('finish_early',{});draw();};
+  if(q==='extras')$('xdone').onclick=()=>{S.extras=draftExtras.slice();if(!S.extras.length)S.skipped.push('extras');track('answer',{q:'extras',v:S.extras.join(',')});route();};
+}
+
+function drawDone(el){
+  const rows=evaluate(S);const strong=rows.filter(r=>r.state==='strong');
+  const list=(strong.length?strong:rows.filter(r=>r.state!=='unlikely').slice(0,3)).slice(0,3);
+  const picks=list.map(r=>{const p=PRODUCTS[r.id];
+    return '<div class="pick">'+logo(r.id,'sm')+'<div><strong>'+p.name+'</strong><span class="why">'+(r.pos[0]?r.pos[0].t:p.tag)+'</span></div></div>';}).join('');
+  let body;
+  if(submitted){
+    body='<div class="thanks" role="status">Thanks, <span id="nm"></span>. In the real version this sends your answers and shortlist to our team as one request.</div>';
+  }else if(showForm){
+    body='<form class="form" id="lead"><div class="row"><div><label for="fn">First name</label><input id="fn" required autocomplete="given-name"></div><div><label for="ln">Last name</label><input id="ln" required autocomplete="family-name"></div></div>'+
+      '<div><label for="em">Work email</label><input id="em" type="email" required autocomplete="email"></div>'+
+      '<div class="row"><div><label for="og">Organization</label><input id="og" required autocomplete="organization"></div><div><label for="tt">Title</label><input id="tt" autocomplete="organization-title"></div></div>'+
+      '<div><label for="ph">Phone (optional)</label><input id="ph" type="tel" autocomplete="tel"></div>'+
+      '<div><button class="btn primary" type="submit">Send my shortlist</button></div></form>';
+  }else{
+    body='<div class="cta-row"><button class="btn primary" id="cta1" type="button">Send me my shortlist</button><button class="btn ghost" id="cta2" type="button">Talk to an expert</button></div>'+
+      '<div class="qfoot"><button class="linkbtn" id="copy" type="button">'+(copied?'Link copied':'Copy link')+'</button><button class="linkbtn" id="back" type="button">Keep refining</button></div>';
+  }
+  el.innerHTML='<div class="qcard">'+progress()+'<h2 style="margin-top:18px">'+(strong.length?'Your shortlist':'Where we would start')+'</h2>'+picks+body+'</div>';
+  if($('nm'))$('nm').textContent=submitted.first;
+  const f=$('lead');
+  if(f)f.onsubmit=e=>{e.preventDefault();submitted={first:$('fn').value};track('form_submit',{});draw();};
+  if($('cta1'))$('cta1').onclick=()=>{showForm=true;track('cta',{which:'send'});draw();};
+  if($('cta2'))$('cta2').onclick=()=>{showForm=true;track('cta',{which:'expert'});draw();};
+  if($('copy'))$('copy').onclick=()=>{copied=true;try{navigator.clipboard.writeText(location.href.split('?')[0]+'?setup=demo')}catch(e){}draw();};
+  if($('back'))$('back').onclick=()=>{const nq=nextQuestion(S);if(nq){stage='q';curQ=nq.q;askedWhy=nq;}else{stage='problems';}draw();};
+}
+
+/* board interactions */
+gridEl.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  if(t.dataset.act==='toggle'){const id=t.dataset.id;openCards.has(id)?openCards.delete(id):openCards.add(id);track('why_toggle',{id:id});renderBoard();}
+  if(t.dataset.act==='visit'){e.preventDefault();track('product_click',{id:t.dataset.id});}
+});
+
+track('start',{});
+draw();
+</script>
+</body>
+</html>

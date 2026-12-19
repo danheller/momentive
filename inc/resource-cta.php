@@ -57,6 +57,9 @@ function momentive_resource_cta_config( int $post_id ): array {
 		case 'event':
 			return [ 'label' => __( 'Learn more', 'momentive' ), 'url' => $permalink ];
 
+		case 'podcast-episode':
+			return [ 'label' => __( 'Listen now', 'momentive' ), 'url' => $permalink ];
+
 		case 'guide':
 			return [ 'label' => __( 'Get the guide', 'momentive' ), 'url' => $permalink ];
 
@@ -353,7 +356,14 @@ function momentive_resource_card_meta_callback( array $post_data ): array {
 	// so the legacy publish-date slot is off.
 	$show_date = false;
 
+	// Featured image URL computed server-side. _embed's wp:featuredmedia fails
+	// for anonymous visitors when the attachment isn't publicly readable (e.g.
+	// uploaded to a draft/private parent), so filters.js prefers this.
+	$thumb_id  = get_post_thumbnail_id( $post_id );
+	$image_url = $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'large' ) : '';
+
 	return [
+		'image_url'      => $image_url ?: '',
 		'top_label_html' => momentive_resource_top_label_html( $post_id ),
 		'schedule_html'  => momentive_resource_schedule_html( $post_id ),
 		'cta_label'      => $config['label'],

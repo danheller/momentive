@@ -11,7 +11,7 @@
 				{ "color": "#DBD1E8",            "name": "Light Accent",       "slug": "light-accent" },
 				{ "color": "#EDE8F3",            "name": "Extra Light Accent", "slug": "extralight-accent" },
 				{ "color": "#F6F4F9",            "name": "Super Light Accent", "slug": "superlight-accent" },
-				{ "color": "#f26522",            "name": "Orange",             "slug": "secondary" },
+				{ "color": "#D44500",            "name": "Orange",             "slug": "secondary" }, 
 				{ "color": "#1D122C",            "name": "Dark Purple",        "slug": "dark" },
 				{ "color": "#AC96CA",            "name": "Brand Lilac",        "slug": "brand" },
 				{ "color": "#F0ECF5",            "name": "Light Lilac",        "slug": "aqua" },

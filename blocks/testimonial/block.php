@@ -16,7 +16,7 @@ add_action( 'init', function () {
 		'momentive-testimonial',
 		get_template_directory_uri() . '/assets/css/testimonial.css',
 		[],
-		wp_get_theme()->get( 'Version' )
+		filemtime( get_template_directory() . '/assets/css/testimonial.css' ),
 	);
 
 	register_block_type(

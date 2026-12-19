@@ -1,0 +1,144 @@
+{
+    "key": "group_6b3c0a1d0001",
+    "title": "Comparison Settings",
+    "fields": [
+        {
+            "key": "field_6b3c0a1d0002",
+            "label": "Page Type",
+            "name": "page_kind",
+            "aria-label": "",
+            "type": "radio",
+            "instructions": "Hub = the product's /alternatives/ page (one per product). Versus = a single competitor page.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "choices": {
+                "versus": "Versus (one competitor)",
+                "hub": "Hub (all alternatives for this product)"
+            },
+            "default_value": "versus",
+            "return_format": "value",
+            "allow_null": 0,
+            "other_choice": 0,
+            "layout": "vertical",
+            "allow_in_bindings": 0,
+            "save_other_choice": 0
+        },
+        {
+            "key": "field_6b3c0a1d0003",
+            "label": "Linked Product",
+            "name": "linked_product",
+            "aria-label": "",
+            "type": "post_object",
+            "instructions": "Our product this page is about. Sets the public URL: /products/{product slug}/alternatives/ or /products/{product slug}/vs-{competitor}/.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "post_type": [
+                "product"
+            ],
+            "taxonomy": [],
+            "return_format": "id",
+            "multiple": 0,
+            "allow_null": 0,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": "",
+            "allow_in_bindings": 0,
+            "bidirectional_target": []
+        },
+        {
+            "key": "field_6b3c0a1d0004",
+            "label": "Competitor Name",
+            "name": "competitor_name",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "As it should appear in the title, e.g. \"Golden\". The page title (\"{Product} vs. {Competitor}\") and URL are generated from this and the product; there is no title field.",
+            "required": 1,
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_6b3c0a1d0002",
+                        "operator": "==",
+                        "value": "versus"
+                    }
+                ]
+            ],
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_6b3c0a1d0005",
+            "label": "Competitor Logo",
+            "name": "competitor_logo",
+            "aria-label": "",
+            "type": "image",
+            "instructions": "Optional. The competitor's logo (SVG or PNG with a transparent background works best). Shown in the hub's competitor list and the page hero. Separate from the featured image, which is used for sharing/cards.",
+            "required": 0,
+            "conditional_logic": [
+                [
+                    {
+                        "field": "field_6b3c0a1d0002",
+                        "operator": "==",
+                        "value": "versus"
+                    }
+                ]
+            ],
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "return_format": "id",
+            "library": "all",
+            "min_width": "",
+            "min_height": "",
+            "min_size": "",
+            "max_width": "",
+            "max_height": "",
+            "max_size": "",
+            "mime_types": "",
+            "allow_in_bindings": 0,
+            "preview_size": "medium"
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "comparison"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": 0,
+    "display_title": "",
+    "allow_ai_access": false,
+    "ai_description": "",
+    "modified": 1797616937
+}

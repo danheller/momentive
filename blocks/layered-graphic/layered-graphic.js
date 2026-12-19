@@ -8,6 +8,14 @@
  *     first number from 0. The final text is always present for assistive tech.
  *  3. Parallax: sets --p (-1…1) on graphics currently in the viewport; the CSS
  *     moves each layer by its own depth.
+ *  4. Stagger: inside a `.lg-stagger` container, each `.lg-pop` item (or, if
+ *     none are marked, each direct child) gets an index in --i; the CSS pops
+ *     them in one after another. Optional `data-stagger="90"` sets the step in
+ *     ms (default 70).
+ *  5. Replay in tabs: a graphic inside a hidden container (e.g. an inactive
+ *     momentive/tabs panel) is reset when it is hidden, so the entrance, meter
+ *     fills, count-up and stagger play again each time its tab is opened.
+ *     Ordinary scrolling out of view does not replay.
  *
  * Skipped entirely under prefers-reduced-motion (everything shows its final
  * state). Without JS the page is already in the final state.
@@ -26,84 +34,62 @@
 	}
 
 	/* ---------- count-up ---------- */
-	function firstNumberNode( root ) {
-		var walker = document.createTreeWalker( root, NodeFilter.SHOW_TEXT );
-		var node;
-		while ( ( node = walker.nextNode() ) ) {
-			if ( /\d/.test( node.nodeValue ) ) {
-				return node;
-			}
-		}
-		return null;
-	}
-
+	// The count-up itself lives in assets/js/site-utils.js (SiteUtils.createCountUp,
+	// shared with the Stat block styles); this script only decides WHEN it plays.
+	// 'site-utils' is a registered dependency of this script (block.php).
 	function countUp( el ) {
-		if ( el.dataset.lgCounted ) {
-			return;
+		var counter = window.SiteUtils && window.SiteUtils.createCountUp( el, { srClass: 'lg-sr-only' } );
+		if ( counter ) {
+			counter.run();
 		}
-		el.dataset.lgCounted = '1';
-
-		var node = firstNumberNode( el );
-		if ( ! node ) {
-			return;
-		}
-		var match = node.nodeValue.match( /(\d[\d,]*)(\.(\d+))?/ );
-		if ( ! match ) {
-			return;
-		}
-
-		var original = node.nodeValue;
-		var end      = parseFloat( ( match[ 1 ] + ( match[ 2 ] || '' ) ).replace( /,/g, '' ) );
-		var decimals = match[ 3 ] ? match[ 3 ].length : 0;
-		var grouped  = match[ 1 ].indexOf( ',' ) !== -1;
-		var before   = original.slice( 0, match.index );
-		var after    = original.slice( match.index + match[ 0 ].length );
-
-		// Screen readers get the final text once; the animating copy is hidden.
-		var sr = document.createElement( 'span' );
-		sr.className = 'lg-sr-only';
-		sr.textContent = original;
-		var live = document.createElement( 'span' );
-		live.setAttribute( 'aria-hidden', 'true' );
-		node.parentNode.replaceChild( live, node );
-		live.parentNode.insertBefore( sr, live );
-
-		function format( n ) {
-			return n.toLocaleString( 'en-US', {
-				minimumFractionDigits: decimals,
-				maximumFractionDigits: decimals,
-				useGrouping: grouped,
-			} );
-		}
-
-		var start = performance.now();
-		var duration = 1800;
-		( function tick( now ) {
-			var k = Math.min( ( now - start ) / duration, 1 );
-			var eased = 1 - Math.pow( 1 - k, 3 );
-			live.textContent = before + format( end * eased ) + after;
-			if ( k < 1 ) {
-				requestAnimationFrame( tick );
-			} else {
-				live.textContent = original;
-			}
-		} )( start );
 	}
+
+	var COUNT_SEL = '.is-style-graphic-stat, [data-count-up]';
 
 	/* ---------- entrance + count-up trigger ---------- */
+	// Marks stagger items and numbers them. Runs once per graphic, before it
+	// is first observed.
+	function prepStagger( g ) {
+		[].forEach.call( g.querySelectorAll( '.lg-stagger' ), function ( box ) {
+			var items = [].slice.call( box.querySelectorAll( '.lg-pop' ) );
+			if ( ! items.length ) {
+				items = [].slice.call( box.children );
+				items.forEach( function ( el ) {
+					el.classList.add( 'lg-pop' );
+				} );
+			}
+			items.forEach( function ( el, i ) {
+				el.style.setProperty( '--i', i );
+			} );
+			var step = parseInt( box.getAttribute( 'data-stagger' ), 10 );
+			if ( step > 0 ) {
+				box.style.setProperty( '--lg-step', step + 'ms' );
+			}
+		} );
+	}
+
+	// The observer stays attached (no unobserve) so a graphic in a tab panel
+	// can be reset when the panel is hidden and played again when it returns.
+	// A graphic that merely scrolls off-screen is left in its played state.
 	var seen = new IntersectionObserver( function ( entries ) {
 		entries.forEach( function ( entry ) {
-			if ( ! entry.isIntersecting ) {
-				return;
-			}
 			var g = entry.target;
-			g.classList.add( 'in-view' );
-			[].forEach.call( g.querySelectorAll( '.is-style-graphic-stat, [data-count-up]' ), countUp );
-			seen.unobserve( g );
+			if ( entry.isIntersecting ) {
+				g.classList.add( 'in-view' );
+				[].forEach.call( g.querySelectorAll( COUNT_SEL ), countUp );
+			} else if ( g.classList.contains( 'in-view' ) && g.closest( '[hidden]' ) ) {
+				g.classList.remove( 'in-view' );
+				[].forEach.call( g.querySelectorAll( COUNT_SEL ), function ( el ) {
+					if ( el._countUp ) {
+						el._countUp.reset();
+					}
+				} );
+			}
 		} );
 	}, { threshold: 0.35 } );
 
 	graphics.forEach( function ( g ) {
+		prepStagger( g );
 		g.classList.add( 'is-armed' );
 		seen.observe( g );
 	} );

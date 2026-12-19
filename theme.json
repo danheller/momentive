@@ -142,7 +142,7 @@
 				"one": 1
 			},
 			"spacing": {
-				"gap": "2.5rem"
+				"gap": "1.5rem"
 			},
 			"slimSize": "40rem",
 			"narrowSize": "48rem",
@@ -308,12 +308,17 @@
 				{
 					"name": "Display",
 					"slug": "display",
-					"size": "clamp(2.5rem, 4.5vw, 3.5rem)"
+					"size": "clamp(2.25rem, 4.5vw, 3.5rem)"
 				},
 				{
 					"name": "Display Large",
 					"slug": "display-large",
 					"size": "clamp(2.5rem, 5vw, 4rem)"
+				},
+				{
+					"name": "Display XL",
+					"slug": "display-xl",
+					"size": "clamp(3.5rem, 5.5vw, 4.5rem)"
 				}
 			]
 		},

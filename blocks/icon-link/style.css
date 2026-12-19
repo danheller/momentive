@@ -65,8 +65,9 @@
 	flex: 0 0 1.5rem;
 }
 
-.icon-link--large {
+.icon-link--large, .icon-link--x-small {
 	align-items: center;
+	gap: .25rem;
 }
 
 .icon-link--large:has(.icon-link__tagline) {
@@ -78,6 +79,13 @@
 	height: 2.25rem;
 	flex: 0 0 2.25rem;
 }
+
+.icon-link--x-small .icon-link__icon {
+	width: 1rem;
+	height: 1rem;
+	flex: 0 0 1rem;
+}
+
 
 /* -----------------------------------------------------------------------
    Icon
@@ -190,6 +198,13 @@
 	background-repeat: no-repeat;
 	background-size: contain;
 	pointer-events: none;
+}
+
+.icon-link.no-background:after {
+	display: none;
+}
+.icon-link.no-background:hover {
+	background: none;
 }
 
 

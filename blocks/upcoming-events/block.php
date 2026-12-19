@@ -13,7 +13,8 @@
  *
  * ACF fields (block-level):
  *   heading  — section heading, default "Upcoming Events"
- *   count    — number of events to show, default 3
+ *   count    — max events to show, default 9. 3 or fewer render as the static
+ *              grid; more than 3 render as a Splide carousel (.resources-slider).
  */
 
 // ── Registration ──────────────────────────────────────────────────────────────
@@ -41,10 +42,11 @@ if ( ! function_exists( 'momentive_register_upcoming_events_block' ) ) {
 				],
 				[
 					'key'           => 'field_6b00fe00a0003',
-					'label'         => 'Number of Events',
+					'label'         => 'Max Number of Events',
 					'name'          => 'count',
 					'type'          => 'number',
-					'default_value' => 3,
+					'instructions'  => 'Up to 3 events show as a grid; more than 3 become a carousel.',
+					'default_value' => 9,
 					'min'           => 1,
 					'max'           => 12,
 					'step'          => 1,
@@ -68,6 +70,19 @@ if ( ! function_exists( 'momentive_register_upcoming_events_block' ) ) {
 			wp_get_theme()->get( 'Version' )
 		);
 	} );
+
+	// Carousel-mode layout (only matters when >3 events render as a slider).
+	add_action( 'enqueue_block_assets', function (): void {
+		// Also on the Resources archive page, where the block may be placed via a
+		// template/pattern that momentive_content_has_block() doesn't see.
+		if ( ! is_admin() && ! is_page( 'resources' ) && ! momentive_content_has_block( 'momentive/upcoming-events' ) ) return;
+		wp_enqueue_style(
+			'momentive-upcoming-events',
+			get_template_directory_uri() . '/blocks/upcoming-events/upcoming-events.css',
+			[],
+			filemtime( get_template_directory() . '/blocks/upcoming-events/upcoming-events.css' )
+		);
+	} );
 }
 
 // ── Render template ───────────────────────────────────────────────────────────
@@ -76,7 +91,7 @@ if ( ! isset( $block ) ) return;
 
 $heading = get_field( 'heading' ) ?: 'Upcoming Events';
 $count   = (int) get_field( 'count' );
-$count   = $count > 0 ? $count : 3;
+$count   = $count > 0 ? $count : 9;
 
 // Query webinars and product overviews with a future (or today) webinar_date.
 // webinar_date is stored by ACF in Ymd format, which is lexicographically
@@ -123,15 +138,28 @@ if ( ! $query->have_posts() ) {
 	return;
 }
 
-$anchor     = ! empty( $block['anchor'] ) ? ' id="' . esc_attr( $block['anchor'] ) . '"' : '';
-$col_class  = 'upcoming-events-grid is-layout-grid columns-3 wp-block-post-template';
+$anchor = ! empty( $block['anchor'] ) ? ' id="' . esc_attr( $block['anchor'] ) . '"' : '';
+
+// More than 3 events → carousel (Splide, via the shared .resources-slider hookup
+// in assets/js/sliders.js: 3 / 2 / 1 per page by breakpoint, dot pagination).
+// 3 or fewer → the static 3-column grid, unchanged.
+$as_slider = $query->post_count > 3;
+if ( $as_slider && ! is_admin() ) {
+	wp_enqueue_script( 'sliders' );
+}
+
+$wrap_class = 'upcoming-events-block' . ( $as_slider ? ' resources-slider' : '' );
+$col_class  = $as_slider
+	? 'upcoming-events__grid'
+	: 'upcoming-events-grid is-layout-grid column-grid columns-3 wp-block-post-template';
 ?>
-<div class="upcoming-events-block"<?php echo $anchor; ?>>
+<div class="<?php echo esc_attr( $wrap_class ); ?>"<?php echo $anchor; ?>>
 
 	<?php if ( $heading ) : ?>
 	<p class="h3 has-large-font-size"><?php echo esc_html( $heading ); ?></p>
 	<?php endif; ?>
 
+	<?php if ( $as_slider ) : ?><div class="upcoming-events__track"><?php endif; ?>
 	<ul class="<?php echo esc_attr( $col_class ); ?>" role="list">
 	<?php
 	while ( $query->have_posts() ) :
@@ -140,7 +168,7 @@ $col_class  = 'upcoming-events-grid is-layout-grid columns-3 wp-block-post-templ
 		$title     = get_the_title();
 		$post_type = get_post_type();
 		?>
-		<li class="upcoming-events-block__item">
+		<li class="upcoming-events-block__item upcoming-events__item">
 		<div class="story-card">
 
 			<?php
@@ -215,5 +243,6 @@ $col_class  = 'upcoming-events-grid is-layout-grid columns-3 wp-block-post-templ
 	wp_reset_postdata();
 	?>
 	</ul>
+	<?php if ( $as_slider ) : ?></div><!-- .upcoming-events__track --><?php endif; ?>
 
 </div>

@@ -1,0 +1,149 @@
+{
+    "key": "group_podcast_settings",
+    "title": "Podcast Episode Settings",
+    "fields": [
+        {
+            "key": "field_podcast_sync_locked",
+            "label": "Stop syncing this episode",
+            "name": "sync_locked",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "Episodes are refreshed from the podcast feed when the feed's copy changes. Tick this to keep your edits to the title, show notes and excerpt.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": { "width": "", "class": "", "id": "" },
+            "message": "Don't overwrite this episode from the feed",
+            "default_value": 0,
+            "allow_in_bindings": 0,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": ""
+        },
+        {
+            "key": "field_podcast_youtube_url",
+            "label": "YouTube URL",
+            "name": "youtube_url",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "Drives the embedded player and the 16:9 card image.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": { "width": "33", "class": "", "id": "" },
+            "default_value": "",
+            "placeholder": "https://www.youtube.com/watch?v=…"
+        },
+        {
+            "key": "field_podcast_apple_url",
+            "label": "Apple Podcasts URL",
+            "name": "apple_url",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": { "width": "33", "class": "", "id": "" },
+            "default_value": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_podcast_spotify_url",
+            "label": "Spotify URL",
+            "name": "spotify_url",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": { "width": "33", "class": "", "id": "" },
+            "default_value": "",
+            "placeholder": "https://open.spotify.com/episode/…"
+        },
+        {
+            "key": "field_podcast_audio_url",
+            "label": "Audio file URL",
+            "name": "audio_url",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "From the feed. Used by the built-in audio player when there is no YouTube video.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": { "width": "50", "class": "", "id": "" },
+            "default_value": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_podcast_transcript_url",
+            "label": "Transcript URL",
+            "name": "transcript_url",
+            "aria-label": "",
+            "type": "url",
+            "instructions": "From the feed (plain text).",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": { "width": "50", "class": "", "id": "" },
+            "default_value": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_podcast_duration",
+            "label": "Duration",
+            "name": "duration",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "HH:MM:SS or MM:SS.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": { "width": "34", "class": "", "id": "" },
+            "default_value": "",
+            "placeholder": "",
+            "maxlength": 12
+        },
+        {
+            "key": "field_podcast_season_number",
+            "label": "Season",
+            "name": "season_number",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": { "width": "33", "class": "", "id": "" },
+            "default_value": "",
+            "min": 1,
+            "step": 1
+        },
+        {
+            "key": "field_podcast_episode_number",
+            "label": "Episode",
+            "name": "episode_number",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": { "width": "33", "class": "", "id": "" },
+            "default_value": "",
+            "min": 1,
+            "step": 1
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "podcast-episode"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": 0,
+    "modified": 1783900000
+}

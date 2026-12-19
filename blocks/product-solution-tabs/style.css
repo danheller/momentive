@@ -43,7 +43,7 @@
 			color: var(--light-color, #fff);
 		}
 
-		&[data-tab=data-analytics], &[data-tab=donor-management], &[data-tab=community] {
+		&[data-tab=momentiveiq], &[data-tab=data-analytics], &[data-tab=donor-management], &[data-tab=community] {
 			display: none;
 		}
 	}
@@ -199,7 +199,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		margin-bottom: 1.75rem;
+		margin-bottom: .5rem;
 	}
 
 	.card-icon {

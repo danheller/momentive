@@ -60,6 +60,48 @@ function momentive_post_byline_render( $attributes, $content, $block ): string {
 
 	$author_post = get_post_meta( $post_id, 'post_author_ref', true );
 
+	// How (if at all) to link the author — see momentive_person_link_mode():
+	// 'page' = full profile page, 'lightbox' = bio in a dialog, 'none' = plain text.
+	$link_mode   = 'none';
+	$author_url  = '';
+	$author_dom  = '';
+	$author_dlg  = '';
+	if ( $author_post && function_exists( 'momentive_person_link_mode' ) ) {
+		$link_mode = momentive_person_link_mode( (int) $author_post );
+		if ( 'page' === $link_mode ) {
+			$author_url = get_permalink( $author_post );
+		} elseif ( 'lightbox' === $link_mode ) {
+			$author_url = get_permalink( $author_post ); // no-JS fallback: the person's own page
+			$author_dom = 'person-byline-' . sanitize_html_class( get_post_field( 'post_name', $author_post ) );
+			$author_dlg = momentive_person_dialog_html( (int) $author_post, $author_dom );
+
+			// Reuse the Person block's lightbox script and styles.
+			wp_enqueue_style( 'momentive-person', get_template_directory_uri() . '/assets/css/person.css', [], wp_get_theme()->get( 'Version' ) );
+			wp_enqueue_script( 'momentive-person', get_template_directory_uri() . '/blocks/person/view.js', [], wp_get_theme()->get( 'Version' ), true );
+		}
+	}
+
+	// Wraps $inner in the author link (or returns it untouched when unlinked).
+	// $decorative: the avatar link duplicates the name link, so hide it from
+	// assistive tech and the tab order.
+	$link_author = function ( string $inner, bool $decorative = false ) use ( $link_mode, $author_url, $author_dom ): string {
+		if ( 'none' === $link_mode || '' === $inner ) {
+			return $inner;
+		}
+		$attrs = sprintf( 'class="byline__link" href="%s"', esc_url( $author_url ) );
+		if ( 'lightbox' === $link_mode ) {
+			// Only the name link carries the id; view.js uses it for the #person-… deep link.
+			$attrs .= sprintf( ' data-person-target="%s-dialog"', esc_attr( $author_dom ) );
+			if ( ! $decorative ) {
+				$attrs .= sprintf( ' id="%s"', esc_attr( $author_dom ) );
+			}
+		}
+		if ( $decorative ) {
+			$attrs .= ' aria-hidden="true" tabindex="-1"';
+		}
+		return '<a ' . $attrs . '>' . $inner . '</a>';
+	};
+
 	// Build author data from the People CPT entry referenced by post_author_ref.
 
 	if ( $author_post ) {
@@ -118,13 +160,13 @@ function momentive_post_byline_render( $attributes, $content, $block ): string {
 	<div class="byline">
 
 		<?php if ( $author_avatar ) : ?>
-		<div class="byline__photo"><?php echo $author_avatar; ?></div>
+		<div class="byline__photo"><?php echo $link_author( $author_avatar, true ); ?></div>
 		<?php endif; ?>
 
 		<div class="byline__text">
 
 			<?php if ( $author_name ) : ?>
-			<span class="byline__name"><?php echo esc_html( $author_name ); ?></span>
+			<span class="byline__name"><?php echo $link_author( esc_html( $author_name ) ); ?></span>
 			<?php endif; ?>
 
 			<?php if ( $has_meta ) : ?>
@@ -134,6 +176,7 @@ function momentive_post_byline_render( $attributes, $content, $block ): string {
 			<?php endif; ?>
 		</div>
 		<?php echo $reading_html; ?>
+		<?php echo $author_dlg; // lightbox <dialog>, hidden until view.js opens it ?>
 	</div>
 	<?php
 	return ob_get_clean();

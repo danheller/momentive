@@ -8,7 +8,7 @@
  * rebuild is complete). Registers four widgets:
  *
  *  1. Content Overview  — post-type counts, no bar chart
- *  2. Featured Content  — "Featured"-tagged blog posts + latest resources
+ *  2. Featured Content  — pinned Featured Resources (up to 3) + "Featured"-tagged blog posts + latest resources
  *  3. Quick Links       — one-click shortcuts to common tasks
  *  4. Duplicate Images  — AJAX-powered media-library deduplication tool
  */
@@ -170,6 +170,7 @@ function msw_dash_content_overview_cb(): void {
         'infographic'     => 'Infographics',
         'event'           => 'Events',
         'video'           => 'Videos',
+        'podcast-episode' => 'Podcast Episodes',
         'toolkit'         => 'Toolkits',
         'people'          => 'People',
         'client'          => 'Clients',
@@ -232,41 +233,60 @@ function msw_dash_content_overview_cb(): void {
 function msw_dash_featured_content_cb(): void {
     msw_dash_styles();
 
-    // ── Pinned Featured Resource (Settings → Featured Content) ───────────────
+    // ── Featured Resources (Settings → Featured Content) ─────────────────────
+    // Up to three, in display order. Slot 1 is the lead (Resources archive +
+    // large homepage card). Slots not pinned by hand are filled from the
+    // "featured" tag; anything still empty is topped up with the newest
+    // resources by the homepage block (when its "fill" option is on).
     $settings_url = admin_url( 'options-general.php?page=momentive-featured-content' );
-    $pinned_id    = function_exists( 'momentive_get_featured_resource' )
-        ? momentive_get_featured_resource( /* with_fallback = */ false )
-        : 0;
+    $pinned_ids   = function_exists( 'momentive_get_pinned_resources' )
+        ? array_slice( momentive_get_pinned_resources(), 0, 3 )
+        : [];
+    $featured_ids = function_exists( 'momentive_get_featured_resources' )
+        ? momentive_get_featured_resources( 3 )
+        : [];
 
     echo '<div class="msw-widget" style="margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid #e5e5e5">';
     echo '<h4 style="display:flex;justify-content:space-between;align-items:center">'
-        . 'Pinned Featured Resource'
+        . 'Featured Resources'
         . ' <a href="' . esc_url( $settings_url ) . '" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px">Change →</a>'
         . '</h4>';
 
-    if ( $pinned_id ) {
-        $type_obj  = get_post_type_object( get_post_type( $pinned_id ) );
-        $type_lbl  = $type_obj->labels->singular_name ?? get_post_type( $pinned_id );
-        $thumb_url = get_the_post_thumbnail_url( $pinned_id, 'thumbnail' );
-        echo '<ul class="msw-featured-list"><li>';
-        if ( $thumb_url ) {
-            echo '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="lazy">';
-        } else {
-            echo '<div class="msw-no-thumb"></div>';
+    if ( $featured_ids ) {
+        echo '<ul class="msw-featured-list">';
+        foreach ( $featured_ids as $i => $fid ) {
+            $type_obj  = get_post_type_object( get_post_type( $fid ) );
+            $type_lbl  = $type_obj->labels->singular_name ?? get_post_type( $fid );
+            $thumb_url = get_the_post_thumbnail_url( $fid, 'thumbnail' );
+            $slot      = $i === 0 ? 'Lead' : (string) ( $i + 1 );
+            $source    = in_array( $fid, $pinned_ids, true ) ? 'Pinned' : 'Auto (tagged "featured")';
+            echo '<li>';
+            if ( $thumb_url ) {
+                echo '<img src="' . esc_url( $thumb_url ) . '" alt="" loading="lazy">';
+            } else {
+                echo '<div class="msw-no-thumb"></div>';
+            }
+            echo '<div>'
+                . '<a href="' . esc_url( get_edit_post_link( $fid, 'raw' ) ) . '">'
+                . '<span class="msw-post-title">' . esc_html( get_the_title( $fid ) ) . '</span>'
+                . '</a>'
+                . '<span class="msw-post-meta">'
+                . esc_html( $slot ) . ' &middot; ' . esc_html( $source ) . ' &middot; '
+                . esc_html( $type_lbl ) . ' &middot; ' . esc_html( get_the_date( 'M j, Y', $fid ) )
+                . ' &middot; <a href="' . esc_url( get_permalink( $fid ) ) . '" target="_blank" rel="noopener">View ↗</a>'
+                . '</span>'
+                . '</div>';
+            echo '</li>';
         }
-        echo '<div>'
-            . '<a href="' . esc_url( get_edit_post_link( $pinned_id, 'raw' ) ) . '">'
-            . '<span class="msw-post-title">' . esc_html( get_the_title( $pinned_id ) ) . '</span>'
-            . '</a>'
-            . '<span class="msw-post-meta">'
-            . esc_html( $type_lbl ) . ' &middot; ' . esc_html( get_the_date( 'M j, Y', $pinned_id ) )
-            . ' &middot; <a href="' . esc_url( get_permalink( $pinned_id ) ) . '" target="_blank" rel="noopener">View ↗</a>'
-            . '</span>'
-            . '</div>';
-        echo '</li></ul>';
-    } else {
-        echo '<p class="msw-empty-note">No resource pinned — showing the latest "featured"-tagged resource as fallback. '
-            . '<a href="' . esc_url( $settings_url ) . '">Pin a specific resource →</a></p>';
+        echo '</ul>';
+    }
+
+    $open_slots = 3 - count( $featured_ids );
+    if ( $open_slots > 0 ) {
+        echo '<p class="msw-empty-note">'
+            . ( $featured_ids ? esc_html( $open_slots ) . ' open slot' . ( $open_slots > 1 ? 's' : '' ) . ' — ' : 'Nothing pinned — ' )
+            . 'the homepage tops up with the newest resources. '
+            . '<a href="' . esc_url( $settings_url ) . '">Pin up to three →</a></p>';
     }
     echo '</div>';
 
@@ -331,7 +351,7 @@ function msw_dash_featured_content_cb(): void {
     wp_reset_postdata();
     echo '</div>';
 
-    // ── Section B: Latest Resources (most recent across resource CPTs) ────────
+    // ── Section B: Latest Resources (most recently modified across resource CPTs) ─
     echo '<div>';
     echo '<h4>Latest Resources</h4>';
 
@@ -347,7 +367,7 @@ function msw_dash_featured_content_cb(): void {
             'post_type'      => array_values( $resource_types ),
             'post_status'    => 'publish',
             'posts_per_page' => 5,
-            'orderby'        => 'date',
+            'orderby'        => 'modified',
             'order'          => 'DESC',
             'no_found_rows'  => true,
         ] );
@@ -381,7 +401,7 @@ function msw_dash_featured_content_cb(): void {
                             <span class="msw-post-title"><?php the_title(); ?></span>
                         </a>
                         <span class="msw-post-meta">
-                            <?php echo esc_html( $type_lbl ); ?> · <?php echo get_the_date(); ?> ·
+                            <?php echo esc_html( $type_lbl ); ?> · Modified <?php echo esc_html( get_the_modified_date() ); ?> ·
                             <a href="<?php echo esc_url( $view_url ); ?>" target="_blank" rel="noopener">View ↗</a>
                         </span>
                     </div>

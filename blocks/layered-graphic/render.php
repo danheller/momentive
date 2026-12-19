@@ -26,10 +26,14 @@ $parallax  = ! empty( $attributes['parallax'] );
 // Inner photo drift needs the image scaled up ~8% (which crops its edges); screenshots turn it off.
 $photo_drift = ! array_key_exists( 'photoParallax', $attributes ) || ! empty( $attributes['photoParallax'] );
 
-if ( ! $media_id && ! $media_url ) {
+// "Plain" mode: no photo, just a coloured frame (Color panel) with overlays on it.
+$plain = ! empty( $attributes['plain'] ) && ! $media_id && ! $media_url;
+
+if ( ! $plain && ! $media_id && ! $media_url ) {
 	return;
 }
 
+$img = '';
 if ( $media_id ) {
 	$meta = wp_get_attachment_metadata( $media_id );
 	if ( is_array( $meta ) && ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
@@ -38,7 +42,8 @@ if ( $media_id ) {
 	}
 	$img_attrs = [
 		'class'   => 'lg-img',
-		'sizes'   => '(max-width: 900px) 100vw, 600px',
+		// 720px leaves headroom for the lg-bleed-right/left classes (graphic grows up to ~10rem wider).
+		'sizes'   => '(max-width: 900px) 100vw, 720px',
 		'loading' => 'lazy',
 	];
 	if ( '' !== $alt ) {
@@ -57,20 +62,26 @@ if ( empty( $img ) && $media_url ) {
 	);
 }
 
-if ( ! $img ) {
+if ( ! $img && ! $plain ) {
 	return;
 }
 
-$inset_pct = 'none' === $inset ? 0 : 16;
+$inset_pct = ( 'none' === $inset || $plain ) ? 0 : 16;
 $ratio     = ( $width && $height ) ? ( $width / $height ) : 1.2;
-$ratio     = $ratio / ( 1 - $inset_pct / 100 );
+if ( $plain ) {
+	$ratio = max( 0.3, min( 4, (float) ( $attributes['aspect'] ?? 1.2 ) ) );
+}
+$ratio = $ratio / ( 1 - $inset_pct / 100 );
 
 $classes = [ 'layered-graphic' ];
 if ( ! $photo_drift ) {
 	$classes[] = 'no-photo-drift';
 }
-if ( 'none' !== $inset ) {
+if ( 'none' !== $inset && ! $plain ) {
 	$classes[] = 'has-inset-' . $inset;
+}
+if ( $plain ) {
+	$classes[] = 'is-plain';
 }
 
 $wrapper = get_block_wrapper_attributes( [
@@ -80,8 +91,8 @@ $wrapper = get_block_wrapper_attributes( [
 ] );
 
 printf(
-	'<div %s><div class="lg-stage"><figure class="lg-photo">%s</figure>%s</div></div>',
+	'<div %s><div class="lg-stage">%s%s</div></div>',
 	$wrapper, // phpcs:ignore WordPress.Security.EscapeOutput -- built by core.
-	$img,     // phpcs:ignore WordPress.Security.EscapeOutput -- core image markup.
+	$img ? '<figure class="lg-photo">' . $img . '</figure>' : '', // phpcs:ignore WordPress.Security.EscapeOutput -- core image markup.
 	$content  // phpcs:ignore WordPress.Security.EscapeOutput -- rendered inner blocks.
 );

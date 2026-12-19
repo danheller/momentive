@@ -129,6 +129,7 @@
 							label:    __( 'Icon size', 'momentive' ),
 							value:    iconSize,
 							options:  [
+								{ label: __( 'Extra Small (16px)', 'momentive' ), value: 'x-small' },
 								{ label: __( 'Small (24px)', 'momentive' ), value: 'small' },
 								{ label: __( 'Large (48px)', 'momentive' ), value: 'large' },
 							],

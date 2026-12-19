@@ -20,41 +20,75 @@
 	};
 
 	// Expand/collapse for overflowing .lower-label term lists inside .story-card.
-	// Idempotent: safe to call repeatedly on the same root (re-binds via clone).
+	// Idempotent: safe to call repeatedly on the same root (already-bound labels are skipped).
 	Utils.initLowerLabels = function ( container ) {
 		const root = container ?? document;
 
-		root.querySelectorAll( '.story-card .lower-label' ).forEach( el => {
-			// Drop any prior listeners by replacing the node.
-			const fresh = el.cloneNode( true );
-			el.replaceWith( fresh );
-		} );
+		// Shared registry so one debounced resize listener re-measures every label.
+		if ( ! Utils.lowerLabelRefreshers ) {
+			Utils.lowerLabelRefreshers = [];
+			window.addEventListener( 'resize', Utils.debounce( () => {
+				Utils.lowerLabelRefreshers.forEach( fn => fn() );
+			}, 150 ) );
+		}
 
-		root.querySelectorAll( '.story-card .lower-label' ).forEach( el => {
-			if ( el.scrollHeight <= el.clientHeight + 2 ) return;
+		// Already-bound labels keep their listeners, so they're skipped rather than
+		// cloned/replaced (the old clone approach mutated the DOM for every card and
+		// then measured, forcing a synchronous reflow on load).
+		// Reads are batched first and all writes happen afterwards, so layout is
+		// computed at most once no matter how many cards there are.
+		const pending = Array.from( root.querySelectorAll( '.story-card .lower-label' ) )
+			.filter( el => ! el.dataset.lowerLabelBound );
+		const overflowing = pending.filter( el => el.scrollHeight > el.clientHeight + 2 );
 
-			el.style.cursor = 'pointer';
-			el.setAttribute( 'title', 'Show all categories' );
-			el.setAttribute( 'role', 'button' );
-			el.setAttribute( 'tabindex', '0' );
+		overflowing.forEach( el => {
+			el.dataset.lowerLabelBound = '1';
+			el.classList.add( 'has-toggle' );
 
-			function toggle( e ) {
-				// Uncomment if you want clicks on category links to skip the toggle:
-				// if ( e.target.tagName === 'A' ) return;
-				el.classList.toggle( 'is-expanded' );
-				el.setAttribute( 'title',
-					el.classList.contains( 'is-expanded' )
-						? 'Show fewer categories'
-						: 'Show all categories'
-				);
-			}
+			// A real <button> sibling of the links. The container itself must not be
+			// role="button": it holds focusable <a> tags, and nested interactive
+			// controls fail axe's nested-interactive rule.
+			const btn = document.createElement( 'button' );
+			btn.type = 'button';
+			btn.className = 'lower-label__toggle';
+			btn.textContent = 'More tags';
+			btn.setAttribute( 'aria-expanded', 'false' );
+			btn.setAttribute( 'aria-label', 'Show all categories' );
+			el.appendChild( btn );
 
-			el.addEventListener( 'click', toggle );
-			el.addEventListener( 'keydown', e => {
-				if ( e.key === 'Enter' || e.key === ' ' ) {
-					e.preventDefault();
-					toggle( e );
-				}
+			// Tags clipped by overflow:hidden must not be tabbable (focus would land on
+			// something invisible). While collapsed, links below the visible height get
+			// tabindex="-1"; expanding restores them. collapsedH is measured only when
+			// collapsed and settled (init / resize), never mid-transition.
+			const links = Array.from( el.querySelectorAll( 'a' ) );
+			let collapsedH = el.clientHeight;
+			const applyClipped = () => {
+				const expanded = el.classList.contains( 'is-expanded' );
+				links.forEach( a => {
+					const clipped = ! expanded && a.offsetTop + a.offsetHeight > collapsedH + 2;
+					if ( clipped ) {
+						a.setAttribute( 'tabindex', '-1' );
+						a.dataset.clipped = '1';
+					} else if ( a.dataset.clipped ) {
+						a.removeAttribute( 'tabindex' );
+						delete a.dataset.clipped;
+					}
+				} );
+			};
+			Utils.lowerLabelRefreshers.push( () => {
+				if ( ! el.classList.contains( 'is-expanded' ) ) collapsedH = el.clientHeight;
+				applyClipped();
+			} );
+			applyClipped();
+
+			btn.addEventListener( 'click', () => {
+				const open = el.classList.toggle( 'is-expanded' );
+				btn.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+				btn.setAttribute( 'aria-label', open ? 'Show fewer categories' : 'Show all categories' );
+				btn.textContent = open ? 'Less tags' : 'More tags';
+				applyClipped();
+				// If focus was on a link that just got clipped, hand it to the toggle.
+				if ( ! open && document.activeElement?.dataset?.clipped ) btn.focus();
 			} );
 		} );
 	};
@@ -146,7 +180,120 @@
 			requestAnimationFrame( update );
 		}, { passive: true } );
 
-		update(); // set initial position without waiting for the first scroll
+		// Set the initial position without waiting for the first scroll, but not
+		// synchronously during DOMContentLoaded (the rect read would force layout).
+		requestAnimationFrame( update );
+	};
+
+	// Count-up controller for one element. Animates the FIRST number found in the
+	// element's text from 0 to its final value, keeping whatever surrounds it
+	// ("$14+" → prefix "$", suffix "+"; "8,000+" keeps its thousands grouping;
+	// "2X", "98.6%" and so on all work). Returns { run, reset } (cached on
+	// el._countUp), or null when the element has no number.
+	//
+	// Accessibility: the final text is kept once in a visually hidden copy and
+	// the animating copy is aria-hidden, so screen readers never hear the count.
+	// Layout: the final text is also written to data-final, which CSS can use to
+	// reserve the final width (see .is-style-stat-number::before) so neighbours
+	// don't reflow while the digits change.
+	//
+	// opts.srClass  class for the hidden copy (default 'sr-only')
+	// opts.duration ms (default: data-count-duration, else 1800)
+	Utils.createCountUp = function ( el, opts ) {
+		if ( el._countUp ) return el._countUp;
+		opts = opts || {};
+
+		const walker = document.createTreeWalker( el, NodeFilter.SHOW_TEXT );
+		let node;
+		while ( ( node = walker.nextNode() ) ) {
+			if ( /\d/.test( node.nodeValue ) ) break;
+		}
+		if ( ! node ) return null;
+
+		const match = node.nodeValue.match( /(\d[\d,]*)(\.(\d+))?/ );
+		if ( ! match ) return null;
+
+		const original = node.nodeValue;
+		const end      = parseFloat( ( match[ 1 ] + ( match[ 2 ] || '' ) ).replace( /,/g, '' ) );
+		const decimals = match[ 3 ] ? match[ 3 ].length : 0;
+		const grouped  = match[ 1 ].indexOf( ',' ) !== -1;
+		const before   = original.slice( 0, match.index );
+		const after    = original.slice( match.index + match[ 0 ].length );
+		const duration = opts.duration || parseInt( el.dataset.countDuration, 10 ) || 1800;
+
+		const sr = document.createElement( 'span' );
+		sr.className = opts.srClass || 'sr-only';
+		sr.textContent = original;
+		const live = document.createElement( 'span' );
+		live.setAttribute( 'aria-hidden', 'true' );
+		node.parentNode.replaceChild( live, node );
+		live.parentNode.insertBefore( sr, live );
+		live.textContent = original;
+		el.dataset.final = original.trim();
+
+		const format = ( n ) => n.toLocaleString( 'en-US', {
+			minimumFractionDigits: decimals,
+			maximumFractionDigits: decimals,
+			useGrouping: grouped,
+		} );
+
+		let frame = 0;
+
+		function run() {
+			cancelAnimationFrame( frame );
+			const start = performance.now();
+			( function tick( now ) {
+				const k = Math.min( ( now - start ) / duration, 1 );
+				const eased = 1 - Math.pow( 1 - k, 3 );
+				live.textContent = before + format( end * eased ) + after;
+				if ( k < 1 ) {
+					frame = requestAnimationFrame( tick );
+				} else {
+					live.textContent = original;
+				}
+			} )( start );
+		}
+
+		// Back to the starting value, so the final number doesn't show before
+		// the count-up plays (also used to replay when a hidden tab panel closes).
+		function reset() {
+			cancelAnimationFrame( frame );
+			live.textContent = before + format( 0 ) + after;
+		}
+
+		el._countUp = { run, reset };
+		return el._countUp;
+	};
+
+	// Count-up for stat numbers: `.is-style-stat-number` paragraphs (the "Stat"
+	// block styles, momentive.scss 4.10) and anything with [data-count-up]. Each
+	// number starts from 0 and counts once, the first time it is ~60% visible.
+	// Numbers inside a layered graphic are left to layered-graphic.js, which
+	// owns their entrance/replay timing. Skipped under prefers-reduced-motion
+	// (the final text simply stays), and without IntersectionObserver.
+	Utils.initCountUp = function ( container ) {
+		const root = container ?? document;
+		if ( ! ( 'IntersectionObserver' in window ) ) return;
+		if ( window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) return;
+
+		const els = Array.from( root.querySelectorAll( '.is-style-stat-number, [data-count-up]' ) )
+			.filter( ( el ) => ! el._countUp && ! el.closest( '.layered-graphic' ) );
+		if ( ! els.length ) return;
+
+		const observer = new IntersectionObserver( ( entries ) => {
+			entries.forEach( ( entry ) => {
+				if ( ! entry.isIntersecting ) return;
+				observer.unobserve( entry.target );
+				entry.target._countUp.run();
+			} );
+		}, { threshold: 0.6 } );
+
+		els.forEach( ( el ) => {
+			const counter = Utils.createCountUp( el );
+			if ( ! counter ) return;
+			counter.reset();
+			observer.observe( el );
+		} );
 	};
 
 	// Scroll-reveal: observes .animate-on-scroll elements and direct children of
@@ -280,18 +427,29 @@
 				if ( prev ) dots.parentElement.hidden = fits;
 				update();
 			};
+			// ResizeObserver fires once right after observe(), after layout has
+			// already happened, so it doubles as the initial measurement without
+			// forcing a reflow here (reading scrollWidth right after inserting the
+			// dots forced one per slider).
 			if ( 'ResizeObserver' in window ) {
 				new ResizeObserver( sync ).observe( track );
+			} else {
+				sync();
 			}
-			sync();
 		} );
 	};
 
 	document.addEventListener( 'DOMContentLoaded', () => {
-		Utils.initLowerLabels( document );
+		// Measuring card overflow needs layout; do it once the page is idle
+		// instead of during DOMContentLoaded.
+		( window.requestIdleCallback || ( ( fn ) => setTimeout( fn, 200 ) ) )(
+			() => Utils.initLowerLabels( document ),
+			{ timeout: 2000 }
+		);
 		Utils.initMobileSliders( document );
 		Utils.initGlowParallax( document );
 		Utils.initScrollReveal();
+		Utils.initCountUp( document );
 		Utils.initAnchorScroll();
 	} );
 

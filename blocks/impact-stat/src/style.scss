@@ -41,6 +41,10 @@
 		width: .5rem;
 		background-color: var( --accent-color, #e8611a );
 		margin-right: 1.125rem; // ~18px — breathing room between border and text
+		@media (max-width: 781.99px) {
+			margin-right: .75rem;
+			margin-left: .75rem;
+		}
 	}
 
 	&__content {
@@ -52,11 +56,12 @@
 	// The full stat value line: prefix + animated number + suffix
 	&__value, p.impact-stat__value {
 		margin: 0;
-		font-size: var(--wp--preset--font-size--display-large);
+		font-size: var(--wp--preset--font-size--display-xl);
 		font-weight: 600;
 		line-height: 1.1;
 		color: inherit; // inherits from block wrapper, which WP controls via has-text-color
 		letter-spacing: -0.02em;
+		font-variant-numeric: tabular-nums;
 	}
 
 	&__prefix,
@@ -64,6 +69,32 @@
 	&__suffix {
 		// Inline so they sit flush on one line
 		display: inline;
+	}
+
+	// Reserve the FINAL width for the count-up number. view.js rewrites the
+	// number's text every animation frame; without this the element (and its
+	// shrink-to-fit flex ancestors) change width on every frame, forcing a
+	// layout each time. tabular-nums (set on __value, inherited here) makes all
+	// digits equal width, so the in-progress text is never wider than the
+	// final text, and the hidden ::before below holds that width.
+	// data-final comes from save.js; instances without it just skip this.
+	// IMPORTANT: this must be ::before, not ::after. An inline-block's baseline
+	// is its LAST line box. With ::after, that was the zero-height spacer, which
+	// sits below the real text, so the number floated above its prefix/suffix.
+	// With ::before the last line box is the real number text, so the baseline
+	// lines up with the prefix and suffix.
+	&__number {
+		display: inline-block;
+		text-align: left;
+
+		&::before {
+			content: attr(data-final);
+			display: block;
+			height: 0;
+			overflow: hidden;
+			visibility: hidden;
+			pointer-events: none;
+		}
 	}
 
 	&__label, p.impact-stat__label {
@@ -74,6 +105,17 @@
 		max-width: 20rem;
 	}
 
+}
+
+// Editor-chosen size (Typography → Size in the sidebar). The block's native
+// font-size support puts the preset class / inline size on the wrapper, so the
+// value line inherits it instead of using the display-xl default. The label
+// keeps its own fixed size.
+.impact-stat[class*="-font-size"] .impact-stat__value,
+.impact-stat[style*="font-size"] .impact-stat__value,
+.wp-block-columns .wp-block-column .impact-stat[class*="-font-size"] p.impact-stat__value,
+.wp-block-columns .wp-block-column .impact-stat[style*="font-size"] p.impact-stat__value {
+	font-size: inherit;
 }
 
 .span-all {

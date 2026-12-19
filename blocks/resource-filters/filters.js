@@ -558,7 +558,7 @@
 
 					<figure class="wp-block-post-featured-image">
 						<a href="${ esc( post.link ) }" tabindex="-1" aria-hidden="true">
-							<img src="${ esc( media?.source_url || ( window.momentiveResourceFilters?.themeUri + '/assets/images/default-card-image.webp' ) ) }"
+							<img src="${ esc( cardMeta?.image_url || media?.source_url || ( window.momentiveResourceFilters?.themeUri + '/assets/images/default-card-image.webp' ) ) }"
 								 alt=""
 								 loading="lazy">
 						</a>

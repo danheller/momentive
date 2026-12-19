@@ -1,0 +1,196 @@
+/* momentive/infographic-preview — cropped, faded preview + shared lightbox */
+
+.ig-card {
+	max-width: 36rem; /* at the full content width the 8:9 preview is ~900px tall and looks blown up */
+	min-width: 0;
+}
+
+.ig-trigger {
+	position: relative;
+	display: block;
+	text-decoration: none;
+	line-height: 0;
+}
+
+.ig-crop {
+	display: block;
+	aspect-ratio: 8 / 9; /* matches the 8:9 top crop momentive_image_size() makes in render.php */
+	overflow: hidden;
+	border-radius: 1rem;
+}
+
+.ig-crop img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top;
+	/* Fade into whatever the page background is, so it works on white or tinted sections. */
+	-webkit-mask-image: linear-gradient( to bottom, #000 55%, transparent 100% );
+	mask-image: linear-gradient( to bottom, #000 55%, transparent 100% );
+	transition: transform .35s ease;
+}
+
+.ig-trigger:hover .ig-crop img,
+.ig-trigger:focus-visible .ig-crop img {
+	transform: scale( 1.02 );
+}
+
+.ig-button {
+	position: absolute;
+	left: 50%;
+	bottom: 1.5rem;
+	display: inline-block;
+	max-width: calc( 100% - 2rem );
+	padding: .95em 2em;
+	border-radius: 999px;
+	background: var( --button-background, #f26522 );
+	color: #fff;
+	font-size: var( --wp--preset--font-size--small, .9rem );
+	font-weight: 700;
+	letter-spacing: .06em;
+	line-height: 1.2;
+	text-align: center;
+	text-transform: uppercase;
+	box-shadow: 0 6px 18px rgba( 0, 0, 0, .18 );
+	transform: translateX( -50% );
+	transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.ig-trigger:hover .ig-button,
+.ig-trigger:focus-visible .ig-button {
+	transform: translateX( -50% ) translateY( -2px );
+	box-shadow: 0 10px 24px rgba( 0, 0, 0, .24 );
+}
+
+.ig-trigger:focus-visible {
+	outline: 3px solid var( --wp--preset--color--primary, #0078ff );
+	outline-offset: 4px;
+	border-radius: 1rem;
+}
+
+.ig-text {
+	margin-top: var( --wp--preset--spacing--small, 1rem );
+}
+.ig-text summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+.ig-text-body > :first-child { margin-top: .75em; }
+
+/* Editor: same markup, but a <div> so a click selects the block instead of following a link. */
+.ig-editor-placeholder .components-placeholder { min-height: 0; }
+
+/* Lightbox (one shared <dialog> per page) */
+.ig-dialog {
+	width: min( 94vw, 800px ); /* about the size the infographics are designed at; wider just softens them */
+	max-width: none;
+	max-height: 94vh;
+	padding: 0;
+	border: 0;
+	border-radius: 1rem;
+	background: #fff;
+	color: var( --wp--preset--color--contrast, #12172b );
+	overflow: hidden;
+}
+
+.ig-dialog::backdrop {
+	background: rgba( 13, 8, 22, .8 );
+	backdrop-filter: blur( 3px );
+}
+
+.ig-dialog[open] {
+	display: flex;
+	flex-direction: column;
+	animation: ig-in .2s ease-out;
+}
+
+@keyframes ig-in {
+	from { opacity: 0; transform: translateY( 1rem ) scale( .98 ); }
+}
+
+.ig-bar {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: .75rem .75rem .75rem 1.25rem;
+	border-bottom: 1px solid rgba( 0, 0, 0, .08 );
+}
+
+.ig-caption {
+	margin: 0;
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ig-actions {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+}
+
+.ig-download {
+	display: inline-block;
+	padding: .55em 1.2em;
+	border-radius: 999px;
+	background: var( --button-background, #f26522 );
+	color: #fff;
+	font-size: .85rem;
+	font-weight: 700;
+	letter-spacing: .05em;
+	text-decoration: none;
+	text-transform: uppercase;
+}
+.ig-download:hover { filter: brightness( .95 ); }
+
+.ig-close {
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba( 0, 0, 0, .07 );
+	color: inherit;
+	cursor: pointer;
+}
+.ig-close:hover { background: rgba( 0, 0, 0, .14 ); }
+.ig-close svg { width: 1.25rem; height: 1.25rem; }
+
+.ig-download:focus-visible,
+.ig-close:focus-visible {
+	outline: 2px solid var( --wp--preset--color--primary, #0078ff );
+	outline-offset: 2px;
+}
+
+/* The tall image scrolls inside the dialog, so it can be read at full width. */
+.ig-scroll {
+	flex: 1 1 auto;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.ig-scroll img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+body:has( .ig-dialog[open] ) {
+	overflow: hidden;
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.ig-crop img,
+	.ig-button { transition: none; }
+	.ig-dialog[open] { animation: none; }
+	.ig-trigger:hover .ig-crop img,
+	.ig-trigger:focus-visible .ig-crop img { transform: none; }
+	.ig-trigger:hover .ig-button,
+	.ig-trigger:focus-visible .ig-button { transform: translateX( -50% ); }
+}

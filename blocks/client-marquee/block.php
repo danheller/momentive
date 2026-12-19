@@ -87,9 +87,9 @@ function momentive_render_client_marquee( array $attributes, string $content, WP
 add_action( 'wp_enqueue_scripts', function (): void {
 	wp_register_style(
 		'momentive-client-marquee',
-		get_template_directory_uri() . '/blocks/client-marquee/client-marquee.css',
+		get_template_directory_uri() . '/assets/css/client-marquee.css',
 		[ 'momentive' ],
-		filemtime( get_template_directory() . '/blocks/client-marquee/client-marquee.css' )
+		filemtime( get_template_directory() . '/assets/css/client-marquee.css' )
 	);
 } );
 

@@ -37,4 +37,6 @@
 
 <!-- wp:acf/webinar-presenters {"name":"acf/webinar-presenters","data":{"layout":"two-columns","_layout":"field_webinar_presenters_layout"},"mode":"preview"} /-->
 
+<!-- wp:momentive/resource-series {"name":"momentive/resource-series","mode":"preview"} /-->
+
 <!-- wp:momentive/social-share /-->

@@ -1,0 +1,575 @@
+{
+  "_status": "DRAFT. Inferred from product-page copy and the Get Started prototype. Needs product marketing review.",
+  "problems": [
+    {
+      "id": "retention",
+      "label": "Members aren't renewing",
+      "short": "renewals and retention"
+    },
+    {
+      "id": "stack",
+      "label": "Our tools don't work together",
+      "short": "connecting your tools"
+    },
+    {
+      "id": "admin",
+      "label": "Admin work is eating our time",
+      "short": "cutting admin work"
+    },
+    {
+      "id": "segment",
+      "label": "We treat every member the same",
+      "short": "personalizing by member"
+    },
+    {
+      "id": "community",
+      "label": "Members aren't connecting",
+      "short": "member community"
+    },
+    {
+      "id": "proof",
+      "label": "I can't show our value",
+      "short": "reporting and proving value"
+    }
+  ],
+  "orgs": [
+    {
+      "id": "pro",
+      "label": "Professional association",
+      "help": "Members share a profession or field",
+      "short": "professional associations"
+    },
+    {
+      "id": "trade",
+      "label": "Trade association or chamber",
+      "help": "Members are businesses or companies",
+      "short": "trade associations and chambers"
+    },
+    {
+      "id": "club",
+      "label": "Club or community group",
+      "help": "Members share an interest or a place",
+      "short": "clubs and community groups"
+    },
+    {
+      "id": "amc",
+      "label": "Association management company",
+      "help": "You manage associations for clients",
+      "short": "management companies"
+    },
+    {
+      "id": "union",
+      "label": "Union or federation",
+      "help": "Members are workers or member organizations",
+      "short": "unions and federations"
+    }
+  ],
+  "revenueBands": [
+    {
+      "id": "u500",
+      "label": "Under $500K"
+    },
+    {
+      "id": "s500",
+      "label": "$500K to $3M"
+    },
+    {
+      "id": "m3",
+      "label": "$3M to $10M"
+    },
+    {
+      "id": "m10",
+      "label": "$10M to $20M"
+    },
+    {
+      "id": "m20",
+      "label": "$20M+"
+    }
+  ],
+  "staffBands": [
+    {
+      "id": "s1",
+      "label": "1 to 2"
+    },
+    {
+      "id": "s3",
+      "label": "3 to 10"
+    },
+    {
+      "id": "s10",
+      "label": "More than 10"
+    }
+  ],
+  "platforms": [
+    {
+      "id": "sf",
+      "label": "Salesforce",
+      "help": "Your team already works in Salesforce"
+    },
+    {
+      "id": "dyn",
+      "label": "Microsoft Dynamics",
+      "help": "Your team already works in Dynamics 365"
+    },
+    {
+      "id": "none",
+      "label": "No preference",
+      "help": "Or not sure yet"
+    }
+  ],
+  "extras": [
+    {
+      "id": "events",
+      "label": "Events and conferences",
+      "addon": "A2Z Events",
+      "url": "/products/a2z-events/"
+    },
+    {
+      "id": "learning",
+      "label": "Learning and education",
+      "addon": "Path LMS",
+      "url": "/products/path-lms/"
+    },
+    {
+      "id": "careers",
+      "label": "Career center",
+      "addon": "Momentive Careers",
+      "url": "/products/momentive-careers/"
+    },
+    {
+      "id": "cert",
+      "label": "Certification",
+      "addon": "Certification Management",
+      "url": "/products/certification-management/"
+    },
+    {
+      "id": "community",
+      "label": "Online community",
+      "addon": "Community",
+      "url": "/solutions/community/"
+    },
+    {
+      "id": "volunteers",
+      "label": "Volunteers",
+      "addon": "VolunteerMatters",
+      "url": "/products/volunteermatters/"
+    },
+    {
+      "id": "fundraising",
+      "label": "Fundraising",
+      "addon": "GiveSmart",
+      "url": "/products/givesmart/"
+    },
+    {
+      "id": "accounting",
+      "label": "Accounting",
+      "addon": "MIP Accounting",
+      "url": "/products/mip-accounting/"
+    }
+  ],
+  "products": {
+    "wa": {
+      "name": "WildApricot",
+      "color": "#e18a48",
+      "url": "/products/wild-apricot/",
+      "tag": "Free to start for small-staff organizations",
+      "size": {
+        "fit": [
+          "u500"
+        ],
+        "ok": [
+          "s500"
+        ]
+      },
+      "sizeFit": "Built for small, lean teams, and free to start",
+      "sizeOut": "Built for small teams; an organization your size usually outgrows it",
+      "org": {
+        "club": "strong",
+        "pro": "ok",
+        "trade": "ok",
+        "amc": "weak",
+        "union": "weak"
+      },
+      "orgWhy": "Made for clubs and community groups",
+      "problems": {
+        "retention": 1,
+        "stack": 2,
+        "admin": 2,
+        "segment": 0,
+        "community": 1,
+        "proof": 0
+      },
+      "why": {
+        "stack": "Dues, events and communications in one place",
+        "admin": "Runs your whole program from one place"
+      },
+      "staff": {
+        "s1": 10,
+        "s3": 0,
+        "s10": -12
+      },
+      "staffWhy": {
+        "s1": "Sized for a one or two person team",
+        "s10": "More staff than it is built for"
+      },
+      "extras": {
+        "events": 3
+      },
+      "extrasWhy": {
+        "events": "Event registration and payments built in"
+      },
+      "icon": "assets/icons/wildapricot.svg"
+    },
+    "ym": {
+      "name": "YourMembership AMS",
+      "color": "#bdca41",
+      "url": "/products/yourmembership-ams/",
+      "tag": "All-in-one AMS for small-staff associations",
+      "size": {
+        "fit": [
+          "s500"
+        ],
+        "ok": [
+          "u500",
+          "m3"
+        ]
+      },
+      "sizeFit": "Right-sized for small-staff associations",
+      "sizeOut": "Built for small-staff associations; yours is larger",
+      "org": {
+        "pro": "strong",
+        "trade": "ok",
+        "club": "ok",
+        "amc": "ok",
+        "union": "weak"
+      },
+      "orgWhy": "Made for professional associations",
+      "problems": {
+        "retention": 3,
+        "stack": 1,
+        "admin": 3,
+        "segment": 1,
+        "community": 3,
+        "proof": 1
+      },
+      "why": {
+        "retention": "Built to increase engagement and retention",
+        "admin": "Automates operations to cut manual work",
+        "community": "Community and career tools are built in"
+      },
+      "staff": {
+        "s1": 0,
+        "s3": 0,
+        "s10": 4
+      },
+      "staffWhy": {},
+      "extras": {
+        "community": 5,
+        "careers": 5
+      },
+      "extrasWhy": {
+        "community": "Community tools are built in",
+        "careers": "Career tools are built in"
+      },
+      "icon": "assets/icons/yourmembership.svg"
+    },
+    "mc": {
+      "name": "MemberClicks",
+      "color": "#2b93d1",
+      "url": "/products/memberclicks/",
+      "tag": "Dues, events and member data in one connected system",
+      "size": {
+        "fit": [
+          "s500"
+        ],
+        "ok": [
+          "u500",
+          "m3"
+        ]
+      },
+      "sizeFit": "Right-sized for small to mid-size associations and chambers",
+      "sizeOut": "Built for smaller teams than yours",
+      "org": {
+        "amc": "strong",
+        "trade": "ok",
+        "pro": "ok",
+        "club": "ok",
+        "union": "weak"
+      },
+      "orgWhy": "Made for chambers and the teams that manage them",
+      "problems": {
+        "retention": 2,
+        "stack": 2,
+        "admin": 3,
+        "segment": 1,
+        "community": 1,
+        "proof": 2
+      },
+      "why": {
+        "retention": "Automated dues reminders keep renewals from slipping",
+        "stack": "Members, dues and events in one connected system",
+        "admin": "Automated invoicing and reminders",
+        "proof": "Reporting your whole team can reach"
+      },
+      "staff": {
+        "s1": 0,
+        "s3": 0,
+        "s10": 0
+      },
+      "staffWhy": {},
+      "extras": {
+        "events": 5
+      },
+      "extrasWhy": {
+        "events": "Event registration, payments and reporting in one place"
+      },
+      "icon": "assets/icons/memberclicks.svg"
+    },
+    "ts": {
+      "name": "ThreeSixty",
+      "color": "#d85553",
+      "url": "/products/threesixty/",
+      "tag": "Configurable AMS for membership, financials and events",
+      "size": {
+        "fit": [
+          "s500"
+        ],
+        "ok": [
+          "u500",
+          "m3"
+        ]
+      },
+      "sizeFit": "Configurable for associations at your size",
+      "sizeOut": "Built for smaller teams than yours",
+      "org": {
+        "trade": "strong",
+        "pro": "ok",
+        "amc": "ok",
+        "union": "ok",
+        "club": "weak"
+      },
+      "orgWhy": "Made for trade associations",
+      "problems": {
+        "retention": 1,
+        "stack": 2,
+        "admin": 2,
+        "segment": 1,
+        "community": 0,
+        "proof": 3
+      },
+      "why": {
+        "proof": "Real-time reporting without IT support",
+        "stack": "Membership, financials and events in one platform",
+        "admin": "Configurable without custom development",
+        "segment": "Adapts to how your organization works"
+      },
+      "staff": {
+        "s1": 0,
+        "s3": 0,
+        "s10": 0
+      },
+      "staffWhy": {},
+      "extras": {
+        "events": 5,
+        "accounting": 5
+      },
+      "extrasWhy": {
+        "events": "Events live alongside membership",
+        "accounting": "Financials connected to membership"
+      },
+      "icon": "assets/icons/threesixty.svg"
+    },
+    "netforum": {
+      "name": "NetForum AMS",
+      "color": "#68419e",
+      "url": "/products/netforum-ams/",
+      "tag": "Mid-size AMS with a faster, lower-risk go-live",
+      "size": {
+        "fit": [
+          "m3",
+          "m10"
+        ],
+        "ok": [
+          "s500",
+          "m20"
+        ]
+      },
+      "sizeFit": "Right-sized for mid-size associations, without enterprise overhead",
+      "sizeOut": "A mid-size platform; likely more than you need",
+      "org": {
+        "pro": "strong",
+        "trade": "ok",
+        "amc": "ok",
+        "union": "ok",
+        "club": "weak"
+      },
+      "orgWhy": "Made for professional associations",
+      "problems": {
+        "retention": 1,
+        "stack": 2,
+        "admin": 2,
+        "segment": 1,
+        "community": 1,
+        "proof": 2
+      },
+      "why": {
+        "stack": "Member portal, events and reporting in one connected platform",
+        "proof": "Reporting built into the platform",
+        "admin": "A proven path to go live in 4 to 6 months"
+      },
+      "staff": null,
+      "staffWhy": {},
+      "extras": {
+        "events": 5
+      },
+      "extrasWhy": {
+        "events": "Events built into the platform"
+      },
+      "icon": "assets/icons/netforum.svg"
+    },
+    "nimble": {
+      "name": "Nimble AMS",
+      "color": "#E09033",
+      "url": "/products/nimble-ams/",
+      "platform": "sf",
+      "tag": "Salesforce-based AMS with AI insights for complex associations",
+      "size": {
+        "fit": [
+          "m10",
+          "m20"
+        ],
+        "ok": [
+          "m3"
+        ]
+      },
+      "sizeFit": "Built for larger, more complex associations",
+      "sizeOut": "Built for larger, more complex associations than yours",
+      "org": {
+        "pro": "strong",
+        "trade": "ok",
+        "union": "ok",
+        "amc": "ok",
+        "club": "weak"
+      },
+      "orgWhy": "Made for professional associations",
+      "platformWhy": "Built on Salesforce, which you already run",
+      "platformOut": "Built on Salesforce; you said Dynamics",
+      "problems": {
+        "retention": 3,
+        "stack": 3,
+        "admin": 3,
+        "segment": 3,
+        "community": 1,
+        "proof": 2
+      },
+      "why": {
+        "retention": "AI flags at-risk members before they lapse",
+        "stack": "Built on Salesforce, with a 360-degree view of every member",
+        "admin": "Automates the workflows that eat your team's week",
+        "segment": "A full 360-degree view of every member",
+        "proof": "AI-powered member insights"
+      },
+      "staff": null,
+      "staffWhy": {},
+      "extras": {},
+      "extrasWhy": {},
+      "icon": "assets/icons/nimble.svg"
+    },
+    "cobalt": {
+      "name": "Cobalt AMS",
+      "color": "#18276c",
+      "url": "/products/cobalt-ams/",
+      "platform": "dyn",
+      "tag": "AMS on Microsoft Dynamics 365 with certification built in",
+      "size": {
+        "fit": [
+          "m10",
+          "m20"
+        ],
+        "ok": [
+          "m3"
+        ]
+      },
+      "sizeFit": "An enterprise-grade platform for larger associations",
+      "sizeOut": "An enterprise platform; likely more than you need at your size",
+      "org": {
+        "pro": "strong",
+        "trade": "ok",
+        "union": "ok",
+        "amc": "ok",
+        "club": "weak"
+      },
+      "orgWhy": "Made for professional associations",
+      "platformWhy": "Built on Dynamics 365, which you already run",
+      "platformOut": "Built on Dynamics 365; you said Salesforce",
+      "problems": {
+        "retention": 1,
+        "stack": 3,
+        "admin": 2,
+        "segment": 1,
+        "community": 0,
+        "proof": 3
+      },
+      "why": {
+        "stack": "Built on Dynamics 365 with Microsoft 365 integration",
+        "proof": "Power BI reporting is included",
+        "admin": "Membership, certification and reporting in one platform"
+      },
+      "staff": null,
+      "staffWhy": {},
+      "extras": {
+        "cert": 8
+      },
+      "extrasWhy": {
+        "cert": "Certification and credentialing built in, not bolted on"
+      },
+      "icon": "assets/icons/cobalt.svg"
+    },
+    "aptify": {
+      "name": "Aptify",
+      "color": "#e65244",
+      "url": "/products/aptify/",
+      "tag": "Enterprise AMS for large, global associations",
+      "size": {
+        "fit": [
+          "m20"
+        ],
+        "ok": [
+          "m10"
+        ]
+      },
+      "sizeFit": "Enterprise AMS for large, global associations",
+      "sizeOut": "An enterprise system; likely more than you need at your size",
+      "org": {
+        "union": "strong",
+        "pro": "ok",
+        "trade": "ok",
+        "amc": "weak",
+        "club": "weak"
+      },
+      "orgWhy": "Made for unions, federations and large societies",
+      "problems": {
+        "retention": 1,
+        "stack": 2,
+        "admin": 1,
+        "segment": 2,
+        "community": 0,
+        "proof": 3
+      },
+      "why": {
+        "proof": "Enterprise-level financial visibility and reporting",
+        "segment": "Handles complex membership structures at scale",
+        "stack": "Configurable and extensible to fit how you work"
+      },
+      "staff": null,
+      "staffWhy": {},
+      "extras": {
+        "accounting": 5
+      },
+      "extrasWhy": {
+        "accounting": "Complex financial management built in"
+      },
+      "icon": "assets/icons/aptify.svg"
+    }
+  }
+}

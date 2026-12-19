@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solution Scroll-Story Prototype</title>
+<style>
+:root{
+  --page:#f7f6fd; --ink:#1c1b29; --muted:#5b5a6e; --line:#e3e0f3;
+  --accent:#5b47d6; --accent-2:#6f5bf0; --soft:#e2dcfa; --teal:#19b8a6;
+  --dark1:#14103a; --dark2:#2b1d7a;
+  --font:Figtree,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--page);color:var(--ink);line-height:1.5}
+.eyebrow{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+
+/* ---------- intro ---------- */
+.intro{padding:clamp(64px,12vh,120px) 24px 8vh;text-align:center;max-width:980px;margin:auto}
+.intro .eyebrow{color:#b9b0f5}
+.intro h1{font-size:clamp(2.1rem,5vw,3.9rem);line-height:1.12;font-weight:600;letter-spacing:-.02em;margin:18px 0 24px;color:#fff}
+.intro p{color:#d9d4f7;font-size:1.15rem;max-width:62ch;margin:auto}
+
+/* ---------- story ---------- */
+.story{position:relative;--sc:1;background:linear-gradient(180deg,var(--w1,#1a1450),var(--w2,#3a25a8))}
+.prev{min-height:55vh;display:grid;place-items:center;text-align:center;padding:40px 24px;color:var(--muted);background:#fff}
+.prev span{border:1px dashed var(--line);border-radius:14px;padding:22px 30px;font-size:.95rem}
+.track{position:relative;height:calc(var(--n) * 100vh + 70vh);color:#fff}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.frame{position:absolute;z-index:1;right:0;top:7vh;bottom:7vh;width:56vw;border-radius:32px 0 0 32px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);border-right:0}
+.blob{position:absolute;filter:blur(46px);opacity:.55;will-change:left,top,width,height}
+.slide{position:absolute;inset:0;z-index:2;pointer-events:none}
+.slide.is-active{pointer-events:auto}
+.glow{position:absolute;inset:0;opacity:0;background:radial-gradient(60vw 60vh at 70% 50%,var(--g),transparent 70%);mix-blend-mode:screen;opacity:0}
+.copy{position:absolute;left:max(5vw,40px);top:0;bottom:0;width:min(36vw,520px);display:flex;flex-direction:column;justify-content:center;gap:clamp(14px,2.4vh,26px)}
+.problem{display:flex;gap:12px;align-items:flex-start;font-size:clamp(1rem,1.25vw,1.2rem);color:rgba(255,255,255,.8);font-weight:500}
+.problem .mark{flex:none;width:26px;height:2px;background:#ff8a7a;margin-top:.78em;transform-origin:left center}
+.feature{font-size:clamp(2rem,3.5vw,3.5rem);line-height:1.08;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.desc{font-size:clamp(1rem,1.2vw,1.2rem);color:rgba(255,255,255,.8);max-width:46ch}
+.vis{position:absolute;right:0;top:7vh;bottom:7vh;width:56vw;border-radius:32px 0 0 32px;overflow:hidden}
+.scene{position:absolute;left:50%;top:50%;width:640px;height:560px;margin:-280px 0 0 -320px;transform:scale(var(--sc,1))}
+.story[data-side=left] .frame,.story[data-side=left] .vis{right:auto;left:0;border-radius:0 32px 32px 0;border:0}
+.story[data-side=left] .frame{border:1px solid rgba(255,255,255,.14);border-left:0}
+.story[data-side=left] .copy{left:auto;right:max(5vw,40px)}
+.count{position:absolute;z-index:3;bottom:5vh;left:max(5vw,40px);display:flex;gap:14px;align-items:center;font-size:.85rem;letter-spacing:.12em;color:#b9b0f5;font-variant-numeric:tabular-nums}
+.story[data-side=left] .count{left:auto;right:max(5vw,40px)}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.22);transition:background .3s,width .3s}
+.dots i.on{background:#fff;width:38px}
+
+/* scene parts */
+.l{position:absolute;will-change:transform,opacity}
+.base{border-radius:28px;background:linear-gradient(150deg,#9a88ff,#5b47d6 70%);overflow:hidden}
+.base::before,.base::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.22)}
+.base::before{width:260px;height:260px;right:-80px;top:-60px}.base::after{width:380px;height:380px;left:-120px;bottom:-190px}
+.base.teal{background:linear-gradient(150deg,#46dcc9,#0f8f9b 80%)}
+.base.coral{background:linear-gradient(150deg,#ffb48f,#e2566f 85%)}
+.base.orchid{background:linear-gradient(150deg,#d89bff,#7a3fd0 85%)}
+.card{background:#fff;color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 24px 48px -14px rgba(8,4,40,.55);font-size:14px;line-height:1.35}
+.card h5{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px;letter-spacing:.02em}
+.chip{display:inline-flex;gap:10px;align-items:center;background:#fff;color:var(--ink);border-radius:999px;padding:11px 18px;font-weight:600;font-size:14px;box-shadow:0 18px 36px -12px rgba(8,4,40,.5);white-space:nowrap}
+.chip.pur{background:var(--accent);color:#fff}.chip.teal{background:#0fa192;color:#fff}
+.ck{width:20px;height:20px;border-radius:50%;background:#19b8a6;color:#fff;display:inline-grid;place-items:center;font-size:12px;flex:none}
+.amts{display:flex;gap:8px;margin-bottom:12px}.amts b{flex:1;text-align:center;padding:9px 0;border-radius:10px;border:1px solid var(--line);font-weight:600}
+.amts b.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tog{display:flex;justify-content:space-between;align-items:center;font-weight:600;margin-bottom:12px}
+.tog u{width:38px;height:22px;border-radius:12px;background:var(--accent);position:relative;text-decoration:none}.tog u::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.btn{background:#1c1b29;color:#fff;text-align:center;border-radius:12px;padding:11px;font-weight:600}
+.bars{display:flex;gap:9px;align-items:flex-end;height:64px;margin-top:8px}.bars i{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(#8f7df0,#5b47d6)}
+.big{font-size:26px;font-weight:700;letter-spacing:-.02em}.up{color:#0f9a63;font-size:13px;font-weight:600}
+.phone{background:#0e0b2b;border-radius:40px;padding:11px;box-shadow:0 30px 60px -18px rgba(0,0,0,.6)}
+.phone .scr{background:#f7f6fd;border-radius:30px;height:100%;padding:18px 14px;overflow:hidden}
+.phone .hd{font-weight:700;font-size:13px;margin-bottom:10px;color:#000}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tiles div{border-radius:12px;height:96px;padding:8px;font-size:11px;font-weight:600;color:#fff;display:flex;align-items:flex-end}
+.t1{background:linear-gradient(140deg,#e2566f,#ffb48f)}.t2{background:linear-gradient(140deg,#5b47d6,#9a88ff)}.t3{background:linear-gradient(140deg,#0f8f9b,#46dcc9)}.t4{background:linear-gradient(140deg,#2b1d7a,#7a3fd0)}
+.row2{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}.row2:first-of-type{border-top:0}
+.row2 span:not(.ck){margin-left:auto;font-weight:600}
+.msg{padding:0;overflow:hidden}.msg .top{background:var(--accent);color:#fff;font-weight:600;padding:10px 16px;font-size:13px}.msg .bd{padding:14px 16px;font-size:13px}
+.steps{display:grid;gap:12px}.steps div{display:flex;gap:10px;align-items:center;font-weight:600}
+
+/* static (mobile / reduced motion) */
+.story.is-static .track{height:auto;padding:24px 0 40px}
+.story.is-static .stage{position:static;height:auto;overflow:visible}
+.story.is-static .frame,.story.is-static .count,.story.is-static .glow{display:none}
+.story.is-static .slide{position:relative;inset:auto;pointer-events:auto;padding:36px 22px 20px;opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}
+.story.is-static .slide.in{opacity:1;transform:none}
+.story.is-static .copy{position:static;width:auto;max-width:560px;margin:0 auto 24px}
+.story.is-static .vis{position:relative;inset:auto;width:100%;max-width:560px;margin:0 auto;aspect-ratio:640/560;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14)}
+.story.is-static .feature{font-size:clamp(1.8rem,7vw,2.4rem)}
+@media (prefers-reduced-motion:reduce){.story.is-static .slide{opacity:1;transform:none;transition:none}}
+
+
+.desc a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.bub{max-width:84%;padding:9px 12px;border-radius:16px;font-size:12px;color:#000;line-height:1.35;margin-bottom:8px;font-weight:500}
+.bub.in{background:#e6e2f8;border-bottom-left-radius:4px}.bub.out{background:var(--accent);color:#fff;margin-left:auto;border-bottom-right-radius:4px}.bub.ok{background:#d8f4ef;color:#0b6b60;font-weight:700}
+
+/* outro: scroll-driven fade back to white */
+.outro{padding:14vh 24px 6vh;text-align:center;background:#1a1450}
+.outro .eyebrow{color:var(--oe,#b9b0f5)}.outro h2{font-size:clamp(1.9rem,3.6vw,2.8rem);font-weight:600;letter-spacing:-.02em;margin-top:12px;color:var(--oi,#fff)}
+/* feature lists: three cards, different from the zig-zag */
+.feat{max-width:1180px;margin:auto;padding:0 24px clamp(56px,8vw,100px)}
+.fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 40px -28px rgba(60,40,160,.45)}
+.fvis{height:270px;background:linear-gradient(160deg,#ece8ff,#d9d2fb);display:grid;place-items:center;overflow:hidden;position:relative}
+.fvis img{width:100%;height:100%;object-fit:contain;padding:10px}
+.fbody{padding:26px 26px 30px}.fbody .eyebrow{font-size:.7rem}.fbody h3{font-size:1.5rem;font-weight:600;letter-spacing:-.015em;margin:6px 0 16px;line-height:1.15}
+.checks{list-style:none;padding:0;display:grid;gap:12px;color:var(--muted);font-size:.98rem}
+.checks li{display:grid;grid-template-columns:22px 1fr;gap:10px}.checks li::before{content:"✓";width:20px;height:20px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;font-size:12px;display:grid;place-items:center;margin-top:2px}
+.dev{width:84%;aspect-ratio:4/3;background:#15131f;border-radius:16px;padding:8px;box-shadow:0 18px 30px -12px rgba(30,10,90,.55)}
+.dev .scr{height:100%;overflow:hidden;border-radius:8px;background:#fff;container-type:size}
+.pg{height:260cqh;display:flex;flex-direction:column;animation:pscroll 18s ease-in-out infinite alternate}
+@keyframes pscroll{0%,6%{transform:translateY(0)}94%,100%{transform:translateY(-61.5%)}}
+@media (prefers-reduced-motion:reduce){.pg{animation:none}}
+.pg>*{flex:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.5cqh;font-size:3.4cqh}
+.pbar{height:7cqh;background:#52b9d0;color:#fff;font-weight:700;font-size:3cqh!important;flex-direction:row!important;justify-content:space-between!important;padding:0 5cqw}
+.phero{height:55cqh;background:linear-gradient(#f2a65a,#7a4f7c 55%,#2c2548);color:#fff;font-weight:600}.phero b{font-size:6.4cqh}.pbtn{background:#fff;color:#2c2548;font-style:normal;padding:1cqh 4cqw;border-radius:4px;font-size:3cqh}
+.pmeter{height:14cqh;background:#f2fbfd;color:var(--muted)}.pmeter div{width:70%;height:2.4cqh;background:#d5ecf2;border-radius:3cqh}.pmeter u{display:block;width:68%;height:100%;border-radius:3cqh;background:#52b9d0}
+.ptxt{height:34cqh;background:#fff;align-items:flex-start!important;padding:0 8cqw}.ptxt i{display:block;height:1.6cqh;width:100%;background:#e8e6f0;border-radius:2cqh}
+.ppl{height:50cqh;background:#f2fbfd;flex-direction:row!important;gap:3cqw!important}.ppl i{width:20cqw;height:30cqh;background:linear-gradient(#cfc7f5,#9a88ff);border-radius:6px}.ppl i:nth-child(2){background:linear-gradient(#ffd0b0,#e2566f)}.ppl i:nth-child(3){background:linear-gradient(#bff0e8,#19b8a6)}
+.pband{height:42cqh;background:#52b9d0;color:#fff;font-weight:700}
+.pspons{height:30cqh;background:#fff;color:var(--muted);flex-direction:row!important;gap:5cqw!important}.pspons i{width:22cqw;height:9cqh;background:#eceaf6;border-radius:6px}
+.pfoot{height:28cqh;background:#eceaf2}
+@media (max-width:859px){.fgrid{grid-template-columns:1fr}}
+
+/* ---------- compare ---------- */
+.compare{max-width:1120px;margin:auto;padding:clamp(56px,8vw,110px) 24px}
+.compare>h2{font-size:clamp(1.8rem,3.4vw,2.6rem);letter-spacing:-.02em;font-weight:600;margin:10px 0 12px}
+.compare>p.lead{color:var(--muted);max-width:64ch;margin-bottom:48px}
+.pat{margin-bottom:72px}.pat h3{font-size:1.25rem;font-weight:600;margin-bottom:4px}.pat .why{color:var(--muted);margin-bottom:22px;max-width:70ch}
+.tag{display:inline-block;background:var(--soft);color:var(--accent);font-weight:700;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;border-radius:6px;padding:3px 8px;margin-bottom:10px}
+/* A rows */
+.rows{list-style:none;padding:0;border-top:1px solid var(--line)}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1.5fr);gap:18px;align-items:start;padding:22px 4px;border-bottom:1px solid var(--line)}
+.rows .was{color:var(--muted);display:flex;gap:10px}.rows .was i{font-style:normal;color:#e2566f;font-weight:700}
+.rows .arr{color:var(--accent);font-size:1.3rem;line-height:1.3}
+.rows h4{font-size:1.35rem;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin-bottom:6px}.rows .d{color:var(--muted)}
+/* B selector */
+.sel{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:stretch}
+.sel .tabs{display:flex;flex-direction:column;gap:6px}
+.sel button{font:inherit;text-align:left;background:none;border:0;border-left:3px solid var(--line);padding:14px 16px;color:var(--muted);cursor:pointer;font-weight:500;transition:.2s}
+.sel button[aria-selected=true]{border-color:var(--accent);color:var(--ink);background:#fff;box-shadow:0 8px 24px -14px rgba(60,40,160,.5);font-weight:600}
+.sel .panel{background:linear-gradient(165deg,var(--dark1),var(--dark2));color:#fff;border-radius:24px;padding:30px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:center;min-height:360px;overflow:hidden}
+.sel .panel h4{font-size:1.7rem;line-height:1.12;font-weight:600;letter-spacing:-.015em;margin-bottom:10px}.sel .panel p{color:#d9d4f7}
+.mini{position:relative;width:300px;height:262px;--sc:.469}.mini .scene{margin:-280px 0 0 -320px}
+/* C cards */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.cardc{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.cardc .was{color:var(--muted);font-size:.95rem;text-decoration:line-through;text-decoration-color:#e2566f;text-decoration-thickness:2px}
+.cardc .lbl{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin:12px 0 4px;color:var(--accent)}
+.cardc h4{font-size:1.4rem;line-height:1.15;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}.cardc .d{color:var(--muted);font-size:.98rem}
+/* type spec */
+.spec{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:32px;margin-bottom:72px}
+.spec .demo{background:linear-gradient(165deg,var(--dark1),var(--dark2));color:#fff;border-radius:18px;padding:30px;display:grid;gap:14px}
+.spec ol{padding-left:1.1em;color:var(--muted);display:grid;gap:10px}.spec ol b{color:var(--ink)}
+.ann{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:#8f86d8;font-weight:600}
+
+/* controls */
+.ctl{position:fixed;z-index:50;left:16px;bottom:16px;background:rgba(20,16,58,.92);color:#fff;border-radius:14px;padding:10px 12px;font-size:12px;display:grid;gap:8px;backdrop-filter:blur(8px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.ctl div{display:flex;gap:6px;align-items:center}.ctl label{opacity:.7;width:70px}
+.ctl button{font:inherit;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;border-radius:8px;padding:4px 9px;cursor:pointer}
+.ctl button.on{background:#fff;color:var(--dark1);font-weight:600}
+@media (max-width:859px){.ctl{display:none}.rows li{grid-template-columns:1fr}.rows .arr{display:none}.sel{grid-template-columns:1fr}.sel .tabs{flex-direction:row;overflow:auto}.sel .panel{grid-template-columns:1fr}.mini{margin:auto}.cards,.spec{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<section class="prev"><span>Previous content block (light background) — scroll down</span></section>
+
+<section class="story" id="story" data-side="right" style="--n:4" aria-label="Problems we solve">
+  <header class="intro">
+    <p class="eyebrow">Online giving, simplified</p>
+    <h1>Online Fundraising Tools That Help You Raise More, Without the Manual Effort</h1>
+    <p>Separate payment processors, standalone donation forms, and manual tracking for recurring gifts make online fundraising harder than it needs to be. Online fundraising software puts donation forms, recurring giving, and campaigns in one place, so your team spends less time managing tools and more time building donor relationships.</p>
+  </header>
+  <div class="track">
+    <div class="stage">
+      <div class="frame" aria-hidden="true"><div class="blob"></div></div>
+
+      <!-- 1 -->
+      <article class="slide">
+        <div class="glow" style="--g:rgba(123,97,255,.45)"></div>
+        <div class="copy">
+          <p class="problem"><span class="mark"></span><span>Recurring gifts still require manual work</span></p>
+          <h3 class="feature">Make recurring giving easy for you and your donors.</h3>
+          <p class="desc">Recurring donation software lets nonprofits accept recurring donations online. Donors choose a monthly gift that is comfortable for them, and it is withdrawn automatically after setup. That means a steadier revenue stream and less manual work to manage recurring donations.</p>
+        </div>
+        <div class="vis" aria-hidden="true"><div class="scene">
+          <div class="l base" data-v="-60,30,-4" style="left:40px;top:50px;width:380px;height:440px"></div>
+          <div class="l card" data-v="-90,-60,-6" style="left:110px;top:90px;width:340px"><h5>Your gift</h5><div class="amts"><b>$10</b><b class="on">$25</b><b>$50</b></div><div class="tog">Make it monthly <u></u></div><div class="btn">Give $25 / month</div></div>
+          <div class="l chip" data-v="-120,70,5" style="left:60px;top:352px"><span class="ck">✓</span>Next gift · Jan 1 · $25</div>
+          <div class="l card" data-v="110,60,6" style="left:330px;top:408px;width:270px"><h5>Recurring revenue</h5><div class="big">$18,420 <span class="up">▲ 18%</span></div><div class="bars"><i style="height:28%"></i><i style="height:38%"></i><i style="height:46%"></i><i style="height:58%"></i><i style="height:74%"></i><i style="height:92%"></i></div></div>
+        </div></div>
+      </article>
+
+      <!-- 2 -->
+      <article class="slide">
+        <div class="glow" style="--g:rgba(25,184,166,.4)"></div>
+        <div class="copy">
+          <p class="problem"><span class="mark"></span><span>Online donation forms take too long to set up and update</span></p>
+          <h3 class="feature">Set up online donations for nonprofits in one place.</h3>
+          <p class="desc">Build a donation form with suggested amounts and recurring gift options, then embed it on any website or use it within your fully branded campaign site. Your team can launch campaigns quickly, including in response to a sudden need.</p>
+        </div>
+        <div class="vis" aria-hidden="true"><div class="scene">
+          <div class="l base teal" data-v="60,40,4" style="left:60px;top:60px;width:520px;height:440px"></div>
+          <div class="l card" data-v="-100,-50,-6" style="left:80px;top:100px;width:330px"><h5>Donation form</h5><div class="amts"><b>$25</b><b class="on">$50</b><b>$100</b><b>Other</b></div><div class="tog">Make this gift recurring <u></u></div><div class="amts" style="margin-bottom:12px"><b>One time</b><b class="on">Monthly</b></div><div class="btn">Donate $50 / month</div></div>
+          <div class="l chip pur" data-v="120,-50,6" style="left:380px;top:84px">&lt;/&gt; Embed on any website</div>
+          <div class="l card" data-v="110,40,5" style="left:340px;top:215px;width:240px"><h5>Spring Appeal · campaign site</h5><div class="big" style="font-size:22px">$36,000</div><div style="height:10px;border-radius:6px;background:#e9e6f8;margin:8px 0 6px"><div style="width:72%;height:100%;border-radius:6px;background:linear-gradient(90deg,#19b8a6,#5b47d6)"></div></div><div class="up" style="color:var(--muted)">72% of $50,000 goal</div></div>
+          <div class="l chip" data-v="-110,70,-5" style="left:120px;top:400px"><span class="ck">✓</span>Live in minutes, not days</div>
+        </div></div>
+      </article>
+
+      <!-- 3 -->
+      <article class="slide">
+        <div class="glow" style="--g:rgba(255,138,91,.38)"></div>
+        <div class="copy">
+          <p class="problem"><span class="mark"></span><span>Separate tools and processors add cost and complexity</span></p>
+          <h3 class="feature">Run every online campaign on one platform.</h3>
+          <p class="desc">Accept donations online, run <a href="#">peer-to-peer fundraising campaigns</a>, and add auctions or games of chance without switching systems. Donor information, reporting, and payment processing stay in one platform instead of spreading across multiple tools and processors.</p>
+        </div>
+        <div class="vis" aria-hidden="true"><div class="scene">
+          <div class="l base coral" data-v="-50,40,-4" style="left:60px;top:60px;width:500px;height:440px"></div>
+          <div class="l card" data-v="0,-80,0" style="left:170px;top:190px;width:300px"><h5>One platform</h5><div class="row2"><span class="ck">✓</span>Donor records<span style="color:var(--muted);font-weight:500">Shared</span></div><div class="row2"><span class="ck">✓</span>Reporting<span style="color:var(--muted);font-weight:500">Unified</span></div><div class="row2"><span class="ck">✓</span>Payment processing<span style="color:var(--muted);font-weight:500">Built in</span></div></div>
+          <div class="l chip" data-v="-110,-60,-6" style="left:60px;top:96px">Donations</div>
+          <div class="l chip" data-v="120,-60,6" style="left:360px;top:80px">Peer-to-peer</div>
+          <div class="l chip pur" data-v="-120,70,5" style="left:40px;top:392px">Auctions</div>
+          <div class="l chip" data-v="120,70,-5" style="left:330px;top:410px">Games of chance</div>
+        </div></div>
+      </article>
+
+      <!-- 4 -->
+      <article class="slide">
+        <div class="glow" style="--g:rgba(196,107,255,.42)"></div>
+        <div class="copy">
+          <p class="problem"><span class="mark"></span><span>Donors expect to give from their phones</span></p>
+          <h3 class="feature">Accept donations online from any device.</h3>
+          <p class="desc">Supporters can give through text-to-donate campaigns, or from their smartphones during in-person, hybrid, and virtual events. It is an easy way for nonprofits to accept donations online, wherever supporters are.</p>
+        </div>
+        <div class="vis" aria-hidden="true"><div class="scene">
+          <div class="l base orchid" data-v="60,40,4" style="left:120px;top:50px;width:440px;height:450px"></div>
+          <div class="l phone" data-v="0,90,0" style="left:210px;top:30px;width:230px;height:500px"><div class="scr"><div class="hd">Messages · Riverside Rescue</div><div class="bub in">Text GIVE to 41444 to donate to our spring appeal.</div><div class="bub out">GIVE 25</div><div class="bub in">Thank you! Tap to finish your $25 gift.</div><div class="bub ok">✓ Gift complete</div></div></div>
+          <div class="l card" data-v="-110,-40,-6" style="left:20px;top:140px;width:230px"><h5>Where supporters give</h5><div class="row2"><span class="ck">✓</span>In person</div><div class="row2"><span class="ck">✓</span>Hybrid</div><div class="row2"><span class="ck">✓</span>Virtual</div></div>
+          <div class="l chip pur" data-v="120,-50,6" style="left:400px;top:96px">Text-to-donate</div>
+          <div class="l chip" data-v="120,70,-5" style="left:390px;top:410px"><span class="ck">✓</span>Any smartphone</div>
+        </div></div>
+      </article>
+
+      <div class="count" aria-hidden="true"><span class="n">01 / 04</span><div class="dots"><i></i><i></i><i></i><i></i></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="outro" id="outro"><p class="eyebrow">Feature details</p><h2>What's included</h2></section>
+
+<section class="feat">
+  <div class="fgrid">
+    <article class="fcard">
+      <div class="fvis"><img src="assets/donation-forms.webp" alt="Three donation forms shown on tablets, each branded for a different nonprofit" loading="lazy"></div>
+      <div class="fbody"><p class="eyebrow">What’s included with</p><h3>Online Donation Forms</h3>
+        <ul class="checks"><li>Embeddable donation forms for any website</li><li>Suggested donation amounts and recurring gift options</li><li>Text-to-donate campaigns for giving from anywhere, anytime</li></ul></div>
+    </article>
+    <article class="fcard">
+      <div class="fvis"><div class="dev" role="img" aria-label="A campaign page scrolling through a tablet screen"><div class="scr"><div class="pg">
+        <div class="pbar"><span>Los Angeles Waterkeeper</span><span>Share</span></div>
+        <div class="phero"><b>Making Waves 2026</b><small>Paradise Cove Beach Cafe</small><i class="pbtn">Donate</i></div>
+        <div class="pmeter"><span>$68,400 of $100,000</span><div><u></u></div></div>
+        <div class="ptxt"><i></i><i></i><i style="width:70%"></i><i></i><i style="width:55%"></i></div>
+        <div class="ppl"><i></i><i></i><i></i></div>
+        <div class="pband">Honoree</div>
+        <div class="pspons"><i></i><i></i><i></i></div>
+        <div class="pfoot"></div>
+      </div></div></div></div>
+      <div class="fbody"><p class="eyebrow">What’s included with</p><h3>Campaign Pages</h3>
+        <ul class="checks"><li>Fully branded, interactive website that engages your supporters and inspires giving</li><li>Progress thermometer with an optional customized image</li><li>Customizable one-screen display that puts your fundraising needs front and center</li></ul></div>
+    </article>
+    <article class="fcard">
+      <div class="fvis"><img src="assets/live-events.webp" alt="A smiling attendee at a conference check-in with a Live Events card showing 178 events" loading="lazy"></div>
+      <div class="fbody"><p class="eyebrow">What’s included with</p><h3>Campaign Management</h3>
+        <ul class="checks"><li>Unlimited campaigns, so you can run simultaneous fundraisers</li><li>Revenue enhancers for any fundraiser: games of chance, instant items, auctions, peer-to-peer, and more</li></ul></div>
+    </article>
+  </div>
+</section>
+
+<section class="compare">
+  <p class="eyebrow">Alternatives</p>
+  <h2>Compact patterns for the same content</h2>
+  <p class="lead">Same four problem/solution pairs (real page copy), no pinned scroll. These suit shorter pages, or pages where images haven't been produced yet.</p>
+
+  <div class="spec">
+    <div class="demo">
+      <span class="ann">Problem · 1.15rem · medium · muted lavender · red tick</span>
+      <p class="problem"><span class="mark"></span><span>Recurring gifts still require manual work</span></p>
+      <span class="ann">Promise · 3.5rem · semibold · full contrast</span>
+      <h3 class="feature" style="font-size:2.2rem">Make recurring giving easy for you and your donors.</h3>
+      <span class="ann">Detail · 1.2rem · regular · 85% contrast · optional</span>
+      <p class="desc">Donors choose a monthly gift that's withdrawn automatically after setup.</p>
+    </div>
+    <div>
+      <span class="tag">Type relationships</span>
+      <ol>
+        <li><b>Promise is the heading, problem is the lead-in.</b> The promise is what scanners, screen readers and search need as the heading; the problem is context.</li>
+        <li><b>Sentence-case, not letter-spaced caps,</b> for the problem. Spaced caps suit 2–3 word labels, not full sentences.</li>
+        <li><b>Mark the problem as a problem</b> with a small warm-coloured tick or strike, and keep it quieter than the promise so it reads as "before → after".</li>
+        <li><b>Optional description simply drops out.</b> Spacing is driven by gap, not margins, so a missing line leaves no hole.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="pat"><span class="tag">Option A · most compact</span><h3>Problem → solution rows</h3><p class="why">Reads like a ledger; the eye tracks left to right across each row. Images become optional 64px thumbnails or are dropped entirely. About a third of the height of zig-zags.</p><ul class="rows" id="rowsA"></ul></div>
+
+  <div class="pat"><span class="tag">Option B · one image slot, reused</span><h3>Problem selector</h3><p class="why">Visitor picks a problem and sees its solution and layered graphic. Needs one image area for the whole block, so missing graphics are less visible.</p><div class="sel"><div class="tabs" role="tablist" id="tabsB"></div><div class="panel"><div><h4 id="bh"></h4><p id="bd"></p></div><div class="mini"><div id="bscene"></div></div></div></div></div>
+
+  <div class="pat"><span class="tag">Option C · text only</span><h3>Before / after cards</h3><p class="why">Two-column grid, no imagery required. The struck-through problem makes the contrast explicit without relying on position or size alone.</p><div class="cards" id="cardsC"></div></div>
+</section>
+
+<div class="ctl" role="group" aria-label="Prototype controls">
+  <div><label>Image side</label><button data-side="right" class="on">Right</button><button data-side="left">Left</button></div>
+  <div><label>Transition</label><button data-mode="reassemble" class="on">Reassemble</button><button data-mode="fade">Fade</button></div>
+</div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const lerp=(a,b,t)=>a+(b-a)*t, sm=t=>t*t*(3-2*t);
+const story=$('#story'), track=$('.track',story), blob=$('.blob',story), count=$('.count .n',story), dots=$$('.dots i',story);
+const slides=$$('.slide',story), N=slides.length;
+const S=slides.map(el=>({el,glow:$('.glow',el),copy:[$('.problem .mark',el),$('.problem span:last-child',el),$('.feature',el),$('.desc',el)],
+  layers:$$('.l',el).map(l=>({el:l,v:l.dataset.v.split(',').map(Number)}))}));
+const state={mode:'reassemble',cur:0,raf:0,last:0};
+const mq=matchMedia('(max-width: 859px), (prefers-reduced-motion: reduce)');
+
+/* text: arrives fast, eases into a hold, then leaves fast. Visuals use a slightly shorter hold. */
+const SPAN=N-.3, C0=.6;            // scroll range in "slide units" (1 unit = 100vh) and slide-centre offset
+const inP=(u,start,end)=>clamp((start-u)/(start-end));   // arrival: u = distance before centre, counts down
+const outP=(d,start,end)=>clamp((d-start)/(end-start));  // departure: d = distance past centre
+const easeOut=p=>1-Math.pow(1-p,3), easeIn=p=>p*p;
+const KF=[
+ {x:-8,y:55,w:70,h:60,r:[60,40,55,45,50,60,40,50],c:[123,97,255],b1:[26,20,80],b2:[58,37,168]},
+ {x:50,y:-12,w:60,h:70,r:[50,50,50,50,50,50,50,50],c:[25,184,166],b1:[8,40,52],b2:[15,107,115]},
+ {x:12,y:38,w:80,h:70,r:[40,60,45,55,60,40,55,45],c:[255,138,91],b1:[48,20,56],b2:[138,53,85]},
+ {x:52,y:50,w:60,h:60,r:[55,45,60,40,45,55,50,50],c:[196,107,255],b1:[42,18,80],b2:[106,47,176]}];
+
+/* Hard seam entry: the container (intro included) is dark from the start; only the slide-to-slide colour shift is scroll-driven. */
+const rgb=a=>`rgb(${a.map(Math.round).join(',')})`, mx=(a,b,t)=>a.map((v,k)=>lerp(v,b[k],t));
+state.b1=KF[0].b1.slice(); state.b2=KF[0].b2.slice();
+function paint(){
+  story.style.setProperty('--w1',rgb(state.b1)); story.style.setProperty('--w2',rgb(state.b2));
+}
+
+function target(){const r=track.getBoundingClientRect();const sc=track.offsetHeight-innerHeight;return clamp(-r.top/sc)*SPAN}
+
+function render(cur){
+  const vh=innerHeight, m=state.mode==='reassemble'?1:0;
+  S.forEach((s,i)=>{
+    let d=cur-i-C0; if(i===N-1)d=Math.min(d,0);   // last slide holds at the end
+    const u=-d;
+    s.el.style.visibility=(d<-.62||d>.46)?'hidden':'visible';
+    s.el.classList.toggle('is-active',d>-.3&&d<.22);
+    s.glow.style.opacity=clamp(1-Math.abs(d)*1.6);
+    const [mark,ptxt,feat,desc]=s.copy;
+    // 1) problem: slides in from the side, tick extends with it
+    const pi=easeOut(inP(u,.58,.46)), ti=easeOut(inP(u,.58,.50)), po=outP(d,.20,.25);
+    mark.style.transform=`scaleX(${ti*(1-po)})`;
+    ptxt.style.transform=`translate3d(${-40*(1-pi)-18*po}px,0,0)`;
+    ptxt.style.opacity=pi*(1-po);
+    // 2) promise: quick upward move into place, a beat later
+    const fi=easeOut(inP(u,.46,.30)), fo=outP(d,.24,.42);
+    feat.style.transform=`translate3d(0,${(1-fi)*vh*.32-easeIn(fo)*vh*.7}px,0)`;
+    feat.style.opacity=clamp(fi*1.6)*(1-Math.pow(fo,1.5));
+    // 3) optional detail: follows the promise
+    const di=easeOut(inP(u,.40,.26)), dout=outP(d,.22,.38);
+    desc.style.transform=`translate3d(0,${(1-di)*vh*.18-easeIn(dout)*vh*.5}px,0)`;
+    desc.style.opacity=clamp(di*1.6)*(1-Math.pow(dout,1.5));
+    // visuals
+    const K=s.layers.length-1, st=.03*m;
+    s.layers.forEach((L,k)=>{
+      const pin=inP(u+k*st,.58,.26), pout=outP(d+(K-k)*st,.20,.44);
+      const p=d<0?1-easeOut(pin):easeIn(pout), sg=d<0?-1:1;
+      const [dx,dy,r]=L.v;
+      L.el.style.transform=`translate3d(${sg*dx*p*m}px,${sg*dy*p*m}px,0) rotate(${sg*r*p*m}deg) scale(${1-.08*p*m})`;
+      L.el.style.opacity=1-Math.pow(p,1.4);
+    });
+  });
+  // shared blob morphs between compositions; background colour follows scroll too
+  const f=clamp(cur-C0,0,N-1), i=Math.min(Math.floor(f),N-2), t=sm(clamp((f-i-.25)/.5)), A=KF[i], B=KF[i+1];
+  state.b1=mx(A.b1,B.b1,t); state.b2=mx(A.b2,B.b2,t); paint();
+  blob.style.left=lerp(A.x,B.x,t)+'%';blob.style.top=lerp(A.y,B.y,t)+'%';
+  blob.style.width=lerp(A.w,B.w,t)+'%';blob.style.height=lerp(A.h,B.h,t)+'%';
+  const r=A.r.map((v,k)=>lerp(v,B.r[k],t)+'%');
+  blob.style.borderRadius=`${r.slice(0,4).join(' ')} / ${r.slice(4).join(' ')}`;
+  blob.style.background=`rgb(${A.c.map((v,k)=>Math.round(lerp(v,B.c[k],t))).join(',')})`;
+  const act=clamp(Math.round(cur-C0),0,N-1);
+  dots.forEach((d,k)=>d.classList.toggle('on',k===act));
+  count.textContent=`0${act+1} / 0${N}`;
+}
+function tick(now){
+  const dt=Math.min(.05,(now-state.last)/1000||.016); state.last=now;
+  const tg=target(); state.cur+=(tg-state.cur)*(1-Math.exp(-dt*10));   // light inertia = "weight"
+  render(state.cur);
+  state.raf=Math.abs(tg-state.cur)>.0008?requestAnimationFrame(tick):0;
+}
+function kick(){ if(mq.matches||state.raf)return; state.last=performance.now(); state.raf=requestAnimationFrame(tick); }
+addEventListener('scroll',kick,{passive:true}); addEventListener('resize',kick);
+
+/* scene scaling */
+const ro=new ResizeObserver(es=>es.forEach(e=>{const {width:w,height:h}=e.contentRect;
+  e.target.style.setProperty('--sc',(mq.matches?w/640:Math.min(w/640,h/560)*1.03).toFixed(4))}));
+$$('.vis',story).forEach(v=>ro.observe(v));
+
+/* static fallback: mobile + reduced motion */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});
+function applyMode(){
+  const st=mq.matches; story.classList.toggle('is-static',st);
+  if(st){ S.forEach(s=>{[s.el,s.glow,...s.copy,...s.layers.map(l=>l.el)].forEach(e=>{e.style.transform='';e.style.opacity='';e.style.visibility=''});io.observe(s.el)}); blob.removeAttribute('style'); $$('.vis',story).forEach(v=>v.style.removeProperty('--sc')); state.b1=KF[0].b1.slice(); state.b2=KF[0].b2.slice(); paint(); }
+  else { io.disconnect(); S.forEach(s=>s.el.classList.remove('in')); state.cur=target(); render(state.cur); }
+}
+mq.addEventListener('change',applyMode); applyMode();
+
+/* prototype controls */
+$$('.ctl [data-side]').forEach(b=>b.onclick=()=>{story.dataset.side=b.dataset.side;$$('.ctl [data-side]').forEach(x=>x.classList.toggle('on',x===b))});
+$$('.ctl [data-mode]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;$$('.ctl [data-mode]').forEach(x=>x.classList.toggle('on',x===b));render(state.cur)});
+
+
+/* outro: background fades back to white as it scrolls in; heading flips light -> dark */
+const outro=$('#outro');
+function paintOut(){
+  const r=outro.getBoundingClientRect(), vh=innerHeight;
+  const q=sm(matchMedia('(prefers-reduced-motion: reduce)').matches?1:clamp((vh*.95-r.top)/(vh*.5)));
+  const tt=sm(clamp((q-.45)/.25));
+  outro.style.background=rgb(mx(state.b2,PAGE,q));
+  outro.style.setProperty('--oi',rgb(mx([255,255,255],[28,27,41],tt)));
+  outro.style.setProperty('--oe',rgb(mx([185,176,245],[91,71,214],tt)));
+}
+const PAGE=[247,246,253];
+addEventListener('scroll',paintOut,{passive:true}); addEventListener('resize',paintOut); paintOut();
+
+/* compare section built from the same content */
+const items=S.map(s=>({p:s.copy[1].textContent.trim(),f:s.copy[2].textContent.trim(),d:s.copy[3].textContent.trim(),scene:$('.scene',s.el)}));
+$('#rowsA').innerHTML=items.map(it=>`<li><p class="was"><i>✕</i>${it.p}</p><span class="arr">→</span><div><h4>${it.f}</h4><p class="d">${it.d}</p></div></li>`).join('');
+$('#cardsC').innerHTML=items.map(it=>`<div class="cardc"><p class="was">${it.p}</p><p class="lbl">With GiveSmart</p><h4>${it.f}</h4><p class="d">${it.d}</p></div>`).join('');
+const tabs=$('#tabsB');
+tabs.innerHTML=items.map((it,i)=>`<button role="tab" aria-selected="${i===0}" data-i="${i}">${it.p}</button>`).join('');
+function pick(i){
+  $$('button',tabs).forEach((b,k)=>b.setAttribute('aria-selected',k===i));
+  $('#bh').textContent=items[i].f; $('#bd').textContent=items[i].d;
+  const c=items[i].scene.cloneNode(true); $$('.l',c).forEach(l=>l.removeAttribute('style')&&0);
+  // restore positions (inline style held both position and animation state): rebuild from source markup
+  const src=$$('.l',items[i].scene), dst=$$('.l',c);
+  dst.forEach((l,k)=>{const o=src[k].style; l.style.cssText=`left:${o.left};top:${o.top};width:${o.width};height:${o.height}`});
+  const host=$('#bscene'); host.innerHTML=''; host.appendChild(c);
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)});
+pick(0);
+})();
+</script>
+</body>
+</html>

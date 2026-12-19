@@ -250,8 +250,9 @@ if ( ! $query->have_posts() ) {
 $anchor     = ! empty( $block['anchor'] ) ? ' id="' . esc_attr( $block['anchor'] ) . '"' : '';
 $extra_class = $as_slider ? ' resources-slider' : '';
 $wrapper_attributes = get_block_wrapper_attributes();
+$custom_classes = isset($wrapper_attributes['className']) ? ' ' . esc_attr($wrapper_attributes['className']) : '';
 ?>
-<div class="solution-resources<?php echo esc_attr( $extra_class ); ?>" <?php echo $wrapper_attributes; echo $anchor; ?>>
+<div class="solution-resources<?php echo esc_attr( $extra_class ); ?> <?php echo $custom_classes; ?>" <?php echo $wrapper_attributes; echo $anchor; ?>>
 
 	<?php if ( $as_slider ) : ?>
 	<div class="solution-resources__track">
@@ -271,7 +272,7 @@ $wrapper_attributes = get_block_wrapper_attributes();
 				// here: every card in this grid already shares the same
 				// category by construction of the query above, so a plain
 				// category-name label would be redundant regardless of type.
-				get_template_part( 'patterns/story-card' );
+				get_template_part( 'patterns/story-card', null, [ 'inline_label' => true ] );
 				?>
 			</li>
 		<?php

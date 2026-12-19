@@ -104,6 +104,19 @@ class Momentive_Last_Modified_Editor {
 	/** Set or lock post_modified as the post row is written. */
 	public static function filter_post_data( array $data, array $postarr, array $unsanitized = [], bool $update = false ): array {
 		$post_id = (int) ( $postarr['ID'] ?? 0 );
+
+		// Autosave revisions inherit the parent's (locked) modified date. Otherwise they get "now",
+		// always look newer than the locked post, and the editor shows its "more recent autosave" notice.
+		if ( 'revision' === ( $data['post_type'] ?? '' ) && preg_match( '/-autosave-v\d+$/', (string) ( $data['post_name'] ?? '' ) ) ) {
+			$parent_id = (int) ( $data['post_parent'] ?? 0 );
+			$parent    = $parent_id ? get_post( $parent_id ) : null;
+			if ( $parent && $parent->post_modified && '0000-00-00 00:00:00' !== $parent->post_modified ) {
+				$data['post_modified']     = $parent->post_modified;
+				$data['post_modified_gmt'] = $parent->post_modified_gmt;
+			}
+			return $data;
+		}
+
 		if ( ! $post_id ) {
 			return $data;
 		}

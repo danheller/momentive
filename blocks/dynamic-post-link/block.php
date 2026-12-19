@@ -113,7 +113,7 @@ function momentive_render_dynamic_post_link( array $attributes ): string {
 	$filter       = sanitize_key( $attributes['filter']      ?? '' );
 	$label        = esc_html( $attributes['title']           ?? '' );
 	$icon_slug    = sanitize_key( $attributes['iconSlug']    ?? '' );
-	$icon_size    = in_array( $attributes['iconSize'] ?? '', [ 'small', 'large' ], true )
+	$icon_size    = in_array( $attributes['iconSize'] ?? '', [ 'x-small', 'small', 'large' ], true )
 	                ? $attributes['iconSize'] : 'large';
 	$accent_color = sanitize_hex_color( $attributes['accentColor'] ?? '' );
 

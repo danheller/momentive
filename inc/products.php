@@ -4,7 +4,10 @@
  * Custom Post Type: Products
  *
  * Mirrors the Solutions CPT setup where appropriate, with these differences:
- *   - Non-hierarchical (flat list, no parent/child)
+ *   - Hierarchical (parent/child, e.g. a feature page under a product;
+ *     URLs nest as /products/{parent}/{child}/). Child products are kept
+ *     OUT of product lists (marquee, tabs, card Query Loops) — see the
+ *     post_parent = 0 constraints below.
  *   - URL slug: /products/
  *   - Categories shared with Solutions (children of the "Solutions" category)
  *   - Product Type taxonomy: "Active Product" / "Orphan Product"
@@ -39,7 +42,7 @@ function momentive_products_setup(): void {
 	$args = [
 		'labels'             => $labels,
 		'public'             => true,
-		'hierarchical'       => false,
+		'hierarchical'       => true,   // Parent/child (feature pages, future sub-products).
 		'menu_icon'          => 'dashicons-screenoptions',
 		'menu_position'      => 30,
 		'show_in_rest'       => true,
@@ -49,7 +52,7 @@ function momentive_products_setup(): void {
 			'excerpt',
 			'thumbnail',
 			'revisions',
-			// No 'page-attributes' — flat CPT, no ordering/parent UI needed.
+			'page-attributes', // Parent dropdown + menu order.
 		],
 		'rewrite'            => [
 			'slug'       => 'products',
@@ -144,19 +147,40 @@ add_action( 'enqueue_block_editor_assets', function() {
 // making it available to any block on the page without inline styles on every
 // individual element. Parallels the Solutions equivalent in solutions.php.
 
+/**
+ * Resolve a product's two page colors: [ 'accent' => hero tint (tint_color),
+ * 'icon' => icon/brand color (accent_color) ]. Child products fall back to
+ * their parent's values when their own are empty. Shared by the single-product
+ * wp_head injection below and by comparison pages (inc/comparisons.php), which
+ * borrow their linked product's colors.
+ *
+ * Note: Product accent colors are divided into a tinted color used in the hero
+ * background (tint_color) and a color used for the product icon (accent_color).
+ * It might be worth renaming these later.
+ *
+ * @return array{accent: string, icon: string}
+ */
+function momentive_get_product_colors( int $product_id ): array {
+	$accent = (string) get_field( 'tint_color', $product_id );
+	$icon   = (string) get_field( 'accent_color', $product_id );
+
+	$parent_id = wp_get_post_parent_id( $product_id );
+	if ( $parent_id ) {
+		$accent = $accent ?: (string) get_field( 'tint_color', $parent_id );
+		$icon   = $icon   ?: (string) get_field( 'accent_color', $parent_id );
+	}
+
+	return [ 'accent' => $accent, 'icon' => $icon ];
+}
+
 add_action( 'wp_head', function() {
 	if ( ! is_singular( 'product' ) ) return;
-	$post_id = get_the_ID();
 
-	/* Note: Product accent colors are divided into a tinted color used in the hero 
-	 * background (tint_color) and a color used for the product icon (accent_color).
-	 * It might be worth renaming these later. */
-	$accent_color = get_field( 'tint_color', $post_id );
-	$icon_color = get_field( 'accent_color', $post_id );
+	$colors = momentive_get_product_colors( (int) get_the_ID() );
 
 	$props = '';
-	if ( $accent_color ) $props .= '--page-accent-color: ' . esc_attr( $accent_color ) . '; ';
-	if ( $icon_color )   $props .= '--page-icon-color: '   . esc_attr( $icon_color )   . '; ';
+	if ( $colors['accent'] ) $props .= '--page-accent-color: ' . esc_attr( $colors['accent'] ) . '; ';
+	if ( $colors['icon'] )   $props .= '--page-icon-color: '   . esc_attr( $colors['icon'] )   . '; ';
 
 	if ( $props ) {
 		echo '<style>body { ' . $props . '}</style>';
@@ -263,6 +287,7 @@ add_action( 'manage_product_posts_custom_column', function( string $column, int 
 // 'suppress_filters' => true query or a different post_type context.
 
 add_filter( 'momentive_product_marquee_query_args', function( array $args ): array {
+	$args['post_parent'] = 0; // top-level products only; child pages aren't marquee tiles.
 	$args['tax_query'] = [
 		[
 			'taxonomy' => 'product_type',
@@ -289,6 +314,10 @@ add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $bl
 	if ( ! str_contains( $class, 'product-card-query' ) ) {
 		return $query;
 	}
+
+	// Top-level products only; child pages (features, sub-products) are
+	// reached from their parent, not listed alongside it.
+	$query['post_parent'] = 0;
 
 	$existing = $query['tax_query'] ?? [];
 	$query['tax_query'] = array_merge(

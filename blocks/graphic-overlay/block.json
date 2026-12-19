@@ -12,7 +12,7 @@
 		"anchorY":     { "type": "string",  "enum": [ "top", "bottom" ],  "default": "bottom" },
 		"offsetX":     { "type": "number",  "default": 0 },
 		"offsetY":     { "type": "number",  "default": 10 },
-		"width":       { "type": "integer", "default": 40 },
+		"width":       { "type": "number",  "default": 40 },
 		"depth":       { "type": "integer", "default": -30 },
 		"enter":       { "type": "string",  "enum": [ "none", "fade-up", "fade-left", "fade-right" ], "default": "fade-up" },
 		"delay":       { "type": "integer", "default": 0 },
@@ -36,7 +36,7 @@
 			"color": true,
 			"width": true,
 			"style": true,
-			"__experimentalDefaultControls": { "radius": true }
+			"__experimentalDefaultControls": { "radius": true, "color": true, "width": true, "style": true }
 		},
 		"shadow": true
 	},
