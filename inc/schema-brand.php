@@ -16,7 +16,7 @@
  *
  * Pieces:
  *   1. Organization node (+ parentOrganization / subOrganization) in Yoast's graph.
- *   2. Event schema on webinar pages; VideoObject on /recordings/{slug} views.
+ *   2. Event schema on webinar pages; VideoObject on webinar pages with a player and on /recordings/{slug} views.
  *   3. Title-length and meta-description fallbacks for Yoast.
  *   4. Alt-text rewrite so "GiveSmart" always reads "GiveSmart, Powered by Momentive Software".
  *   5. llms.txt additions (intro already comes from brand.llms_intro).
@@ -132,6 +132,34 @@ add_filter( 'wpseo_schema_graph', function ( $graph ) {
 		}
 	}
 
+	// Contact facts from the profile (address / phone / hours), so one node carries
+	// everything and no tag-manager copy of the Organization is needed.
+	$contact = (array) momentive_brand( 'contact', [] );
+	if ( $contact ) {
+		$a = (array) ( $contact['address'] ?? [] );
+		if ( $a ) {
+			$graph[ $index ]['address'] = array_filter( [
+				'@type'           => 'PostalAddress',
+				'streetAddress'   => $a['street'] ?? '',
+				'addressLocality' => $a['city'] ?? '',
+				'addressRegion'   => $a['region'] ?? '',
+				'postalCode'      => $a['postal'] ?? '',
+				'addressCountry'  => $a['country'] ?? '',
+			] );
+		}
+		if ( ! empty( $contact['telephone'] ) ) {
+			$graph[ $index ]['telephone']    = (string) $contact['telephone'];
+			$graph[ $index ]['contactPoint'] = [
+				'@type'       => 'ContactPoint',
+				'telephone'   => (string) $contact['telephone'],
+				'contactType' => 'customer support',
+			];
+		}
+		if ( ! empty( $contact['hours'] ) ) {
+			$graph[ $index ]['openingHours'] = (string) $contact['hours'];
+		}
+	}
+
 	if ( $parent ) {
 		$graph[ $index ]['parentOrganization'] = $parent;
 	}
@@ -227,6 +255,70 @@ function momentive_schema_embed_url( string $embed ): string {
 	return '';
 }
 
+/**
+ * Embed URL + thumbnail for a webinar's video: the video_embed_code field first,
+ * else the first YouTube iframe in the content (legacy posts). [ '', '' ] if none.
+ */
+function momentive_schema_webinar_video_source( int $post_id, string $featured ): array {
+	$embed = trim( (string) get_field( 'video_embed_code', $post_id ) );
+	$url   = $embed ? momentive_schema_embed_url( $embed ) : '';
+	if ( ! $url ) {
+		$url = momentive_schema_embed_url( (string) get_post_field( 'post_content', $post_id ) );
+	}
+	if ( ! $url ) {
+		return [ '', '' ];
+	}
+	$thumb = $featured;
+	if ( ! $thumb && preg_match( '#youtube\.com/embed/([\w-]{6,})#', $url, $m ) ) {
+		$thumb = 'https://i.ytimg.com/vi/' . $m[1] . '/hqdefault.jpg';
+	}
+	return [ $url, $thumb ];
+}
+
+/**
+ * Best upload date: webinar date field, else a "Month D, YYYY" date in the content
+ * (legacy pages print it there), else the post's own date. ISO 8601.
+ */
+function momentive_schema_webinar_upload_date( int $post_id ): string {
+	list( $start ) = momentive_schema_webinar_times( $post_id );
+	if ( $start ) {
+		return $start;
+	}
+	$text = wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) );
+	if ( preg_match( '/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}), (20\d{2})\b/', $text, $m ) ) {
+		$ts = strtotime( $m[1] . ' ' . $m[2] . ' ' . $m[3] );
+		if ( $ts ) {
+			return gmdate( 'Y-m-d', $ts );
+		}
+	}
+	return (string) get_post_time( 'c', false, $post_id );
+}
+
+/**
+ * VideoObject for a webinar, or [] when there's no player or no thumbnail
+ * (Google rejects a VideoObject without one).
+ */
+function momentive_schema_webinar_video( int $post_id, string $url, string $page_id, string $featured, ?array $org_ref ): array {
+	list( $embed_url, $thumb ) = momentive_schema_webinar_video_source( $post_id, $featured );
+	if ( ! $embed_url || ! $thumb ) {
+		return [];
+	}
+	$video = [
+		'@type'        => 'VideoObject',
+		'@id'          => $url . '#video',
+		'name'         => get_the_title( $post_id ),
+		'description'  => momentive_schema_post_description( $post_id ),
+		'thumbnailUrl' => [ $thumb ],
+		'uploadDate'   => momentive_schema_webinar_upload_date( $post_id ),
+		'embedUrl'     => $embed_url,
+		'isPartOf'     => [ '@id' => $page_id ],
+	];
+	if ( $org_ref ) {
+		$video['publisher'] = $org_ref;
+	}
+	return $video;
+}
+
 add_filter( 'wpseo_schema_graph', function ( $graph ) {
 	if ( ! is_array( $graph ) || ! is_singular( 'webinar' ) || ! function_exists( 'get_field' ) ) {
 		return $graph;
@@ -236,31 +328,30 @@ add_filter( 'wpseo_schema_graph', function ( $graph ) {
 	$org_ref = momentive_brand( 'parent' ) || momentive_brand( 'children' ) ? [ '@id' => momentive_schema_org_id() ] : null;
 	$image   = get_the_post_thumbnail_url( $post_id, 'large' );
 
+	// The WebPage node Yoast emitted for this request (its @id differs between the
+	// webinar page and the /recordings/ view), so isPartOf always points at a real node.
+	$page_id = $url;
+	foreach ( $graph as $piece ) {
+		if ( in_array( 'WebPage', (array) ( $piece['@type'] ?? [] ), true ) && ! empty( $piece['@id'] ) ) {
+			$page_id = $piece['@id'];
+			break;
+		}
+	}
+
+	$video = momentive_schema_webinar_video( $post_id, $url, $page_id, (string) $image, $org_ref );
+
 	// Recording view: the video lives here, so this is where VideoObject belongs.
 	if ( get_query_var( 'recording_view' ) ) {
-		$embed     = trim( (string) get_field( 'video_embed_code', $post_id ) );
-		$embed_url = $embed ? momentive_schema_embed_url( $embed ) : '';
-		if ( ! $embed_url || ! $image ) {
-			return $graph; // Google requires a thumbnail; don't emit an invalid node.
+		if ( $video ) {
+			$graph[] = $video;
 		}
-		$video = [
-			'@type'        => 'VideoObject',
-			'@id'          => $url . '#video',
-			'name'         => get_the_title( $post_id ),
-			'description'  => momentive_schema_post_description( $post_id ),
-			'thumbnailUrl' => [ $image ],
-			'uploadDate'   => get_post_time( 'c', false, $post_id ),
-			'embedUrl'     => $embed_url,
-		];
-		list( $start ) = momentive_schema_webinar_times( $post_id );
-		if ( $start ) {
-			$video['uploadDate'] = $start;
-		}
-		if ( $org_ref ) {
-			$video['publisher'] = $org_ref;
-		}
-		$graph[] = $video;
 		return $graph;
+	}
+
+	// Webinar page itself: on-demand pages with a player (field or legacy iframe in
+	// the content) get the VideoObject too.
+	if ( $video ) {
+		$graph[] = $video;
 	}
 
 	list( $start, $end ) = momentive_schema_webinar_times( $post_id );

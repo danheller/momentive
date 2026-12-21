@@ -3480,6 +3480,7 @@ main.site-content {
 	a {
 		color: var(--light-color);
 		text-decoration: none;
+		&:hover { color: var(--light-accent-color); }
 	}
 
 	.wp-block-heading {
@@ -3500,7 +3501,7 @@ main.site-content {
 			padding: 1rem 0 0;
 			text-decoration: none;
 			display: block;
-			&:hover { color: var(--light-accent-color); }
+//			&:hover { color: var(--light-accent-color); }
 		}
 	}
 

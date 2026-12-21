@@ -62,8 +62,16 @@ return [
 		// Other GiveSmart domains: emitted as WebSite nodes (front page) and an llms.txt
 		// section. app.mobilecause.com is left out on purpose: it redirects to fundraise.
 		// A help.givesmart.com host, if it exists, is not listed yet.
+		// Contact facts, copied from the old tag-manager Organization block (2026-12-21).
+		// TODO: confirm address, phone and hours are still current before launch.
+		'contact' => [
+			'address'   => [ 'street' => '999 Oakmont Plaza Drive', 'city' => 'Westmont', 'region' => 'IL', 'postal' => '60559', 'country' => 'US' ],
+			'telephone' => '+1-800-667-8075',
+			'hours'     => 'Mo-Fr 08:00-17:00',
+		],
+
 		'related_properties' => [
-			[ 'name' => 'GiveSmart Fundraising Platform (login)', 'url' => 'https://e.givesmart.com/',        'note' => 'Sign in to the GiveSmart fundraising platform.' ],
+			[ 'name' => 'GiveSmart Events',                    'url' => 'https://e.givesmart.com/',        'note' => 'GiveSmart event ticketing and guest check-in.' ],
 			[ 'name' => 'GiveSmart Donor CRM',                    'url' => 'https://donorcrm.givesmart.com/', 'note' => 'Sign in to GiveSmart Donor CRM.' ],
 			[ 'name' => 'GiveSmart Fundraise',                    'url' => 'https://fundraise.givesmart.com/', 'note' => 'GiveSmart fundraising pages and campaigns. app.mobilecause.com redirects here.' ],
 			[ 'name' => 'GiveSmart Support',                      'url' => 'https://support.givesmart.com/',  'note' => 'GiveSmart help center and customer support.' ],
