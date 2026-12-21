@@ -128,7 +128,11 @@
 
 // Narrow screens: keep the bar compact (the pill label stays hidden unless open).
 @media (max-width: 782px) {
-	.parent-bar__name { font-size: .75rem; }
+	// Phones: drop the logo mark and shrink the text so a long heading fits
+	// beside the Call / Support links; the name ellipsizes as a last resort.
+	.parent-bar__toggle { gap: .4rem; min-width: 0; flex: 0 1 auto; }
+	.parent-bar__logo { display: none; }
+	.parent-bar__name { font-size: .6875rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 	.parent-bar__label { display: none; }
 	.parent-bar__toggle[aria-expanded="true"] .parent-bar__label { display: inline; }
 }

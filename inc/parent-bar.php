@@ -62,12 +62,21 @@ function momentive_parent_bar_enabled(): bool {
 }
 
 /**
- * Parent company name for the bar: brand.parent.name, else the panel heading.
+ * Text shown in the bar: the panel heading from the parent site's feed, so the
+ * bar and the panel title always match (edited once, on Settings → Parent Panel
+ * on the source site).
  */
 function momentive_parent_bar_name( array $data ): string {
-	$parent = momentive_brand( 'parent', [] );
-	$name   = is_array( $parent ) ? (string) ( $parent['name'] ?? '' ) : '';
-	return '' !== $name ? $name : (string) $data['heading'];
+	return (string) $data['heading'];
+}
+
+/**
+ * Accessible name shared by the button and the panel. Contains the visible text
+ * (WCAG "label in name").
+ */
+function momentive_parent_bar_aria_label( array $data ): string {
+	/* translators: %s: panel heading, e.g. "Momentive Software" */
+	return sprintf( __( '%s: our products', 'momentive' ), momentive_parent_bar_name( $data ) );
 }
 
 /**
@@ -75,11 +84,7 @@ function momentive_parent_bar_name( array $data ): string {
  */
 function momentive_parent_bar_toggle_html( array $data ): string {
 	$name  = momentive_parent_bar_name( $data );
-	$label = sprintf(
-		/* translators: %s: parent company name, e.g. "Momentive Software" */
-		__( '%s products', 'momentive' ),
-		$name
-	);
+	$label = momentive_parent_bar_aria_label( $data );
 
 	$chev = '<svg class="parent-bar__chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 	$x    = '<svg class="parent-bar__x" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 3 6 6M9 3 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -190,9 +195,7 @@ function momentive_parent_bar_print_panel(): void {
 		'utm_campaign' => 'all-products',
 	];
 
-	$name = momentive_parent_bar_name( $data );
-	/* translators: %s: parent company name */
-	$aria = sprintf( __( '%s products', 'momentive' ), $name );
+	$aria = momentive_parent_bar_aria_label( $data );
 
 	echo '<div class="parent-panel__scrim" data-parent-scrim hidden></div>';
 	echo '<aside id="parent-panel" class="parent-panel" aria-label="' . esc_attr( $aria ) . '" inert><div class="parent-panel__inner">';
