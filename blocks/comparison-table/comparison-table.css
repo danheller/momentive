@@ -335,6 +335,24 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 
 .is-style-text .momentive-ct-text { font-size: inherit; }
 
+/* ── Width and density modifiers ──────────────────────────────────────────── */
+/* Add in the block's Advanced > Additional CSS class(es). Work with any style. */
+
+.momentive-ct-wrapper.ct-width-narrow { max-width: 40rem; margin-inline: auto; }
+.momentive-ct-wrapper.ct-width-medium { max-width: 56rem; margin-inline: auto; }
+.momentive-ct-wrapper.ct-width-wide   { max-width: 72rem; margin-inline: auto; }
+
+/* Tighter cells, e.g. the 5-competitor hub table. */
+.momentive-ct-wrapper.is-compact .momentive-ct-cell,
+.momentive-ct-wrapper.is-compact th.momentive-ct-row-header {
+	padding: 0.5rem 0.75rem;
+	font-size: 0.875rem;
+	line-height: 1.4;
+}
+
+.momentive-ct-wrapper.is-compact .momentive-ct-cell.is-header-cell { font-size: 0.9375rem; }
+.momentive-ct-wrapper.is-compact .momentive-ct-icon { width: 2rem; height: 2rem; }
+
 /* ── Footnote ─────────────────────────────────────────────────────────────── */
 
 .momentive-ct-footnote {
