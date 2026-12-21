@@ -79,7 +79,7 @@
                     "required": 0,
                     "min": 0,
                     "max": 6,
-                    "layout": "table",
+                    "layout": "row",
                     "button_label": "Add Value",
                     "sub_fields": [
                         {
@@ -106,18 +106,9 @@
                             "label": "Custom Text",
                             "name": "custom_text",
                             "type": "text",
-                            "instructions": "Shown when State = “Custom text”.",
+                            "instructions": "Shown when State = “Custom text”, and always when the table’s Style is “Text”. To add a link, write [link text](https://example.com).",
                             "required": 0,
-                            "placeholder": "e.g. Add-on",
-                            "conditional_logic": [
-                                [
-                                    {
-                                        "field": "field_6b1a2c3d0013",
-                                        "operator": "==",
-                                        "value": "text"
-                                    }
-                                ]
-                            ]
+                            "placeholder": "e.g. Built-in SMS and email templates"
                         },
                         {
                             "key": "field_6b1a2c3d0015",
@@ -131,6 +122,23 @@
                     ]
                 }
             ]
+        },
+        {
+            "key": "field_6b1a2c3d0022",
+            "label": "Table Style",
+            "name": "table_style",
+            "type": "select",
+            "instructions": "Icons: check / X / dash marks (default). Text: every cell shows its Custom Text, left-aligned, with a plain header row; competitor names are used when no logo is set.",
+            "required": 0,
+            "choices": {
+                "icons": "Icons",
+                "text": "Text"
+            },
+            "default_value": "icons",
+            "allow_null": 0,
+            "multiple": 0,
+            "ui": 0,
+            "return_format": "value"
         },
         {
             "key": "field_6b1a2c3d0021",
@@ -148,6 +156,16 @@
             "multiple": 0,
             "ui": 0,
             "return_format": "value"
+        },
+        {
+            "key": "field_6b1a2c3d0023",
+            "label": "Footnote (optional)",
+            "name": "footnote",
+            "type": "textarea",
+            "instructions": "Shown under the table, e.g. “Information verified January 2027…”. Links: [link text](https://example.com).",
+            "required": 0,
+            "rows": 3,
+            "new_lines": ""
         }
     ],
     "location": [

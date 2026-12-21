@@ -48,6 +48,26 @@ if ( ! isset( $block ) ) {
 $competitors  = get_field( 'competitors' )   ?: [];
 $rows         = get_field( 'rows' )          ?: [];
 $mobile_style = get_field( 'mobile_style' )  ?: 'column-picker';
+$table_style  = get_field( 'table_style' )   ?: 'icons';
+$footnote     = (string) ( get_field( 'footnote' ) ?: '' );
+
+// Escape text, then turn [label](url) into a link. Only http(s), mailto: and
+// site-relative URLs are accepted; anything else stays as plain text.
+$ct_linkify = function ( string $text ): string {
+    $html = esc_html( $text );
+    return preg_replace_callback(
+        '/\[([^\]]+)\]\(\s*((?:https?:\/\/|mailto:|\/)[^\s)]*)\s*\)/i',
+        function ( array $m ): string {
+            $url = esc_url( html_entity_decode( $m[2], ENT_QUOTES ) );
+            if ( ! $url ) {
+                return $m[0];
+            }
+            $ext = preg_match( '#^https?://#i', $url ) && ! str_starts_with( $url, home_url() );
+            return '<a href="' . $url . '"' . ( $ext ? ' target="_blank" rel="noopener"' : '' ) . '>' . $m[1] . '</a>';
+        },
+        $html
+    );
+};
 
 // ── Editor placeholder ────────────────────────────────────────────────────────
 if ( $is_preview && empty( $competitors ) ) : ?>
@@ -71,6 +91,9 @@ $col_count    = count( $competitors ) + 1; // +1 for row-header column
 $mobile_class = 'mobile-' . esc_attr( $mobile_style );
 
 $wrapper_classes = 'momentive-ct-wrapper ' . $mobile_class;
+if ( $table_style === 'text' ) {
+    $wrapper_classes .= ' is-style-text';
+}
 if ( ! empty( $block['className'] ) ) {
     $wrapper_classes .= ' ' . esc_attr( $block['className'] );
 }
@@ -137,6 +160,9 @@ if ( ! empty( $block['anchor'] ) ) {
                     ?>
                     <td class="momentive-ct-cell" data-state="<?php echo esc_attr( $state ); ?>">
                         <?php
+                        if ( $table_style === 'text' ) {
+                            $state = 'text'; // Text style: always show the custom text.
+                        }
                         switch ( $state ) {
                             case 'yes':
                                 echo '<span class="momentive-ct-icon is-yes" aria-label="Yes" role="img">'
@@ -154,7 +180,7 @@ if ( ! empty( $block['anchor'] ) ) {
                                    . '</span>';
                                 break;
                             case 'text':
-                                echo '<span class="momentive-ct-text">' . esc_html( $val['custom_text'] ?? '' ) . '</span>';
+                                echo '<span class="momentive-ct-text">' . $ct_linkify( (string) ( $val['custom_text'] ?? '' ) ) . '</span>';
                                 break;
                         }
                         if ( $note ) :
@@ -169,5 +195,9 @@ if ( ! empty( $block['anchor'] ) ) {
 
         </table>
     </div><!-- .momentive-ct-scroll -->
+
+    <?php if ( $footnote !== '' ) : ?>
+    <p class="momentive-ct-footnote"><?php echo $ct_linkify( $footnote ); ?></p>
+    <?php endif; ?>
 
 </div><!-- .momentive-ct-wrapper -->
