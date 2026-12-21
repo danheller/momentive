@@ -234,10 +234,6 @@ function momentive_parent_bar_print_panel(): void {
 	}
 	echo '</ul></section>';
 
-	if ( '' !== $data['updated'] ) {
-		echo '<p class="parent-panel__foot">' . esc_html( sprintf( /* translators: %s: date */ __( 'Updated %s.', 'momentive' ), wp_date( get_option( 'date_format' ), strtotime( $data['updated'] ) ) ) ) . '</p>';
-	}
-
 	echo '</div></aside>';
 }
 // Before the icon sprite (wp_footer priority 20) so the panel's icons get into it.

@@ -425,6 +425,73 @@ add_action( 'rest_api_init', function (): void {
 } );
 
 /* -----------------------------------------------------------------------------
+   Child: Settings → Parent Panel (status + "Refresh now")
+----------------------------------------------------------------------------- */
+
+add_action( 'admin_menu', function (): void {
+	if ( 'child' !== momentive_parent_bar_role() ) {
+		return;
+	}
+	add_options_page( 'Parent Panel', 'Parent Panel', 'manage_options', 'momentive-parent-panel', 'momentive_parent_panel_render_admin_page' );
+} );
+
+function momentive_parent_panel_render_admin_page(): void {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$data   = momentive_parent_panel_data();
+	$cache  = get_option( MOMENTIVE_PARENT_PANEL_CACHE );
+	$status = get_option( MOMENTIVE_PARENT_PANEL_STATUS );
+	$fmt    = 'M j, Y g:i a';
+	$result = isset( $_GET['refreshed'] ) ? sanitize_key( wp_unslash( $_GET['refreshed'] ) ) : '';
+
+	echo '<div class="wrap"><h1>Parent Panel</h1>';
+
+	if ( 'ok' === $result ) {
+		echo '<div class="notice notice-success is-dismissible"><p>Fetched the latest panel from the parent site.</p></div>';
+	} elseif ( 'fail' === $result ) {
+		echo '<div class="notice notice-error is-dismissible"><p>Could not refresh: ' . esc_html( is_array( $status ) ? (string) ( $status['message'] ?? '' ) : '' ) . ' The previous copy is still in use.</p></div>';
+	}
+
+	echo '<p>The "Momentive Software" panel in the header is managed on the parent site and copied here automatically about once a day. Nothing is edited on this site.</p>';
+	echo '<table class="widefat striped" style="max-width:48rem"><tbody>';
+	printf( '<tr><th scope="row">Source</th><td><code>%s</code></td></tr>', esc_html( momentive_parent_panel_feed_url() ?: '(not configured)' ) );
+	printf( '<tr><th scope="row">Showing</th><td>%s</td></tr>', esc_html( momentive_parent_panel_origin() ) );
+	printf( '<tr><th scope="row">Products</th><td>%d</td></tr>', $data ? count( $data['items'] ) : 0 );
+	if ( is_array( $cache ) && ! empty( $cache['fetched'] ) ) {
+		printf( '<tr><th scope="row">Last successful fetch</th><td>%s</td></tr>', esc_html( wp_date( $fmt, (int) $cache['fetched'] ) ) );
+	}
+	if ( is_array( $status ) && ! empty( $status['time'] ) ) {
+		printf(
+			'<tr><th scope="row">Last attempt</th><td>%s — %s</td></tr>',
+			esc_html( wp_date( $fmt, (int) $status['time'] ) ),
+			! empty( $status['ok'] ) ? 'succeeded' : 'failed: ' . esc_html( (string) ( $status['message'] ?? '' ) )
+		);
+	}
+	$next = wp_next_scheduled( 'momentive_parent_panel_refresh_daily' );
+	printf( '<tr><th scope="row">Next automatic refresh</th><td>%s</td></tr>', $next ? esc_html( wp_date( $fmt, $next ) ) : 'not scheduled yet (it is scheduled on the next page load)' );
+	echo '</tbody></table>';
+
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:1rem">';
+	echo '<input type="hidden" name="action" value="momentive_parent_panel_refresh">';
+	wp_nonce_field( 'momentive_parent_panel_refresh' );
+	submit_button( 'Refresh now', 'primary', 'submit', false );
+	echo '</form></div>';
+}
+
+add_action( 'admin_post_momentive_parent_panel_refresh', function (): void {
+	if ( ! current_user_can( 'manage_options' ) || 'child' !== momentive_parent_bar_role() ) {
+		wp_die( 'You are not allowed to do that.', '', [ 'response' => 403 ] );
+	}
+	check_admin_referer( 'momentive_parent_panel_refresh' );
+
+	$result = momentive_parent_panel_refresh();
+	wp_safe_redirect( add_query_arg( 'refreshed', is_wp_error( $result ) ? 'fail' : 'ok', admin_url( 'options-general.php?page=momentive-parent-panel' ) ) );
+	exit;
+} );
+
+/* -----------------------------------------------------------------------------
    WP-CLI:  wp momentive parent-panel <show|refresh|seed>
 ----------------------------------------------------------------------------- */
 
