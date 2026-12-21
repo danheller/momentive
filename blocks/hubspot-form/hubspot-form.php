@@ -107,12 +107,25 @@ $wrapper_attrs = get_block_wrapper_attributes( [
 
 	<?php elseif ( $in_limbo ) : ?>
 
-		<p class="hubspot-form__limbo-message"><?php
-			echo esc_html( apply_filters(
+		<?php
+		// A concluded webinar *series* has no single recording to wait for —
+		// each session has its own on-demand page — so the "check back soon"
+		// holding message would be wrong. Say the sessions are ready instead.
+		$limbo_is_series = function_exists( 'momentive_webinar_is_series' )
+			&& 'webinar' === get_post_type( $post_id ?? get_the_ID() )
+			&& momentive_webinar_is_series( (int) ( $post_id ?? get_the_ID() ) );
+
+		$limbo_message = $limbo_is_series
+			? apply_filters(
+				'momentive_webinar_series_limbo_message',
+				__( 'This series has concluded, but every session is available to watch on demand. Read on to find the sessions.', 'momentive' )
+			)
+			: apply_filters(
 				'momentive_webinar_limbo_message',
 				__( 'This live event has concluded. Check back here soon for the on-demand version.', 'momentive' )
-			) );
-		?></p>
+			);
+		?>
+		<p class="hubspot-form__limbo-message"><?php echo esc_html( $limbo_message ); ?></p>
 
 	<?php elseif ( $button_modal && $portal_id && $form_id ) : ?>
 
