@@ -1,0 +1,68 @@
+name: Deploy theme to GiveSmart production
+
+# Every push to main builds the theme and then WAITS for a reviewer to approve
+# the "givesmart-production" GitHub Environment before anything is deployed to
+# WP Engine (install: givesmartprod). Rejecting, or never approving, deploys nothing.
+#
+# This is its own workflow on purpose: a run that is waiting for approval keeps
+# its concurrency group busy, and in deploy.yml that would hold up the automatic
+# staging and givesmart-dev deploys of later pushes. Here it only affects this file.
+# Same build and rsync settings as deploy.yml; keep the two in step.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-givesmart-production
+  cancel-in-progress: false
+
+env:
+  REMOTE_PATH: wp-content/themes/momentive/
+  RSYNC_FLAGS: >-
+    -azvr --inplace
+    --exclude='.*'
+    --exclude='/node_modules' --exclude='/notes' --exclude='/migrations'
+    --exclude='/package.json' --exclude='/package-lock.json'
+    --exclude='/webpack.config.js' --exclude='/babel.config.js'
+    --exclude='*.md'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: theme
+          path: |
+            .
+            !node_modules
+            !.git
+          include-hidden-files: false
+          if-no-files-found: error
+
+  deploy-givesmart-production:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: givesmart-production   # required reviewers are set on this environment in GitHub
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: theme
+          path: theme
+      - uses: wpengine/github-action-wpe-site-deploy@v3
+        with:
+          WPE_SSHG_KEY_PRIVATE: ${{ secrets.WPE_SSHG_KEY_PRIVATE }}
+          WPE_ENV: givesmartprod
+          SRC_PATH: theme/
+          REMOTE_PATH: ${{ env.REMOTE_PATH }}
+          FLAGS: ${{ env.RSYNC_FLAGS }}
