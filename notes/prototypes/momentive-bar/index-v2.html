@@ -3094,6 +3094,10 @@ body[data-ann="1"] .pt-ann { display: flex; }
 .mb-footer-family .mb-item.is-current a { background: rgba(255,255,255,.12); } .mb-footer-family .mb-here { background: rgba(255,255,255,.2); color: #fff; }
 
 /* Arrow direction option (matters most for the left drawer) */
+/* Closed bar states the relationship in text (QA: "A Momentive Software Company").
+   On phones the "Our products" pill label gives way to the chevron alone so the phrase fits. */
+@media (max-width: 782px) { .mb-toggle .mb-toggle__label { display: none; } .mb-toggle__pill { padding-inline: .4rem; } }
+@media (max-width: 400px) { .mb-toggle__logo { display: none; } .mb-toggle__name { font-size: .6875rem; } }
 body[data-arrow="right"] .mb-toggle__chev { transform: rotate(-90deg); }
 body[data-arrow="right"] .mb-toggle:hover .mb-toggle__chev { transform: rotate(-90deg) translateY(1px); }
 </style>
@@ -3108,7 +3112,7 @@ body[data-arrow="right"] .mb-toggle:hover .mb-toggle__chev { transform: rotate(-
             <div class="wp-block-group header-topbar momentive-bar has-x-small-font-size is-layout-flow wp-block-group-is-layout-flow">
                 <div class="wp-block-group header-topbar__inner is-nowrap is-layout-flex wp-block-group-is-layout-flex">
                     <button type="button" class="mb-toggle" aria-expanded="false" aria-controls="mb-panel">
-                        <span class="mb-toggle__logo" aria-hidden="true"></span><span class="mb-toggle__name">Momentive Software</span>
+                        <span class="mb-toggle__logo" aria-hidden="true"></span><span class="mb-toggle__name">A Momentive Software Company</span>
                         <span class="mb-toggle__pill">
                             <span class="mb-toggle__label"><span class="mb-l-open">Our products</span><span class="mb-l-close">Close</span></span>
                             <svg class="mb-toggle__chev" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 4L6 8l4.5-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>

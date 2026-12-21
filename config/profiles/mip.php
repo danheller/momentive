@@ -83,15 +83,15 @@ return [
 		'testimonials'       => true,  // testimonial slider
 		'faq'                => true,  // FAQ accordion
 		'case-studies'       => true,  // "Explore customer stories"
-		'products'           => true,  // case-study-content pattern uses the linked-products block
+		'solutions'          => true,
 		'webinars'           => true,  // "Explore training" / on-demand webinars
 		'recordings'         => true,
 		'guides'             => true,  // guide resource cards
 		'people'             => true,  // bylines + presenters (webinars/blog)
 
 		// Off — Momentive-specific or not yet needed
-		'solutions'          => false,
 		'who-we-serve'       => false,
+		'products'           => false,  // case-study-content pattern uses the linked-products block
 		'product-overviews'  => false,
 		'resource-relevance' => false, // needs solutions
 		'ams-quiz'           => false,
