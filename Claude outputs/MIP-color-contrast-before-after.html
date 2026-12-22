@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>MIP color contrast: before and after</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:2rem;background:#f5f5f7;color:#2A2F38}
+h1{margin:0 0 .25rem}p.lead{margin:0 0 2rem;max-width:60rem}
+h2{margin:2.5rem 0 1rem;font-size:1.2rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem}
+.card{background:#fff;border-radius:.75rem;padding:1rem;box-shadow:0 1px 3px #0002}
+.card h3{margin:.25rem 0 .75rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:#555}
+.demo{border-radius:.5rem;padding:1.25rem;font-weight:600;font-size:1.15rem;display:flex;align-items:center;justify-content:center;min-height:4.5rem}
+.btn{border-radius:3rem;padding:.75rem 1.5rem;font-weight:700}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:.75rem;font-size:.85rem}
+.pill{padding:.15rem .6rem;border-radius:1rem;font-weight:700;font-size:.8rem}
+.pass{background:#d7f3de;color:#0b5a22}.fail{background:#fbdada;color:#8a1212}
+code{font-size:.8rem;color:#555}
+</style></head><body>
+<h1>MIP color contrast: before and after</h1>
+<p class="lead">Left column: what mip.com does today. Right column: the proposed treatment. Ratios are computed in the page. WCAG AA needs 4.5:1 for body text and 3:1 for large text and UI.</p>
+<div id="root"></div>
+<script>
+function lum(h){h=h.replace('#','');const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*c[0]+.7152*c[1]+.0722*c[2]}
+function cr(a,b){let x=lum(a),y=lum(b);if(x<y)[x,y]=[y,x];return (x+.05)/(y+.05)}
+const rows=[
+ {t:'Header CTA button',
+  before:{fg:'#ffffff',bg:'#E7AC3B',btn:1,label:'Request a Demo'},
+  after:{fg:'#2A2F38',bg:'#F0A800',btn:1,label:'Request a Demo'}},
+ {t:'Hero band with heading',
+  before:{fg:'#ffffff',bg:'#4AA4B3',label:'Request a Demo',big:1},
+  after:{fg:'#2A2F38',bg:'#00A5B5',label:'Request a Demo',big:1}},
+ {t:'Hero band, dark variant',
+  before:{fg:'#ffffff',bg:'#4AA4B3',label:'Request a Demo',big:1},
+  after:{fg:'#ffffff',bg:'#2A2F38',label:'Request a <span style="color:#00A5B5">Demo</span>',big:1,extra:[['#00A5B5','#2A2F38','Teal accent on slate']]}},
+ {t:'Section heading on white',
+  before:{fg:'#4AA4B3',bg:'#ffffff',label:'Learn how MIP is accounting for your future.',big:1},
+  after:{fg:'#007383',bg:'#ffffff',label:'Learn how MIP is accounting for your future.',big:1}},
+ {t:'Inline link on white',
+  before:{fg:'#E7AC3B',bg:'#ffffff',label:'Need support? <u>support page here.</u>'},
+  after:{fg:'#007383',bg:'#ffffff',label:'Need support? <u>support page here.</u>'}},
+ {t:'Outline button on white',
+  before:{fg:'#E7AC3B',bg:'#ffffff',btn:1,outline:1,label:'Contact support'},
+  after:{fg:'#007383',bg:'#ffffff',btn:1,outline:1,label:'Contact support'}}
+];
+function card(tag,d){
+ const r=cr(d.fg,d.bg),need=d.big?3:4.5,ok=r>=need;
+ const inner=d.btn?`<span class="btn" style="color:${d.fg};background:${d.outline?'#fff':d.bg};${d.outline?'border:2px solid '+d.fg:''}">${d.label}</span>`:d.label;
+ return `<div class="card"><h3>${tag}</h3><div class="demo" style="color:${d.fg};background:${d.bg};${d.big?'font-size:1.5rem':''}">${inner}</div>
+ <div class="meta"><code>${d.fg} on ${d.bg}</code><span class="pill ${ok?'pass':'fail'}">${r.toFixed(2)}:1 ${ok?'pass':'fail'}</span></div></div>`}
+let h='';
+rows.forEach(r=>{h+=`<h2>${r.t}</h2><div class="grid">${card('Before (mip.com)',r.before)}${card('After',r.after)}</div>`});
+document.getElementById('root').innerHTML=h;
+</script></body></html>
