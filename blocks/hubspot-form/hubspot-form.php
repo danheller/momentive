@@ -48,6 +48,44 @@ if ( $embed_code
 	$embed_code = '<script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>' . "\n" . $embed_code;
 }
 
+// Race-proof HubSpot embeds. HubSpot's own snippet calls hbspt.forms.create() right
+// after a <script src> and relies on document.currentScript to place the form. When
+// v2.js runs late (slow network, an extension, a delay-JS optimizer) that call throws
+// "hbspt is not defined" and the form never appears. This helper waits for v2.js
+// (loading it itself if needed) and renders into an explicit target element instead.
+$hs_uid    = 'hsf-' . uniqid();
+$hs_helper = <<<'JS'
+<script>
+window.momentiveHsCreate = window.momentiveHsCreate || function ( cfg ) {
+	var tries = 0;
+	( function go() {
+		if ( window.hbspt && hbspt.forms && hbspt.forms.create ) { hbspt.forms.create( cfg ); return; }
+		if ( ! document.querySelector( 'script[src*="js.hsforms.net/forms/embed/v2.js"]' ) ) {
+			var s = document.createElement( 'script' );
+			s.src = 'https://js.hsforms.net/forms/embed/v2.js';
+			s.charset = 'utf-8';
+			document.head.appendChild( s );
+		}
+		if ( ++tries < 150 ) { setTimeout( go, 100 ); }
+	} )();
+};
+</script>
+JS;
+
+// Pasted embeds: point hbspt.forms.create({ … }) at the helper and give it a target.
+$hs_wrapped = false;
+if ( $embed_code
+	&& ! preg_match( '/\btarget\s*:/', $embed_code )
+	&& preg_match( '/hbspt\.forms\.create\(\s*\{/', $embed_code ) ) {
+	$embed_code = preg_replace(
+		'/hbspt\.forms\.create\(\s*\{/',
+		'momentiveHsCreate({ target: ' . wp_json_encode( '#' . $hs_uid ) . ',',
+		$embed_code,
+		1
+	);
+	$hs_wrapped = true;
+}
+
 $two_step     = get_field( 'two_step' );
 $button_modal = get_field( 'button_modal' );
 $button_text  = trim( (string) get_field( 'button_text' ) );
@@ -215,8 +253,11 @@ $wrapper_attrs = get_block_wrapper_attributes( [
 			// staging, production) without modification.
 ?>
 <script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>
+<?php echo $hs_helper; ?>
+<div id="<?php echo esc_attr( $hs_uid ); ?>"></div>
 <script>
-hbspt.forms.create({
+momentiveHsCreate({
+	target:        <?php echo wp_json_encode( '#' . $hs_uid ); ?>,
 	portalId:      <?php echo json_encode( $portal_id ); ?>,
 	formId:        <?php echo json_encode( $form_id ); ?>,
 	region:        <?php echo json_encode( $region ); ?>,<?php if ( $sfdc_campaign_id ) : ?>
@@ -235,6 +276,9 @@ hbspt.forms.create({
 </script>
 <?php
 		else :
+			if ( $hs_wrapped ) {
+				echo $hs_helper . '<div id="' . esc_attr( $hs_uid ) . '"></div>';
+			}
 			echo $embed_code;
 		endif;
 
