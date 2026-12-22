@@ -50,3 +50,28 @@ Source copy: `notes/mip-content/mip-budget-ai-package.docx`, section 2.
 
 ## Verification status
 Written without WordPress available. Checked: PHP lint, balanced block comments, every block's JSON attributes parse, copy compared against the docx. Not checked: editor validation (no "Attempt Block Recovery" prompts), overlay positions on the real screenshots, mobile layout, anchor links. Open the page in the editor and on the front end first.
+
+
+## Revision 2 (2026-12-21): Momentive solution-page style
+
+Rebuilt to follow the structure of the Momentive Accounting solution page, keeping the edits made in the Site Editor
+(accounting-dashboard hero image, expense-chart photo overlay, swoop on "every transaction", `no-shadow` graphics,
+boxed-column gap, `large` benefit headings, prefooter after the FAQ, FAQ JSON copied verbatim).
+
+- **Hero gradient:** `linear-gradient(oklch(0.926858 0.0222414 230.675), rgb(255,255,255))` (the computed value of the
+  Accounting hero). Hard-coded because a Page has no `--page-accent-color`. Other tints now use the theme presets
+  `white-to-superlight` and `dark-navy`; the lavender gradients and neutral row tints are gone.
+- **Structure added:** sticky "Budgeting features in [MIP logo] / Get a Demo" bar (links to `#demo`, the prefooter), circle
+  icon-blocks (`shape: circle`, `extralight`, `accent`), `icon-link` pill row, icon + H3 headings (`heading-block`) in each
+  capability row, plain bullet lists in rows (circle checks only in the hero), dark `featured-item` guide card, FAQ eyebrow.
+- **Not carried over:** client-logo strip and the 5K+ / 40% impact stats (no MIP source for those numbers), the HubSpot
+  demo form section (MIP form embed unknown; CTAs go to /demo/), per-row "Explore" links (no MIP sub-pages).
+- **Quotes now query the Testimonials CPT** (`core/query` + `momentive/testimonial`, 3-column grid, latest 3). Create the
+  posts with `migrations/create-mip-budget-testimonials.php` (dry run by default, `live` to write; tags them
+  `mip-budget-management`). A pattern cannot hardcode a term ID, so after inserting the page select that tag in the Query
+  Loop's Tags filter, or the grid shows the 3 newest testimonials of any kind.
+- **Alt text:** `config/profiles/mip.php` gets `brand.alt_rewrite` (`MIP Accounting` -> `MIP Accounting, Powered by Momentive
+  Software`), applied at render time like GiveSmart. It only rewrites alts that already contain "MIP Accounting", so image alts
+  in the pattern end with the product name ("... in MIP Accounting") to read naturally after the rewrite.
+- **Unverified (no WordPress here):** custom-gradient group validation, gradient vs. `is-style-bg-dots`, sticky bar reveal,
+  testimonial cards in a grid, render-time alt rewrite.

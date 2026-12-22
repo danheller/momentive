@@ -37,6 +37,12 @@ return [
 	'brand' => [
 		'name'                   => 'MIP Accounting',
 		'short_name'             => 'MIP',
+		// Image alt text: render-time rewrite of the first standalone "MIP Accounting" to the phrase
+		// below (stored alt text is untouched). Same mechanism as the GiveSmart profile.
+		'alt_rewrite' => [
+			'match'   => 'MIP Accounting',
+			'replace' => 'MIP Accounting, Powered by Momentive Software',
+		],
 		// Draft taken from the fundraising page hero copy — needs editorial review.
 		'llms_summary'           => 'MIP is today’s leading accounting software for nonprofits and government organizations. Designed to let you track unlimited funds and manage your books with ease, MIP Accounting offers a simple way to manage intricate financial processes in a single, user-friendly system.',
 		'llms_blog_note'         => '', // TODO
