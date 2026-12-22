@@ -140,6 +140,8 @@ return [
 			'https://cdn.optimizely.com', 'https://*.cdn.optimizely.com', // Optimizely A/B testing (suspended on legacy; allowed in advance)
 			'https://hb.wpmucdn.com', // Hummingbird (WPMU DEV) asset-optimization CDN
 			'https://*.adsrvr.org',   // The Trade Desk universal pixel (js.adsrvr.org/up_loader…), loaded after consent
+			'https://pi.pardot.com',  // Salesforce Account Engagement (Pardot) pd.js + analytics
+			'https://tracking.g2crowd.com', // G2 buyer-intent conversion script
 		],
 		'style-src' => [
 			'https://cdn.jsdelivr.net', 'https://fast.wistia.com',
@@ -171,6 +173,11 @@ return [
 			'https://*.6sc.co', 'https://*.6sense.com', 'https://*.zoominfo.com', 'https://*.zi-scripts.com', 'https://*.lgrckt-in.com',
 			'https://*.optimizely.com', // cdn.optimizely.com config + logx.optimizely.com event logging
 			'https://*.adsrvr.org',     // The Trade Desk: insight.adsrvr.org/track/realtimeconversion
+			'https://tracking-api.g2.com', // G2 attribution_tracking/conversions/assign
+			// Visitor-identification tag seen on /demo/ (endpoints /c, /rls, /gfx). Confirm the vendor with Marketing before keeping these.
+			'https://d3mdaitwv3kpaz.cloudfront.net',
+			'https://anaksc24ff.execute-api.us-east-1.amazonaws.com',
+			'https://pku6z4jfy9.execute-api.us-east-1.amazonaws.com',
 		],
 		'frame-src' => [
 			'https://*.goconsensus.com', 'https://*.doubleclick.net', 'https://*.osano.com', 'https://*.chilipiper.com', 'https://*.linkedin.com', 'https://*.hubspot.com', 'https://*.hsforms.com', 'https://*.hsforms.net',
