@@ -16,7 +16,10 @@
 				{ "color": "#6CCAD5",            "name": "Brand Teal",         "slug": "brand" },
 				{ "color": "#DAF3F5",            "name": "Light Teal",         "slug": "aqua" },
 				{ "color": "#7B61FF",            "name": "Purple",             "slug": "purple" },
-				{ "color": "#D73F5D",            "name": "Rose",               "slug": "rose" }
+				{ "color": "#D73F5D",            "name": "Rose",               "slug": "rose" },
+				{ "color": "#007383",            "name": "Deep Teal (text)",   "slug": "primary-text" },
+				{ "color": "#2A2F38",            "name": "Button Text",        "slug": "button-text" },
+				{ "color": "#007383",            "name": "Button Outline",     "slug": "button-outline" }
 			],
 			"gradients": [
 				{
@@ -50,6 +53,19 @@
 					"slug": "navy-purple"
 				}
 			]
+		}
+	},
+	"styles": {
+		"elements": {
+			"link": {
+				"color": { "text": "var(--wp--preset--color--primary-text)" }
+			},
+			"button": {
+				"color": {
+					"background": "var(--wp--preset--color--secondary)",
+					"text": "var(--wp--preset--color--button-text)"
+				}
+			}
 		}
 	}
 }

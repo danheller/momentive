@@ -95,6 +95,11 @@
 	--midtone-color:              rgb(100 107 133);
 
 	// page-level accent colors allow for overrides
+	// Accent as TEXT on light backgrounds. Defaults to the accent; a profile whose
+	// accent is too light for text (MIP: 2.98:1 on white) supplies a `primary-text`
+	// palette slug in its theme overlay and every text use below follows it.
+	--accent-text-color:          var(--wp--preset--color--primary-text, var(--accent-color));
+
 	--page-accent-color:          var(--accent-color);
 	--page-accent-color-bg:       var(--light-accent-color);
 	--page-accent-color-bg-soft:  var(--superlight-accent-color);
@@ -103,10 +108,13 @@
 	// Buttons — orange CTA
 	--button-background:          var(--secondary-color);
 	--button-inactive-background: #c8cddf;
-	--button-text-color:          var(--light-color);
-	--button-outline-border:      var(--secondary-color);
+	// Overlay slugs `button-text` / `button-outline` let a profile change the label
+	// colour (MIP: dark text on amber, 6.6:1 vs white's 2.0:1) and an accessible
+	// outline colour without touching these rules.
+	--button-text-color:          var(--wp--preset--color--button-text, var(--light-color));
+	--button-outline-border:      var(--wp--preset--color--button-outline, var(--secondary-color));
 	--button-outline-background:  var(--light-color);
-	--button-outline-text-color:  var(--secondary-color);
+	--button-outline-text-color:  var(--wp--preset--color--button-outline, var(--secondary-color));
 
 	// Solution colors
 	--solution: var(--accent-color); // default solution color
@@ -1782,7 +1790,7 @@ $nav-dropdown: '.wp-block-navigation > li.wp-block-navigation-item.has-child';
 		margin-top: .5rem;
 		border-top: 1px solid var(--wp--preset--color--neutral, #e5e5e5);
 		font-weight: 600;
-		color: var(--accent-color);
+		color: var(--accent-text-color);
 		border-radius: .5rem;
 
 		&:hover {
@@ -2003,7 +2011,7 @@ $nav-dropdown: '.wp-block-navigation > li.wp-block-navigation-item.has-child';
 }
 
 .is-style-eyebrow {
-	color: var(--accent-color);
+	color: var(--accent-text-color);
 	letter-spacing: .1875rem;
 	+ * {
 		margin-top: 0;
@@ -2072,7 +2080,7 @@ $nav-dropdown: '.wp-block-navigation > li.wp-block-navigation-item.has-child';
 		}
 	}
 	&.accent a {
-		color: var(--accent-color);	
+		color: var(--accent-text-color);	
 	}
 	&.accent-dark a {
 		color: color-mix(in oklch, var(--accent-color) 88%, black);
