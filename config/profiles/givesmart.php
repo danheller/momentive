@@ -139,6 +139,7 @@ return [
 			'https://cdn.lgrckt-in.com',                                 // LogRocket
 			'https://cdn.optimizely.com', 'https://*.cdn.optimizely.com', // Optimizely A/B testing (suspended on legacy; allowed in advance)
 			'https://hb.wpmucdn.com', // Hummingbird (WPMU DEV) asset-optimization CDN
+			'https://*.adsrvr.org',   // The Trade Desk universal pixel (js.adsrvr.org/up_loader…), loaded after consent
 		],
 		'style-src' => [
 			'https://cdn.jsdelivr.net', 'https://fast.wistia.com',
@@ -169,6 +170,7 @@ return [
 			// Legacy-policy tags: confirm exact endpoints in the console and tighten.
 			'https://*.6sc.co', 'https://*.6sense.com', 'https://*.zoominfo.com', 'https://*.zi-scripts.com', 'https://*.lgrckt-in.com',
 			'https://*.optimizely.com', // cdn.optimizely.com config + logx.optimizely.com event logging
+			'https://*.adsrvr.org',     // The Trade Desk: insight.adsrvr.org/track/realtimeconversion
 		],
 		'frame-src' => [
 			'https://*.goconsensus.com', 'https://*.doubleclick.net', 'https://*.osano.com', 'https://*.chilipiper.com', 'https://*.linkedin.com', 'https://*.hubspot.com', 'https://*.hsforms.com', 'https://*.hsforms.net',
@@ -179,8 +181,9 @@ return [
 			'https://open.spotify.com',        // Spotify podcast/playlist embeds
 			'https://*.hs-sites.com',          // HubSpot-hosted pages embedded in an iframe
 			'https://www.googletagmanager.com', // GTM <noscript> iframe
+			'https://*.adsrvr.org',             // The Trade Desk: insight./match.adsrvr.org cookie-sync frames
 		],
-		'form-action' => [ 'https://*.hubspot.com', 'https://*.hsforms.com' ],
+		'form-action' => [ 'https://*.hubspot.com', 'https://*.hsforms.com', 'https://*.hsforms.net' ],
 	],
 
 	// "Momentive Software" bar + product panel in the header's top bar. 'child'
