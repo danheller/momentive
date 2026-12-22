@@ -3,15 +3,40 @@
     "title": "Parent Panel",
     "fields": [
         {
+            "key": "field_6b4e0c2a100a",
+            "label": "Bar label",
+            "name": "parent_panel_bar_label",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Text on the button in each site's header bar (keep it short; it sits beside the Call and Support links on phones). Separate from the panel heading below.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Momentive Software",
+            "maxlength": 40,
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
             "key": "field_6b4e0c2a1001",
-            "label": "Heading",
+            "label": "Panel heading",
             "name": "parent_panel_heading",
             "aria-label": "",
             "type": "text",
-            "instructions": "Title at the top of the panel.",
+            "instructions": "Title at the top of the open panel.",
             "required": 0,
             "conditional_logic": 0,
-            "wrapper": { "width": "", "class": "", "id": "" },
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
             "default_value": "Momentive Software",
             "maxlength": "",
             "allow_in_bindings": 0,
@@ -28,7 +53,11 @@
             "instructions": "Two or three sentences about Momentive Software.",
             "required": 0,
             "conditional_logic": 0,
-            "wrapper": { "width": "", "class": "", "id": "" },
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
             "default_value": "",
             "maxlength": 400,
             "allow_in_bindings": 0,
@@ -45,7 +74,11 @@
             "instructions": "Link under the summary, e.g. About Momentive Software.",
             "required": 0,
             "conditional_logic": 0,
-            "wrapper": { "width": "", "class": "", "id": "" },
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
             "return_format": "array",
             "allow_in_bindings": 0
         },
@@ -58,7 +91,11 @@
             "instructions": "Shown alphabetically, whatever order they are entered in. Every site that carries the panel picks up changes within about a day. Links must be https.",
             "required": 0,
             "conditional_logic": 0,
-            "wrapper": { "width": "", "class": "", "id": "" },
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
             "layout": "table",
             "pagination": 0,
             "min": 0,
@@ -76,7 +113,11 @@
                     "instructions": "",
                     "required": 1,
                     "conditional_logic": 0,
-                    "wrapper": { "width": "20", "class": "", "id": "" },
+                    "wrapper": {
+                        "width": "20",
+                        "class": "",
+                        "id": ""
+                    },
                     "default_value": "",
                     "maxlength": 60,
                     "allow_in_bindings": 0,
@@ -94,7 +135,11 @@
                     "instructions": "",
                     "required": 0,
                     "conditional_logic": 0,
-                    "wrapper": { "width": "30", "class": "", "id": "" },
+                    "wrapper": {
+                        "width": "30",
+                        "class": "",
+                        "id": ""
+                    },
                     "default_value": "",
                     "maxlength": 80,
                     "allow_in_bindings": 0,
@@ -112,7 +157,11 @@
                     "instructions": "",
                     "required": 1,
                     "conditional_logic": 0,
-                    "wrapper": { "width": "25", "class": "", "id": "" },
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
                     "default_value": "",
                     "allow_in_bindings": 0,
                     "placeholder": "https://",
@@ -127,7 +176,11 @@
                     "instructions": "Icon and hover tint.",
                     "required": 0,
                     "conditional_logic": 0,
-                    "wrapper": { "width": "10", "class": "", "id": "" },
+                    "wrapper": {
+                        "width": "10",
+                        "class": "",
+                        "id": ""
+                    },
                     "default_value": "",
                     "enable_opacity": 0,
                     "return_format": "string",
@@ -143,7 +196,11 @@
                     "instructions": "Choices are filled from assets/icons/. Add the SVG there first for a new product; with none, the first letter shows.",
                     "required": 0,
                     "conditional_logic": 0,
-                    "wrapper": { "width": "15", "class": "", "id": "" },
+                    "wrapper": {
+                        "width": "15",
+                        "class": "",
+                        "id": ""
+                    },
                     "choices": [],
                     "default_value": "",
                     "return_format": "value",

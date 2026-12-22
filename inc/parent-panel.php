@@ -165,10 +165,12 @@ function momentive_parent_panel_sanitize( $raw ): ?array {
 
 	$about   = is_array( $raw['about'] ?? null ) ? $raw['about'] : [];
 	$heading = sanitize_text_field( (string) ( $raw['heading'] ?? '' ) );
+	$label   = sanitize_text_field( (string) ( $raw['bar_label'] ?? '' ) );
 	$updated = (string) ( $raw['updated'] ?? '' );
 
 	return [
 		'heading' => '' !== $heading ? $heading : 'Momentive Software',
+		'bar_label' => '' !== $label ? $label : 'Momentive Software', // text on the header button
 		'summary' => sanitize_textarea_field( (string) ( $raw['summary'] ?? '' ) ),
 		'about'   => [
 			'label' => sanitize_text_field( (string) ( $about['label'] ?? '' ) ),
@@ -229,6 +231,7 @@ function momentive_parent_panel_from_options(): ?array {
 
 	return momentive_parent_panel_sanitize( [
 		'heading' => get_field( 'parent_panel_heading', 'option' ),
+		'bar_label' => get_field( 'parent_panel_bar_label', 'option' ),
 		'summary' => get_field( 'parent_panel_summary', 'option' ),
 		'about'   => [
 			'label' => is_array( $about ) ? ( $about['title'] ?? '' ) : '',
@@ -535,6 +538,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				];
 			}
 			update_field( 'parent_panel_heading', $bundled['heading'], 'option' );
+			update_field( 'parent_panel_bar_label', $bundled['bar_label'], 'option' );
 			update_field( 'parent_panel_summary', $bundled['summary'], 'option' );
 			update_field( 'parent_panel_about', [ 'title' => $bundled['about']['label'], 'url' => $bundled['about']['url'], 'target' => '' ], 'option' );
 			update_field( 'parent_panel_items', $rows, 'option' );

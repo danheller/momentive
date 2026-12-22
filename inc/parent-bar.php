@@ -62,12 +62,11 @@ function momentive_parent_bar_enabled(): bool {
 }
 
 /**
- * Text shown in the bar: the panel heading from the parent site's feed, so the
- * bar and the panel title always match (edited once, on Settings → Parent Panel
- * on the source site).
+ * Text shown on the bar's button: the feed's separate "Bar label" (Settings →
+ * Parent Panel on the source site), independent of the panel's own heading.
  */
 function momentive_parent_bar_name( array $data ): string {
-	return (string) $data['heading'];
+	return (string) ( $data['bar_label'] ?? '' ) ?: 'Momentive Software';
 }
 
 /**
@@ -75,7 +74,7 @@ function momentive_parent_bar_name( array $data ): string {
  * (WCAG "label in name").
  */
 function momentive_parent_bar_aria_label( array $data ): string {
-	/* translators: %s: panel heading, e.g. "Momentive Software" */
+	/* translators: %s: bar label, e.g. "Momentive Software" */
 	return sprintf( __( '%s: our products', 'momentive' ), momentive_parent_bar_name( $data ) );
 }
 
