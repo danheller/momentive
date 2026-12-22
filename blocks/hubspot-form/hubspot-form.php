@@ -53,6 +53,8 @@ if ( $embed_code
 // v2.js runs late (slow network, an extension, a delay-JS optimizer) that call throws
 // "hbspt is not defined" and the form never appears. This helper waits for v2.js
 // (loading it itself if needed) and renders into an explicit target element instead.
+// The target carries HubSpot's own wrapper class, .hbspt-form: with no target HubSpot
+// adds that wrapper itself, and style.css scopes every form rule under it.
 $hs_uid    = 'hsf-' . uniqid();
 $hs_helper = <<<'JS'
 <script>
@@ -254,7 +256,7 @@ $wrapper_attrs = get_block_wrapper_attributes( [
 ?>
 <script charset="utf-8" type="text/javascript" src="//js.hsforms.net/forms/embed/v2.js"></script>
 <?php echo $hs_helper; ?>
-<div id="<?php echo esc_attr( $hs_uid ); ?>"></div>
+<div id="<?php echo esc_attr( $hs_uid ); ?>" class="hbspt-form"></div>
 <script>
 momentiveHsCreate({
 	target:        <?php echo wp_json_encode( '#' . $hs_uid ); ?>,
@@ -277,7 +279,7 @@ momentiveHsCreate({
 <?php
 		else :
 			if ( $hs_wrapped ) {
-				echo $hs_helper . '<div id="' . esc_attr( $hs_uid ) . '"></div>';
+				echo $hs_helper . '<div id="' . esc_attr( $hs_uid ) . '" class="hbspt-form"></div>';
 			}
 			echo $embed_code;
 		endif;
