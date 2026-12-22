@@ -32,6 +32,7 @@
 	4.7  Media-Text Blocks
 	4.8  Content Collage (text followed by three overlapping images)
 	4.9  Boxed Columns (.is-style-boxed)
+	4.9.1 Comparison Cards (.comparison-card)
 	4.10 Stat Row (.is-style-stat-row, .is-style-stat, .is-style-stat-number)
 	4.11 Pricing Table
 
@@ -2956,6 +2957,100 @@ ul.is-style-circle-checks {
 	gap: 1.25rem;
 	li {
 		margin-top: 0;
+	}
+}
+
+/*--------------------------------------------------------------
+  4.9.1 - Comparison Cards (.comparison-card)
+  One item of the comparison hub's competitor grid: logo, "X vs. Y"
+  title link, excerpt. The Post Template (class comparison-card-query)
+  supplies the grid; the title link stretches over the whole card and a
+  CSS chevron signals "go" (same technique as .card-chevron above).
+--------------------------------------------------------------*/
+
+.comparison-card-query > .wp-block-post {
+	display: flex;
+	> .comparison-card { flex: 1; }
+}
+
+.wp-block-group.comparison-card {
+	@include rounder;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex-wrap: nowrap;
+	align-items: stretch;
+	gap: .75rem;
+	padding: 1.5rem 2.5rem 1.5rem 1.25rem;
+	border: 1px solid var(--menu-border-color);
+	background: var(--light-color);
+	transition: box-shadow .3s ease;
+
+	.competitor-logo {
+		display: flex;
+		align-items: center;
+		height: 3rem;
+		margin: 0;
+	}
+	.competitor-logo__img {
+		width: auto;
+		height: auto;
+		max-width: 12rem;
+		max-height: 100%;
+		object-fit: contain;
+		object-position: left center;
+	}
+	.competitor-logo__name {
+		font-size: var(--wp--preset--font-size--large);
+		font-weight: 700;
+	}
+
+	.wp-block-post-title {
+		margin: 0;
+		a {
+			color: var(--text-color);
+			text-decoration: none;
+			&:after {          // whole card is the click target
+				content: "";
+				position: absolute;
+				inset: 0;
+				z-index: 1;
+			}
+			&:focus-visible:after {
+				outline: 2px solid var(--accent-color);
+				outline-offset: -2px;
+				border-radius: inherit;
+			}
+		}
+	}
+
+	.wp-block-post-excerpt {
+		margin: 0;
+		font-size: var(--wp--preset--font-size--small);
+		color: var(--midtone-color);
+		p { margin: 0; }
+	}
+
+	// Decorative chevron, bottom-right.
+	&:after {
+		content: "";
+		position: absolute;
+		right: 1.25rem;
+		bottom: 1.25rem;
+		width: .75rem;
+		height: .75rem;
+		border-right: .125rem solid #d6d6d6;
+		border-bottom: .125rem solid #d6d6d6;
+		transform: rotate(-45deg);
+		transition: transform .3s, border-color .3s;
+		pointer-events: none;
+	}
+	&:hover {
+		box-shadow: var(--wp--preset--shadow--card);
+		&:after {
+			border-color: var(--secondary-color);
+			transform: rotate(-45deg) translate(.125rem, .125rem);
+		}
 	}
 }
 

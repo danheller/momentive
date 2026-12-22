@@ -404,6 +404,54 @@ function momentive_get_comparison_hub_url( int $product_id = 0 ): string {
 
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Hub competitor grid (Query Loop)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The hub's competitor grid is a native Query Loop (post-title, post-excerpt)
+ * plus the momentive/competitor-logo field block. Add the class
+ * 'comparison-card-query' to the INNER Post Template block (not the outer Query
+ * block — see CLAUDE.md "Query filters") and this filter swaps the query for
+ * momentive_get_comparisons(): published "vs" pages, A–Z, for the product of
+ * the page being viewed. Pagination is off: the list is bounded.
+ *
+ * Which product: a hub (or any comparison) uses its linked_product; a product
+ * page uses itself. Standalone mode, or no product found, lists every vs page.
+ * Front end only — the editor preview is not filtered (same as product-card-query).
+ */
+add_filter( 'query_loop_block_query_vars', function ( array $query, WP_Block $block ): array {
+	$class = $block->parsed_block['attrs']['className'] ?? '';
+	if ( ! str_contains( $class, 'comparison-card-query' ) ) {
+		return $query;
+	}
+
+	$product_id = 0;
+	if ( momentive_comparisons_use_products() ) {
+		$current = get_queried_object_id();
+		$type    = $current ? get_post_type( $current ) : '';
+		if ( 'comparison' === $type ) {
+			$linked     = get_field( 'linked_product', $current );
+			$product_id = is_object( $linked ) ? (int) $linked->ID : (int) ( is_array( $linked ) ? ( $linked['ID'] ?? 0 ) : $linked );
+		} elseif ( 'product' === $type ) {
+			$product_id = (int) $current;
+		}
+	}
+
+	$ids = momentive_get_comparisons( $product_id );
+
+	$query['post_type']      = 'comparison';
+	$query['post__in']       = $ids ?: [ 0 ]; // [0] = match nothing, not everything
+	$query['orderby']        = 'post__in';
+	$query['posts_per_page'] = max( 1, count( $ids ) );
+	$query['paged']          = 1;
+	$query['offset']         = 0;
+	unset( $query['tax_query'], $query['meta_query'], $query['s'], $query['post__not_in'] );
+
+	return $query;
+}, 10, 2 );
+
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Breadcrumbs
 // ─────────────────────────────────────────────────────────────────────────────
 

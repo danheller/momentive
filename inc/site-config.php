@@ -236,6 +236,7 @@ function momentive_module_registry(): array {
 			'blocks/client-marquee/block.php'         => 'clients',
 			'blocks/dynamic-post-link/block.php'      => null,
 			'blocks/comparison-table/block.php'       => null,
+			'blocks/competitor-logo/block.php'        => 'comparisons',
 			'blocks/featured-resource/block.php'      => null,
 			'blocks/upcoming-events/block.php'        => null,
 			'blocks/resource-card-label/block.php'    => null,

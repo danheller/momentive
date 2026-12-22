@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/competitor-logo",
+	"title": "Competitor Logo",
+	"description": "The competitor logo (or name, if there is no logo) of a comparison post. Built for a Query Loop of comparisons; add the class 'comparison-card-query' to the inner Post Template to scope the loop to the current hub's product.",
+	"category": "momentive",
+	"icon": "format-image",
+	"keywords": [ "comparison", "competitor", "logo", "versus" ],
+	"usesContext": [ "postId", "postType" ],
+	"supports": {
+		"align": false,
+		"mode": false,
+		"jsx": false,
+		"customClassName": true
+	},
+	"acf": {
+		"mode": "preview",
+		"renderCallback": "momentive_render_competitor_logo"
+	}
+}
