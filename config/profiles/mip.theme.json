@@ -11,7 +11,7 @@
 				{ "color": "#C7EBEF",            "name": "Light Accent",       "slug": "light-accent" },
 				{ "color": "#E0F4F6",            "name": "Extra Light Accent", "slug": "extralight-accent" },
 				{ "color": "#F0FAFB",            "name": "Super Light Accent", "slug": "superlight-accent" },
-				{ "color": "#F0A800",            "name": "Amber",              "slug": "secondary" },
+				{ "color": "#F5BA33",            "name": "Amber",              "slug": "secondary" },
 				{ "color": "#2A2F38",            "name": "Dark Slate",         "slug": "dark" },
 				{ "color": "#6CCAD5",            "name": "Brand Teal",         "slug": "brand" },
 				{ "color": "#DAF3F5",            "name": "Light Teal",         "slug": "aqua" },
