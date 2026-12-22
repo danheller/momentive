@@ -94,9 +94,9 @@ return [
 		'recordings'         => true,
 		'guides'             => true,  // guide resource cards
 		'people'             => true,  // bylines + presenters (webinars/blog)
+		'who-we-serve'       => true,
 
 		// Off — Momentive-specific or not yet needed
-		'who-we-serve'       => false,
 		'products'           => false,  // case-study-content pattern uses the linked-products block
 		'product-overviews'  => false,
 		'resource-relevance' => false, // needs solutions

@@ -1,0 +1,32 @@
+# MIP rebuild: images missing or needing improvement
+
+Running list, one section per page. "Stand-in" means the page uses an existing image that doesn't show the thing the copy describes. Sizes are source pixel widths in `notes/mip-images/`; the layered graphics are shown at roughly half the page width, so ~1200px wide is plenty.
+
+## Budget Management (`mip-budget-management`)
+Image choices are from my build notes, so check them against the live post.
+- **Transaction entry with budget view / over-budget warning:** stand-in (a generic transaction screen). Needs a screenshot of entry with the remaining-budget view and the validation warning.
+- **What-if / forecast scenarios:** stand-in (a dashboard). Needs a forecast or scenario-comparison screen.
+- **Hero:** dashboard is generic. A budget-versus-actual view would match the headline better.
+
+## Payroll & HR (`mip-payroll-hr`)
+- **Employee Web Services portal (self-service row):** missing. Uses `enployee-record` (an HR record). Needs a timesheet entry or approval screen from EWS. (File name is also misspelled: `enployee-record.png`.)
+- **Benefits enrollment (benefits row):** missing. Uses `payroll-worksheet`, which is also used on Budget. Needs an employee benefits election screen.
+- **Direct deposit:** stand-in (`payroll-report`). Needs a direct deposit setup or NACHA file screen.
+- **Process checklist (payroll row):** stand-in (`report-favorites`). Needs a pay-run process checklist screen.
+- **Hero:** `allocation-management-report` works, but the docx concept is a finance lead at a laptop with a pay run summary split across three fund lines. A designed or composited graphic would be stronger.
+- **"Timesheet to general ledger" flow:** built with native blocks and icons. A designer-made version could replace it.
+- **Side photo (benefits):** `colleagues-with-laptop`, generic. Docx says to avoid handshake or generic HR stock.
+
+## Schools (`mip-schools`)
+- **Fund / grant setup (block 1):** stand-in (`encumbrances`, a report list). Needs the chart of accounts with segments, or a fund-by-fund balance screen showing Title I, IDEA, food service.
+- **Grant budget across periods (block 2):** weak. `budgets` is a small crop of calculation options. Needs a multi-period grant budget view.
+- **Reports (block 3):** `revenues-and-expenditures` is acceptable. A GASB or federal expenditure report screen would match the copy better (`gasb-reporting.png` is a diagram, not a screen).
+- **Payroll (block 4):** reuses `allocation-management-report` from the Payroll page.
+- **Hero:** `custom-dashboard` is generic. The design direction asks for a business manager at a desk with a fund-by-fund view (Title I, general fund, food service); no school photo exists. The labeled fund lanes are a native overlay, so a designed "one budget split into fund lanes with balances" graphic would be a good upgrade.
+- **Side photo (benefits) and guide card:** `accounting-coworkers` and `woman-thinking-at-laptop` are generic office photos. Design note says no classroom, apple, or chalkboard stock.
+- **Video:** the docx says keep the live Wistia video. It is not on the page yet (no embed code in the inputs).
+
+## Across pages
+- **Reuse:** `paper-and-laptop` (Budget and Payroll guide cards), `allocation-management-report` (Payroll and Schools), `payroll-worksheet` (Budget and Payroll).
+- **Client logos:** none. Quote cards are text-only. If logos are wanted, they need to come from the clients.
+- **Screenshots at ~1060px:** fine at current sizes; for a retina look on the large graphics, ask for 2x exports.
