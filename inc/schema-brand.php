@@ -276,22 +276,28 @@ function momentive_schema_webinar_video_source( int $post_id, string $featured )
 }
 
 /**
- * Best upload date: webinar date field, else a "Month D, YYYY" date in the content
- * (legacy pages print it there), else the post's own date. ISO 8601.
+ * A "Month D, YYYY" date printed near the top of the content (legacy pages show the
+ * original air date there). Y-m-d, or '' when there isn't one. Deliberately only the
+ * first part of the text, so a deadline mentioned further down is never mistaken for it.
  */
-function momentive_schema_webinar_upload_date( int $post_id ): string {
-	list( $start ) = momentive_schema_webinar_times( $post_id );
-	if ( $start ) {
-		return $start;
-	}
-	$text = wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) );
+function momentive_schema_webinar_printed_date( int $post_id ): string {
+	$text = mb_substr( wp_strip_all_tags( (string) get_post_field( 'post_content', $post_id ) ), 0, 1500 );
 	if ( preg_match( '/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.? (\d{1,2}), (20\d{2})\b/', $text, $m ) ) {
 		$ts = strtotime( $m[1] . ' ' . $m[2] . ' ' . $m[3] );
 		if ( $ts ) {
 			return gmdate( 'Y-m-d', $ts );
 		}
 	}
-	return (string) get_post_time( 'c', false, $post_id );
+	return '';
+}
+
+/**
+ * Best upload date: webinar date field, else the printed date, else the post's own
+ * date (fine for uploadDate, where a publish date is a reasonable stand-in). ISO 8601.
+ */
+function momentive_schema_webinar_upload_date( int $post_id ): string {
+	list( $start ) = momentive_schema_webinar_times( $post_id );
+	return $start ?: ( momentive_schema_webinar_printed_date( $post_id ) ?: (string) get_post_time( 'c', false, $post_id ) );
 }
 
 /**
@@ -355,6 +361,11 @@ add_filter( 'wpseo_schema_graph', function ( $graph ) {
 	}
 
 	list( $start, $end ) = momentive_schema_webinar_times( $post_id );
+	if ( ! $start ) {
+		// No date field: use a date printed on the page (real, visible data). Never the
+		// post date, which says when it was published, not when the event happened.
+		$start = momentive_schema_webinar_printed_date( $post_id );
+	}
 	if ( ! $start ) {
 		return $graph;
 	}
