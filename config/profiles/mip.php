@@ -147,6 +147,7 @@ return [
 		'faq'                => true,  // FAQ accordion
 		'case-studies'       => true,  // "Explore customer stories"
 		'solutions'          => true,
+		'products'           => true,
 		'webinars'           => true,  // "Explore training" / on-demand webinars
 		'recordings'         => true,
 		'guides'             => true,  // guide resource cards
@@ -154,7 +155,6 @@ return [
 		'who-we-serve'       => true,
 
 		// Off — Momentive-specific or not yet needed
-		'products'           => false,  // case-study-content pattern uses the linked-products block
 		'product-overviews'  => false,
 		'resource-relevance' => false, // needs solutions
 		'ams-quiz'           => false,
