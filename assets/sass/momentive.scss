@@ -874,6 +874,10 @@ figure {
 				background: var(--button-outline-background);
 			}
 		}
+		&.accent {
+			--button-outline-border: var(--accent-color);
+			--button-outline-text-color: var(--accent-color);
+		}
 		&.secondary {
 			--button-outline-border: var(--secondary-color);
 			--button-outline-text-color: var(--secondary-color);
@@ -2079,10 +2083,10 @@ $nav-dropdown: '.wp-block-navigation > li.wp-block-navigation-item.has-child';
 			}
 		}
 	}
-	&.accent a {
+	&.accent a, &.has-arrow.accent a, &.has-arrow.upward.accent a {
 		color: var(--accent-text-color);	
 	}
-	&.accent-dark a {
+	&.accent-dark a, &.has-arrow.accent-dark a, &.has-arrow.upward.accent-dark a {
 		color: color-mix(in oklch, var(--accent-color) 88%, black);
 	}
 	&.light-text-color a {
