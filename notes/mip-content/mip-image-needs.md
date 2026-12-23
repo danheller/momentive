@@ -35,6 +35,16 @@ Image choices are from my build notes, so check them against the live post.
 - **Webinar card image:** `large-meeting-talk` is only 440px wide and soft at card size. Needs a larger photo or the webinar's own thumbnail.
 - **Side photo (benefits):** `office-team-meeting` is generic. No government photography exists (docx says avoid capitol, flag and gavel stock).
 
+## MIP Cloud (`mip-cloud`)
+- **Hero:** `accounting-dashboard` (laptop with the dashboard) is close to the docx concept. The concept is a finance lead working remotely with the Cloud Dashboard open; the people photos in `mip-images` don't show a dashboard. A composited photo plus dashboard would be stronger.
+- **Security row:** stand-in (`audit-trails`, also on Government). The docx suggests a layered graphic (access and permissions, encryption, MFA, audit trail, SOC) or the live "MIP-cloud-everywhere-2" image; neither is in the inputs.
+- **Migration row:** no image; the docx wants a 3-step timeline graphic. The page uses a native text card. A designed timeline would replace it.
+- **Classic vs Modern:** the optional comparison table was not built (rows need PMK confirmation).
+- **Reports row:** `report-favorites` (also on Payroll). Shows favorites, not the report templates themselves.
+- **Side photo (benefits):** `woman-working-on-laptop`, generic.
+- **Guide card:** `paper-and-laptop`, reused.
+- **HIPAA:** `hipaa-compliant.png` exists but is deliberately NOT used. The docx bans a HIPAA badge.
+
 ## Across pages
 - **Reuse:** `paper-and-laptop` (Budget and Payroll guide cards), `allocation-management-report` (Payroll, Schools and Government), `payroll-worksheet` (Budget and Payroll).
 - **Client logos:** none. Quote cards are text-only. If logos are wanted, they need to come from the clients.
