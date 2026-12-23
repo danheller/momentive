@@ -1,8 +1,13 @@
 name: Deploy theme to WP Engine
 
-# Pushes to main deploy to Momentive staging and GiveSmart dev automatically.
-# Production is manual: Actions tab -> "Deploy theme to WP Engine" -> Run workflow -> production
-# (gated by the "production" GitHub Environment's required reviewers).
+# Pushes to main deploy to every target marked "auto": true below.
+# Targets with "auto": false (production) are manual: Actions tab -> "Deploy theme to WP Engine"
+# -> Run workflow -> pick the target (production is gated by that GitHub Environment's reviewers).
+#
+# TO ADD A SITE (3 edits):
+#   1. Add an entry to the TARGETS list in the "plan" job below.
+#   2. Add its name to the `options:` list under workflow_dispatch.
+#   3. Create a GitHub Environment with the same name (Settings -> Environments).
 
 on:
   push:
@@ -12,7 +17,7 @@ on:
       target:
         description: Where to deploy
         type: choice
-        options: [staging, givesmart-dev, production]
+        options: [staging, givesmart-dev, mip-dev, production]
         default: staging
 
 concurrency:
@@ -53,29 +58,48 @@ jobs:
           include-hidden-files: false
           if-no-files-found: error
 
-  deploy-staging:
-    needs: build
-    if: github.event_name == 'push' || inputs.target == 'staging'
+  # Decides which targets this run deploys to.
+  plan:
     runs-on: ubuntu-latest
-    environment: staging
+    outputs:
+      targets: ${{ steps.plan.outputs.targets }}
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: theme
-          path: theme
-      - uses: wpengine/github-action-wpe-site-deploy@v3
-        with:
-          WPE_SSHG_KEY_PRIVATE: ${{ secrets.WPE_SSHG_KEY_PRIVATE }}
-          WPE_ENV: momentivestg
-          SRC_PATH: theme/
-          REMOTE_PATH: ${{ env.REMOTE_PATH }}
-          FLAGS: ${{ env.RSYNC_FLAGS }}
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          TARGET: ${{ inputs.target }}
+          REF: ${{ github.ref }}
+        run: |
+          # name = GitHub Environment name; install = WP Engine install name.
+          cat > targets.json <<'JSON'
+          [
+            { "name": "staging",       "install": "momentivestg",  "auto": true  },
+            { "name": "givesmart-dev", "install": "givesmartsite", "auto": true  },
+            { "name": "mip-dev",       "install": "mipdev1",       "auto": true  },
+            { "name": "production",    "install": "momentiveprd",  "auto": false }
+          ]
+          JSON
+          if [ "$EVENT" = "push" ]; then
+            sel=$(jq -c '[.[] | select(.auto)]' targets.json)
+          else
+            if [ "$TARGET" = "production" ] && [ "$REF" != "refs/heads/main" ]; then
+              echo "::error::Production can only be deployed from main."; exit 1
+            fi
+            sel=$(jq -c --arg t "$TARGET" '[.[] | select(.name == $t)]' targets.json)
+          fi
+          echo "Deploying to: $sel"
+          echo "targets=$sel" >> "$GITHUB_OUTPUT"
 
-  deploy-givesmart-dev:
-    needs: build
-    if: github.event_name == 'push' || inputs.target == 'givesmart-dev'
+  deploy:
+    needs: [build, plan]
+    if: needs.plan.outputs.targets != '[]'
     runs-on: ubuntu-latest
-    environment: givesmart-dev
+    name: deploy-${{ matrix.target.name }}
+    environment: ${{ matrix.target.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -84,25 +108,7 @@ jobs:
       - uses: wpengine/github-action-wpe-site-deploy@v3
         with:
           WPE_SSHG_KEY_PRIVATE: ${{ secrets.WPE_SSHG_KEY_PRIVATE }}
-          WPE_ENV: givesmartsite
-          SRC_PATH: theme/
-          REMOTE_PATH: ${{ env.REMOTE_PATH }}
-          FLAGS: ${{ env.RSYNC_FLAGS }}
-
-  deploy-production:
-    needs: build
-    if: github.event_name == 'workflow_dispatch' && inputs.target == 'production' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: theme
-          path: theme
-      - uses: wpengine/github-action-wpe-site-deploy@v3
-        with:
-          WPE_SSHG_KEY_PRIVATE: ${{ secrets.WPE_SSHG_KEY_PRIVATE }}
-          WPE_ENV: momentiveprd
+          WPE_ENV: ${{ matrix.target.install }}
           SRC_PATH: theme/
           REMOTE_PATH: ${{ env.REMOTE_PATH }}
           FLAGS: ${{ env.RSYNC_FLAGS }}

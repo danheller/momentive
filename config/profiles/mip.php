@@ -37,14 +37,56 @@ return [
 	'brand' => [
 		'name'                   => 'MIP Accounting',
 		'short_name'             => 'MIP',
+
+		// Parent company. Emitted as schema.org parentOrganization on every page
+		// (inc/schema-brand.php) and named in llms.txt. Always "Momentive Software",
+		// never just "Momentive" (market confusion with other Momentive companies).
+		'parent' => [
+			'name'   => 'Momentive Software',
+			'url'    => 'https://momentivesoftware.com/',
+			'sameAs' => [
+				'https://www.linkedin.com/company/momentivesoftware/',
+				'https://www.youtube.com/@Momentive_Software',
+			],
+		],
+
+		// Opening paragraph of /llms.txt (generated mode). Keep the parent wording exact.
+		'llms_intro' => 'MIP Accounting is a Momentive Software company (parent organization: Momentive Software, https://momentivesoftware.com/). It is operated by Momentive Software.',
+
+		// MIP Accounting's own profiles for the Organization node.
+		'same_as' => [
+			'https://www.linkedin.com/products/momentivesoftware-mip/',
+			'https://www.facebook.com/mipfundaccounting/',
+			'https://www.youtube.com/@MIP_Fund_Accounting',
+		],
+
+		// Raster logo in assets/images/ for Organization.logo (Google doesn't accept SVG).
+		'schema_logo' => 'mip-logo-with-name.png',
+
+		// Contact facts for the Organization node (inc/schema-brand.php). Phone numbers
+		// and support URL supplied by the web team; TODO: confirm the address is current.
+		'contact' => [
+			'address' => [
+				'street'  => '11044 Research Blvd, Suite 425',
+				'city'    => 'Austin',
+				'region'  => 'TX',
+				'postal'  => '78759',
+				'country' => 'US',
+			],
+			'points' => [
+				[ 'type' => 'customer support', 'phone' => '+1-800-945-3278', 'url' => 'https://mip.com/support/' ],
+				[ 'type' => 'sales',            'phone' => '+1-800-811-0961' ],
+			],
+		],
+
 		// Image alt text: render-time rewrite of the first standalone "MIP Accounting" to the phrase
 		// below (stored alt text is untouched). Same mechanism as the GiveSmart profile.
 		'alt_rewrite' => [
 			'match'   => 'MIP Accounting',
 			'replace' => 'MIP Accounting, Powered by Momentive Software',
 		],
-		// Draft taken from the fundraising page hero copy — needs editorial review.
-		'llms_summary'           => 'MIP is today’s leading accounting software for nonprofits and government organizations. Designed to let you track unlimited funds and manage your books with ease, MIP Accounting offers a simple way to manage intricate financial processes in a single, user-friendly system.',
+		// Draft taken from the MIP hero copy — needs editorial review.
+		'llms_summary'           => 'MIP Accounting, powered by Momentive Software, is today’s leading accounting software for nonprofits and government organizations. Designed to let you track unlimited funds and manage your books with ease, MIP Accounting offers a simple way to manage intricate financial processes in a single, user-friendly system.',
 		'llms_blog_note'         => '', // TODO
 		'llms_case_studies_note' => 'How nonprofits and government organizations use MIP Accounting.',
 		'footer' => [
@@ -59,6 +101,13 @@ return [
 				// TODO: [ 'service' => 'linkedin', 'url' => 'https://…' ],
 			],
 		],
+	],
+
+	// SEO: trim the " | Site" title suffix when a title would exceed 60 characters, and
+	// derive a meta description (excerpt, then first paragraph) where Yoast has none.
+	'seo' => [
+		'title_max'     => 60,
+		'meta_fallback' => true,
 	],
 
 	// Content-Security-Policy origins, appended per directive to the self-only
@@ -77,6 +126,14 @@ return [
 	// 'feed_url' and 'utm_source' override the derived defaults.
 	'parent_bar' => [
 		'role' => 'child',
+		// Every host this site is served from, so "You are here" also shows on staging.
+		'match_hosts' => [
+			'mip.com',
+			'papertrail.wpenginepowered.com',
+			'mipstage.wpengine.com',
+			'mipdev1.wpengine.com',
+			'localhost:10018',
+		],
 	],
 
 	// Module switches. Keys match the registry in momentive_module_registry().

@@ -155,6 +155,26 @@ add_filter( 'wpseo_schema_graph', function ( $graph ) {
 				'contactType' => 'customer support',
 			];
 		}
+		// Optional list of contact points (support, sales, ...). Replaces the single
+		// contactPoint above; the first one's number is the Organization telephone.
+		if ( ! empty( $contact['points'] ) && is_array( $contact['points'] ) ) {
+			$points = [];
+			foreach ( $contact['points'] as $pt ) {
+				if ( empty( $pt['phone'] ) ) {
+					continue;
+				}
+				$points[] = array_filter( [
+					'@type'       => 'ContactPoint',
+					'telephone'   => (string) $pt['phone'],
+					'contactType' => (string) ( $pt['type'] ?? 'customer support' ),
+					'url'         => (string) ( $pt['url'] ?? '' ),
+				] );
+			}
+			if ( $points ) {
+				$graph[ $index ]['telephone']    = $points[0]['telephone'];
+				$graph[ $index ]['contactPoint'] = $points;
+			}
+		}
 		if ( ! empty( $contact['hours'] ) ) {
 			$graph[ $index ]['openingHours'] = (string) $contact['hours'];
 		}

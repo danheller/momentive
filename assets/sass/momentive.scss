@@ -4888,6 +4888,8 @@ body.single-press-article {
 
 body.single-solutions, body.single-product, body.single-comparison {
 	--page-accent-color-bg:      color-mix(in oklch, var(--page-accent-color) 24%, white);
+	--light-accent-color:        var(--page-accent-color-bg);
+	--extralight-accent-color:   color-mix(in oklch, var(--page-accent-color) 17%, white);
 	--page-accent-color-bg-soft: color-mix(in oklch, var(--page-accent-color) 10%, white);
 	--superlight-accent-color:   var(--page-accent-color-bg-soft);
 	--wp--preset--gradient--white-to-superlight: linear-gradient(var(--light-color), color-mix(in oklch, var(--page-accent-color) 12%, white)) !important;

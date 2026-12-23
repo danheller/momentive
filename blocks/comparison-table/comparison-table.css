@@ -217,11 +217,11 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 	border: 1px solid rgba(255, 255, 255, 0.4);
 	color: #fff;
 	border-radius: 50%;
-	width: 2rem;
-	height: 2rem;
+	width: 2.2rem;
+	height: 2.2rem;
 	flex-shrink: 0;
 	cursor: pointer;
-	font-size: 1rem;
+	font-size: 1.2rem;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -247,6 +247,8 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	padding: 0 0.25rem;
+	font-size: 1.2rem;
+  	font-weight: 600;
 }
 
 /* ── Responsive ───────────────────────────────────────────────────────────── */
@@ -258,6 +260,11 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 		display: flex;
 	}
 
+	/* Fix text style (.is-text-style) border rounding under column picker button */
+	.mobile-column-picker.is-style-text .momentive-ct-scroll, .mobile-column-picker.is-style-text .momentive-comparison-table {
+		border-radius: 0 0 0.75rem 0.75rem;
+	}
+
 	/* Hide all cells by default; JS re-shows .is-visible-column */
 	.mobile-column-picker .momentive-comparison-table .momentive-ct-cell {
 		display: none;
@@ -266,7 +273,7 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 	/* Row header always visible */
 	.mobile-column-picker .momentive-comparison-table .momentive-ct-cell:first-child {
 		display: table-cell;
-		width: 45%;
+		width: 25%;
 	}
 
 	/* JS-controlled active column */
@@ -305,12 +312,13 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 .is-style-text .momentive-ct-cell,
 .is-style-text th.momentive-ct-row-header {
 	text-align: left;
-	vertical-align: top;
+	vertical-align: middle;
 	font-size: 0.95rem;
 	line-height: 1.5;
 	padding: 0.875rem 1rem;
 	border-right: none !important;
 	border-bottom: 1px solid #e4e4e4;
+	color: #222222;
 }
 
 .is-style-text th.momentive-ct-row-header {
@@ -318,22 +326,28 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 	text-wrap: wrap;
 }
 
-.is-style-text thead .momentive-ct-cell {
+.is-style-text th.is-header-cell {
+	text-align: center;
+}
+
+.is-style-text thead .momentive-ct-cell, .is-style-text thead .momentive-ct-cell.is-empty-cell {
 	background: #f5f6f8;
 	font-size: 1rem;
 }
 
 .is-style-text .momentive-ct-cell.is-featured-column,
 .is-style-text thead .momentive-ct-cell.is-featured-column.is-header-cell {
-	background-color: #fff !important;
+	background-color: var(--superlight-accent-color, #fefefe) !important;
 }
 
 .is-style-text thead .momentive-ct-cell.is-featured-column.is-header-cell {
-	background-color: #f5f6f8 !important;
+	background-color: #eeeff2 !important;
 	color: var(--accent-color, #0078ff);
 }
 
-.is-style-text .momentive-ct-text { font-size: inherit; }
+.is-style-text .momentive-ct-text { 
+	font-size: inherit;
+}
 
 /* ── Width and density modifiers ──────────────────────────────────────────── */
 /* Add in the block's Advanced > Additional CSS class(es). Work with any style. */
@@ -348,10 +362,16 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 	padding: 0.5rem 0.75rem;
 	font-size: 0.875rem;
 	line-height: 1.4;
+	width: auto;
 }
 
 .momentive-ct-wrapper.is-compact .momentive-ct-cell.is-header-cell { font-size: 0.9375rem; }
 .momentive-ct-wrapper.is-compact .momentive-ct-icon { width: 2rem; height: 2rem; }
+
+.momentive-ct-wrapper.is-compact .momentive-ct-logo {
+	max-width: var(--max-logo-width, 12rem);
+	max-height: var(--max-logo-height, 3rem);
+}
 
 /* ── Footnote ─────────────────────────────────────────────────────────────── */
 
