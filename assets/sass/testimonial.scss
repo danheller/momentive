@@ -289,6 +289,7 @@
 			width: 100%; //calc(100vw - 2rem);
 			margin-left: auto;
 			margin-right: auto;
+			border: none;
 			@media #{$medium-up} {
 				width: calc(100vw - 12rem);
 			}
