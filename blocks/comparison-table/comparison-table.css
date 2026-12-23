@@ -122,7 +122,7 @@ tbody tr:last-child .momentive-ct-cell {
 /* JS adds .is-featured-column to every cell in the designated column.         */
 
 .momentive-ct-cell.is-featured-column {
-	background-color: var(--wp--preset--color--extralight-accent, #e6f0ff) !important;
+	background-color: var(--extralight-accent) !important;
 }
 
 thead .momentive-ct-cell.is-featured-column.is-header-cell {
