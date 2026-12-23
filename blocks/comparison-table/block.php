@@ -16,7 +16,7 @@ add_action( 'init', function (): void {
         'momentive-comparison-table',
         get_template_directory_uri() . '/blocks/comparison-table/comparison-table.css',
         [],
-        wp_get_theme()->get( 'Version' )
+        filemtime( get_template_directory() . '/blocks/comparison-table/comparison-table.css' ),
     );
 
     wp_register_script(
