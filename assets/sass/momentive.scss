@@ -2084,16 +2084,10 @@ $nav-dropdown: '.wp-block-navigation > li.wp-block-navigation-item.has-child';
 		}
 	}
 	&.accent a, &.has-arrow.accent a, &.has-arrow.upward.accent a {
-		color: var(--accent-text-color);	
-		&:hover {
-			color: color-mix(in oklch, var(--accent-color) 88%, black);
-		}
+		--secondary-color: var(--accent-text-color);	
 	}
 	&.accent-dark a, &.has-arrow.accent-dark a, &.has-arrow.upward.accent-dark a {
-		color: color-mix(in oklch, var(--accent-color) 88%, black);
-		&:hover {
-			color: color-mix(in oklch, var(--accent-color) 66%, black);
-		}
+		--secondary-color: color-mix(in oklch, var(--accent-color) 88%, black);
 	}
 	&.light-text-color a {
 		color: var(--light-color);	
