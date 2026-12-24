@@ -45,6 +45,40 @@ Image choices are from my build notes, so check them against the live post.
 - **Guide card:** `paper-and-laptop`, reused.
 - **HIPAA:** `hipaa-compliant.png` exists but is deliberately NOT used. The docx bans a HIPAA badge.
 
+## Core Modules (`mip-core-modules`)
+- **Hero:** the docx asks for a refreshed collage of module icons in the five groups. The page uses `custom-dashboard` (laptop with four KPIs and three chart types, matching the dashboard module) plus a "11 core modules" pill. A designed module-icon collage would be stronger.
+- **Module map:** the docx's 11-module map (five groups around one ledger and chart of accounts) is built natively on the page as a ledger banner plus boxed columns, no image. A designed diagram could replace it.
+- **No product screen exists for these modules:** Grants Administration, Forms Designer (check, statement and purchase order layouts), Data Import/Export, Electronic Funds Transfer and the Accounts Receivable aging report. The recordings don't show them.
+- **General Ledger row:** stand-in (`revenues-and-expenditures`, a Report Builder screen). A journal voucher or chart of accounts screen would show the ledger itself.
+- **Payables row:** `pending-invoices-and-credits`, reused from Government.
+- **Receivables and cash row:** `bank-reconciliation`, reused from Cloud.
+- **Budgets and grants row:** `budgets` (Add Budget Worksheet dialog). Nothing shows a grant.
+- **Reporting and data row:** `report-favorites`, reused from Cloud and Payroll.
+- **Side photo (benefits):** `accounting-coworkers`, generic.
+- **Guide card:** `paper-and-laptop`, reused; the alt text is generic ("software comparison").
+
+## DrillPoint (`mip-drillpoint`)
+- **Hero:** the docx wants an Excel window with a DrillPoint board report (chart plus statement) beside an MIP transaction detail panel, showing the drill-down link, using partner-approved screenshots. The page uses `statement-revenues-expenses-laptop` (the DrillPoint statement template, placeholder numbers). A chart-bearing report and a drill-down detail panel don't exist in the recordings and would need Capital Business Solutions or the product team.
+- **No drill-down screen exists anywhere in the inputs or recordings:** report value to document to transaction. The DrillDown row uses `revenues-and-expenditures` (Report Builder setup) as a stand-in. The 3-step drill path from the docx is built natively as three boxed columns, no image.
+- **Built-in reports row:** `financial-statement` (Report Builder column setup). It shows the editor, not the 150-plus report list.
+- **Dashboards row:** `dashboard-actual-vs-budget-laptop` (framed recording frame).
+- **Compliance row:** `gasb-reporting`, reused from Government. Nothing shows a GAAP or FASB statement.
+- **DrillPoint in Excel row:** stand-in `budget-worksheet-months-laptop`, which is MIP's in-browser worksheet, not Excel. Needs a real DrillPoint-in-Excel screenshot, ideally with a chart.
+- **Side photo (benefits):** `woman-thinking-at-laptop`, generic.
+- **Guide card:** `paper-and-laptop`, reused; alt text says "board report".
+
+## Captured from the MIP overview recordings (2026-12-23)
+Five frames are in `notes/mip-uploads/`. Details, timestamps and alt text are in `notes/mip-content/mip-recording-captures.md`.
+- **Payroll, benefits row:** `benefit-codes` (Payroll Codes > Benefit Codes) is a better fit than `payroll-worksheet`.
+- **Schools block 2 (grant budget across periods) and Budget:** `budget-worksheet-months` (monthly budget worksheet with fund and GL segments).
+- **Government hero (statement with a budget column), Schools reports:** `statement-revenues-expenses`. It is a report template with placeholder numbers.
+- **Cloud and Government security rows:** `administration-menu` (Audit Trails, Manage User Groups). Shows where security lives, not the permission setup itself.
+- **Cloud hero, Budget hero:** `dashboard-actual-vs-budget`.
+- **Still not found:** Employee Web Services timesheets, direct deposit setup, pay-run checklist, fund/grant setup screens, a binding budget or encumbrance-aware budget view, forecast scenarios. The recordings only show timesheets and reimbursements in the Microix workflow product.
+
+## Framed recording images (2026-12-23)
+`*-laptop.webp` and `*-overlay.webp` versions of the five captures are also in `notes/mip-uploads/`; see `mip-recording-captures.md`.
+
 ## Across pages
 - **Reuse:** `paper-and-laptop` (Budget and Payroll guide cards), `allocation-management-report` (Payroll, Schools and Government), `payroll-worksheet` (Budget and Payroll).
 - **Client logos:** none. Quote cards are text-only. If logos are wanted, they need to come from the clients.
