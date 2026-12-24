@@ -396,11 +396,11 @@
 	row-gap: .75rem;
 	align-items: start;
 }
-.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > :not(.layered-graphic) {
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > :not(.layered-graphic,figure.wp-block-image) {
 	grid-column: 1;
 	margin-block: 0;
 }
-.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > .layered-graphic {
+.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > .layered-graphic, .momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > figure.wp-block-image {
 	grid-column: 2;
 	grid-row: 1 / span 6;
 	align-self: center;
@@ -431,7 +431,7 @@
 		grid-row: 2;
 		grid-template-columns: minmax(0, 1fr);
 	}
-	.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > .layered-graphic {
+	.momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > .layered-graphic, .momentive-tabs:is(.is-style-problem-selector, .is-style-problem-scroll) .momentive-tab-panel > figure.wp-block-image {
 		grid-column: 1;
 		grid-row: auto;
 		margin-top: .5rem;

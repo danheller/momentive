@@ -49,9 +49,9 @@ add_action( 'init', function (): void {
 	// block registrations so only one copy loads regardless of order.
 	wp_register_style(
 		'momentive-tabs',
-		$uri . '/tabs.css',
+		get_template_directory_uri() . '/assets/css/tabs.css',
 		[],
-		filemtime( $dir . '/tabs.css' )
+		filemtime( get_template_directory() . '/assets/css/tabs.css' )
 	);
 
 	register_block_type( $dir, [
