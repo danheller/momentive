@@ -1,0 +1,291 @@
+/* momentive/modal-card — feature card + shared modal / bottom-sheet dialog */
+
+.mc-card {
+	--mc-accent: var(--accent-color, #0078ff);
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: var(--wp--preset--spacing--x-small, 1rem);
+	min-width: 0;
+	padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem) 0;
+	overflow: hidden;
+	background: var(--wp--preset--color--base, #fff);
+	border: 1px solid color-mix(in srgb, var(--mc-accent) 14%, #e4e7ee);
+	border-radius: 2rem;
+	transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
+}
+.mc-card:hover {
+	border-color: color-mix(in srgb, var(--mc-accent) 40%, #e4e7ee);
+	box-shadow: 0 14px 40px -18px color-mix(in srgb, var(--mc-accent) 45%, transparent);
+	transform: translateY(-2px);
+}
+.mc-card:has(.mc-open:focus-visible) {
+	outline: 3px solid var(--mc-accent);
+	outline-offset: 3px;
+}
+
+.mc-eyebrow {
+	margin: 0;
+	padding-right: 3.5rem;
+	color: var(--mc-accent);
+	font-size: .85rem;
+	font-weight: 500;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+}
+
+.mc-title {
+	margin: 0;
+	font-size: clamp(1.6rem, 2.5vw, 2.35rem);
+	line-height: 1.15;
+	letter-spacing: -.01em;
+}
+/* The whole card is the hit area: the button's ::after stretches over the card. */
+.mc-open {
+	display: block;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.mc-open::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+}
+.mc-lead { font-weight: 300; }
+.mc-emph { display: block; font-weight: 700; }
+
+.mc-expand {
+	position: absolute;
+	top: clamp(1.1rem, 2.6vw, 1.9rem);
+	right: clamp(1.1rem, 2.6vw, 1.9rem);
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: .8rem;
+	background: color-mix(in srgb, var(--mc-accent) 12%, #fff);
+	color: var(--mc-accent);
+	transition: background .2s ease, color .2s ease;
+	pointer-events: none;
+}
+.mc-expand svg { width: 1.1rem; height: 1.1rem; }
+.mc-card:hover .mc-expand {
+	background: var(--mc-accent);
+	color: #fff;
+}
+
+/* Screenshot cropped at the bottom edge of the card, fading into an accent wash. */
+.mc-media {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+	height: clamp(13rem, 24vw, 18rem);
+	margin: auto calc(-1 * clamp(1.25rem, 3vw, 2.25rem)) 0;
+	padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 4vw, 3rem) 0;
+	overflow: hidden;
+	background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--mc-accent) 16%, #fff) 100%);
+}
+.mc-media img {
+	display: block;
+	width: 100%;
+	max-width: 34rem;
+	height: auto;
+	border-radius: .9rem .9rem 0 0;
+	box-shadow: 0 18px 48px -12px rgba(20, 30, 60, .28);
+	transition: transform .35s ease;
+}
+.mc-card:hover .mc-media img { transform: translateY(-.35rem); }
+
+.mc-detail[hidden] { display: none; }
+@media (scripting: none) {
+	/* No JS: the detail can't open in a dialog, so show it inline. */
+	.mc-detail[hidden] { display: block; }
+	.mc-expand { display: none; }
+	.mc-open::after { display: none; }
+}
+
+/* Native 2-column grid for the cards (put the Group in class "mc-grid"). */
+.wp-block-group.mc-grid {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: clamp(1rem, 2vw, 1.75rem);
+}
+@media (max-width: 781px) {
+	.wp-block-group.mc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Dialog ---------- */
+.mc-dialog {
+	--mc-accent: var(--accent-color, #0078ff);
+	position: fixed;
+	inset: 0;
+	width: min(72rem, calc(100vw - 3rem));
+	max-width: none;
+	max-height: calc(100dvh - 3rem);
+	margin: auto;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	border-radius: 2rem;
+	background: var(--wp--preset--color--base, #fff);
+	color: var(--wp--preset--color--contrast, #0e182c);
+	box-shadow: 0 30px 90px -20px rgba(10, 20, 45, .5);
+	transition: transform .22s cubic-bezier(.2, .8, .2, 1);
+}
+.mc-dialog::backdrop {
+	background: rgba(14, 24, 44, .55);
+	backdrop-filter: blur(3px);
+}
+.mc-dialog[open] { animation: mc-in .28s cubic-bezier(.2, .8, .2, 1); }
+.mc-dialog[open]::backdrop { animation: mc-fade .25s ease; }
+.mc-dialog.is-closing { animation: mc-out .22s ease forwards; }
+.mc-dialog.is-closing::backdrop { animation: mc-fade .22s ease reverse forwards; }
+.mc-dialog.is-dragging { transition: none; }
+
+@keyframes mc-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes mc-out { to { opacity: 0; transform: translateY(14px) scale(.98); } }
+@keyframes mc-fade { from { opacity: 0; } }
+
+.mc-sheet {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+	gap: .75rem;
+	max-height: calc(100dvh - 3rem);
+	padding: .75rem;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.mc-handle { display: none; }
+
+.mc-copy {
+	align-self: center;
+	padding: clamp(1.25rem, 3.5vw, 3rem);
+}
+.mc-copy .mc-eyebrow { padding-right: 0; }
+.mc-dialog-title {
+	margin: .75rem 0 1.25rem;
+	font-size: clamp(2rem, 3.4vw, 3rem);
+	font-weight: 300;
+	line-height: 1.1;
+	letter-spacing: -.015em;
+}
+.mc-dialog-title strong { display: block; font-weight: 700; }
+.mc-body > :first-child { margin-top: 0; }
+.mc-body .wp-block-buttons { margin-top: var(--wp--preset--spacing--small, 1.5rem); }
+
+.mc-visual {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: clamp(1.5rem, 4vw, 3.5rem);
+	border-radius: 1.5rem;
+	background: linear-gradient(155deg, color-mix(in srgb, var(--mc-accent) 24%, #fff), color-mix(in srgb, var(--mc-accent) 7%, #fff));
+}
+.mc-visual[hidden] { display: none; }
+.mc-visual img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: .9rem;
+	box-shadow: 0 24px 60px -16px rgba(20, 30, 60, .35);
+}
+.mc-sheet:has(.mc-visual[hidden]) { grid-template-columns: minmax(0, 1fr); }
+
+.mc-close {
+	position: absolute;
+	top: 1.5rem;
+	right: 1.5rem;
+	z-index: 3;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 0;
+	border-radius: .8rem;
+	background: color-mix(in srgb, var(--mc-accent) 14%, #fff);
+	color: var(--mc-accent);
+	cursor: pointer;
+}
+.mc-close:hover { background: var(--mc-accent); color: #fff; }
+.mc-close:focus-visible { outline: 3px solid var(--mc-accent); outline-offset: 2px; }
+.mc-close svg { width: 1.2rem; height: 1.2rem; }
+
+body:has( .mc-dialog[open] ) { overflow: hidden; }
+
+/* ---------- Phones: bottom sheet ---------- */
+@media (max-width: 781px) {
+	.mc-dialog {
+		width: 100%;
+		max-height: 92dvh;
+		margin: auto 0 0;
+		border-radius: 1.5rem 1.5rem 0 0;
+	}
+	.mc-dialog[open] { animation-name: mc-sheet-in; }
+	.mc-dialog.is-closing { animation-name: mc-sheet-out; }
+	@keyframes mc-sheet-in { from { transform: translateY(100%); } }
+	@keyframes mc-sheet-out { to { transform: translateY(100%); } }
+
+	.mc-sheet {
+		display: block;
+		max-height: 92dvh;
+		padding: 0 0 .75rem;
+	}
+	.mc-handle {
+		position: sticky;
+		top: 0;
+		z-index: 2;
+		display: flex;
+		justify-content: center;
+		padding: .7rem 0 .5rem;
+		background: var(--wp--preset--color--base, #fff);
+		touch-action: none;
+	}
+	.mc-handle span {
+		width: 3rem;
+		height: .3rem;
+		border-radius: 1rem;
+		background: #c5cbd8;
+	}
+	.mc-copy { padding: 1rem 1.25rem 1.25rem; }
+	.mc-dialog-title { font-size: 2rem; }
+	.mc-visual { margin: 0 .75rem; padding: 1.25rem; }
+	.mc-close { top: .55rem; right: .75rem; width: 2.4rem; height: 2.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mc-card, .mc-media img, .mc-dialog { transition: none; }
+	.mc-dialog[open], .mc-dialog[open]::backdrop, .mc-dialog.is-closing { animation: none; }
+	.mc-card:hover { transform: none; }
+}
+
+/* ---------- Editor canvas ---------- */
+.mc-card--editor { cursor: default; }
+.mc-card--editor:hover { transform: none; }
+.mc-editor-detail {
+	margin: 0 calc(-1 * clamp(1.25rem, 3vw, 2.25rem));
+	padding: 1rem clamp(1.25rem, 3vw, 2.25rem) 1.5rem;
+	border-top: 2px dashed #c5cbd8;
+	background: #f7f8fb;
+}
+.mc-editor-detail__label {
+	margin: 0 0 .5rem;
+	color: #6b7388;
+	font-size: .75rem;
+	font-weight: 600;
+	letter-spacing: .1em;
+	text-transform: uppercase;
+}
+.mc-editor-placeholder {
+	margin: auto calc(-1 * clamp(1.25rem, 3vw, 2.25rem)) 0;
+	padding: 2rem 1rem;
+	background: #f0f3f8;
+	color: #6b7388;
+	text-align: center;
+}

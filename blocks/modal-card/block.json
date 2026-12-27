@@ -1,0 +1,31 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/modal-card",
+	"title": "Modal Card",
+	"category": "momentive",
+	"icon": "external",
+	"description": "A feature card (eyebrow, headline, product image) that opens a modal on desktop and a swipe-to-dismiss bottom sheet on phones. The modal's text, list and buttons are ordinary blocks inside it.",
+	"keywords": [ "modal", "popup", "card", "feature", "bottom sheet", "dialog", "expand" ],
+	"attributes": {
+		"eyebrow":     { "type": "string", "default": "" },
+		"lead":        { "type": "string", "default": "" },
+		"emphasis":    { "type": "string", "default": "" },
+		"accentColor": { "type": "string", "default": "" },
+		"mediaId":     { "type": "integer", "default": 0 },
+		"mediaUrl":    { "type": "string", "default": "" },
+		"mediaAlt":    { "type": "string", "default": "" },
+		"mediaWidth":  { "type": "integer", "default": 0 },
+		"mediaHeight": { "type": "integer", "default": 0 }
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"align": false,
+		"spacing": { "margin": true }
+	},
+	"editorScript": "momentive-modal-card-editor",
+	"editorStyle": "momentive-modal-card",
+	"style": "momentive-modal-card",
+	"render": "file:./render.php"
+}

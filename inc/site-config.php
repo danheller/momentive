@@ -229,6 +229,7 @@ function momentive_module_registry(): array {
 			'blocks/wistia-popover/block.php'         => null,
 			'blocks/video-lightbox/block.php'         => null,
 			'blocks/infographic-preview/block.php'    => null,
+			'blocks/modal-card/block.php'             => null,
 			'blocks/reviews/block.php'                => null,
 			'blocks/star-rating/block.php'            => null,
 			'blocks/integration-list/block.php'       => 'integrations',
