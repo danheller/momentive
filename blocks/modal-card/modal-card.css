@@ -92,9 +92,6 @@
 	overflow: hidden;
 	background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--mc-accent) 16%, #fff) 100%);
 }
-.mc-card.shift-up .mc-media {
-	padding-top: 0;
-}
 .mc-media img {
 	display: block;
 	width: 100%;
@@ -106,6 +103,9 @@
 }
 .mc-card.no-shadow .mc-media img {
 	box-shadow: none;
+}
+.mc-card.shift-up .mc-media img {
+	width: 90%;
 }
 
 .mc-card:hover .mc-media img { transform: translateY(-.35rem); }
