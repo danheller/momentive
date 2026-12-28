@@ -202,6 +202,11 @@
 	border-radius: .9rem;
 	box-shadow: 0 24px 60px -16px rgba(20, 30, 60, .35);
 }
+/* Modal counterpart of .mc-card.no-shadow: the script mirrors that card class onto
+   the shared dialog as mc-no-image-shadow each time it opens. */
+.mc-dialog.mc-no-image-shadow .mc-visual img {
+	box-shadow: none;
+}
 .mc-sheet:has(.mc-visual[hidden]) { grid-template-columns: minmax(0, 1fr); }
 
 .mc-close {

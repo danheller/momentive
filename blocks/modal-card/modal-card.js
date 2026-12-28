@@ -69,6 +69,10 @@
 		if ( accent ) dialog.style.setProperty( '--mc-accent', accent );
 		else dialog.style.removeProperty( '--mc-accent' );
 
+		// The dialog is shared and lives on <body>, so card classes don't reach it:
+		// carry the "no-shadow" choice (laptop frames, screens with their own edge) over.
+		dialog.classList.toggle( 'mc-no-image-shadow', card.classList.contains( 'no-shadow' ) );
+
 		var eb = card.querySelector( '.mc-eyebrow' );
 		eyebrowEl.textContent = eb ? eb.textContent : '';
 		eyebrowEl.hidden = ! eb;
