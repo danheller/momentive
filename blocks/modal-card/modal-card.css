@@ -90,6 +90,7 @@
 	margin: auto calc(-1 * clamp(1.25rem, 3vw, 2.25rem)) 0;
 	padding: clamp(1.25rem, 3vw, 2rem) clamp(1.25rem, 4vw, 3rem) 0;
 	overflow: hidden;
+	pointer-events: none;
 	background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--mc-accent) 16%, #fff) 100%);
 }
 .mc-media img {
