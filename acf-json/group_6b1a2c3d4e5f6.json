@@ -145,13 +145,14 @@
             "label": "Mobile Behaviour",
             "name": "mobile_style",
             "type": "select",
-            "instructions": "Column picker: shows one competitor at a time with ← → navigation (best for 3+ competitors). Scroll: the full table scrolls horizontally.",
+            "instructions": "Side by side: competitor logos stay pinned at the top and the row labels sit above each pair of values, so two products can be compared without scrolling (2 competitors max; with 3+ it falls back to the column picker). Column picker: shows one competitor at a time with ← → navigation (best for 3+ competitors). Scroll: the full table scrolls horizontally.",
             "required": 0,
             "choices": {
+                "side-by-side": "Side by side (recommended for 2 competitors)",
                 "column-picker": "Column picker (recommended for 3+ competitors)",
                 "scroll": "Horizontal scroll"
             },
-            "default_value": "column-picker",
+            "default_value": "side-by-side",
             "allow_null": 0,
             "multiple": 0,
             "ui": 0,

@@ -3,7 +3,7 @@
   "apiVersion": 3,
   "name": "momentive/comparison-table",
   "title": "Momentive Comparison Table",
-  "description": "Feature comparison table with N competitors, highlighted featured column, and mobile column picker.",
+  "description": "Feature comparison table with N competitors, highlighted featured column, and mobile side-by-side, column picker or scroll layouts.",
   "category": "momentive",
   "icon": "editor-table",
   "keywords": [ "comparison", "table", "features", "competitor", "versus" ],

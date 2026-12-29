@@ -47,7 +47,7 @@ if ( ! isset( $block ) ) {
 
 $competitors  = get_field( 'competitors' )   ?: [];
 $rows         = get_field( 'rows' )          ?: [];
-$mobile_style = get_field( 'mobile_style' )  ?: 'column-picker';
+$mobile_style = get_field( 'mobile_style' )  ?: 'side-by-side';
 $table_style  = get_field( 'table_style' )   ?: 'icons';
 $footnote     = (string) ( get_field( 'footnote' ) ?: '' );
 
@@ -87,6 +87,18 @@ foreach ( $competitors as $i => $comp ) {
     }
 }
 
+// Side by side gives each competitor half the screen, which only reads well
+// for one or two. Anything wider falls back to the column picker.
+if ( $mobile_style === 'side-by-side' && count( $competitors ) > 2 ) {
+    $mobile_style = 'column-picker';
+}
+
+// Side by side re-lays the table out with CSS grid, which makes some browsers
+// drop the native table semantics, so restore them explicitly in that mode.
+$aria = function ( string $role ) use ( $mobile_style ): string {
+    return $mobile_style === 'side-by-side' ? ' role="' . $role . '"' : '';
+};
+
 $col_count    = count( $competitors ) + 1; // +1 for row-header column
 $mobile_class = 'mobile-' . esc_attr( $mobile_style );
 
@@ -117,16 +129,16 @@ if ( ! empty( $block['anchor'] ) ) {
             class="momentive-comparison-table"
             data-column-count="<?php echo esc_attr( $col_count ); ?>"
             data-featured-column="<?php echo esc_attr( $featured_col ); ?>"
-            data-mobile-style="<?php echo esc_attr( $mobile_style ); ?>">
+            data-mobile-style="<?php echo esc_attr( $mobile_style ); ?>"<?php echo $aria( 'table' ); ?>>
 
-            <thead>
-                <tr class="is-header-row">
+            <thead<?php echo $aria( 'rowgroup' ); ?>>
+                <tr class="is-header-row"<?php echo $aria( 'row' ); ?>>
                     <th class="momentive-ct-cell is-empty-cell" aria-hidden="true"></th>
                     <?php foreach ( $competitors as $comp ) :
                         $logo = $comp['logo'] ?? [];
                         $name = $comp['name'] ?? '';
                     ?>
-                    <th class="momentive-ct-cell is-header-cell" scope="col">
+                    <th class="momentive-ct-cell is-header-cell" scope="col"<?php echo $aria( 'columnheader' ); ?>>
                         <?php if ( ! empty( $logo['url'] ) ) : ?>
                         <img
                             src="<?php echo esc_url( $logo['url'] ); ?>"
@@ -142,13 +154,13 @@ if ( ! empty( $block['anchor'] ) ) {
                 </tr>
             </thead>
 
-            <tbody>
+            <tbody<?php echo $aria( 'rowgroup' ); ?>>
                 <?php foreach ( $rows as $row ) :
                     $label  = $row['label']  ?? '';
                     $values = $row['values'] ?? [];
                 ?>
-                <tr>
-                    <th class="momentive-ct-cell momentive-ct-row-header" scope="row">
+                <tr<?php echo $aria( 'row' ); ?>>
+                    <th class="momentive-ct-cell momentive-ct-row-header" scope="row"<?php echo $aria( 'rowheader' ); ?>>
                         <?php echo esc_html( $label ); ?>
                     </th>
                     <?php
@@ -158,7 +170,7 @@ if ( ! empty( $block['anchor'] ) ) {
                         $state = $val['state'] ?? 'yes';
                         $note  = $val['note']  ?? '';
                     ?>
-                    <td class="momentive-ct-cell" data-state="<?php echo esc_attr( $state ); ?>">
+                    <td class="momentive-ct-cell" data-state="<?php echo esc_attr( $state ); ?>"<?php echo $aria( 'cell' ); ?>>
                         <?php
                         if ( $table_style === 'text' ) {
                             $state = 'text'; // Text style: always show the custom text.
