@@ -312,6 +312,10 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 		z-index: 2;
 		background: #fff;
 	}
+	
+	.mobile-side-by-side .momentive-comparison-table thead th {
+		width: auto;
+	}
 
 	.mobile-side-by-side .momentive-comparison-table .is-empty-cell {
 		display: none;
