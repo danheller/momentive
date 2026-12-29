@@ -8,7 +8,7 @@
             "name": "series_order",
             "aria-label": "",
             "type": "number",
-            "instructions": "Only matters if this resource is assigned to a Series. Position in the \"In This Series\" list (1 = first). Leave blank to sort after numbered items, oldest first.",
+            "instructions": "1 = first. Blank sorts last.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -50,5 +50,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1790726400
+    "modified": 1798586638
 }

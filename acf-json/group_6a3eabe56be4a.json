@@ -109,7 +109,7 @@
             "name": "specialization",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -130,7 +130,7 @@
             "name": "previous_role",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -151,7 +151,7 @@
             "name": "founded",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -189,7 +189,7 @@
             "name": "simple_profile",
             "aria-label": "",
             "type": "wysiwyg",
-            "instructions": "Optional. Bio shown in the Our Team lightbox (Person block). Use this for people who have a full-layout profile page, so the page content can be the full layout. Leave empty to show the post content instead.",
+            "instructions": "Replaces post content in the lightbox",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -210,7 +210,7 @@
             "name": "did_you_know",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "Optional. Shown in a tinted box at the end of the bio in the Our Team lightbox. A blank line starts a new paragraph.",
+            "instructions": "Blank line starts a new paragraph",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -247,5 +247,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1791178230
+    "modified": 1798586638
 }

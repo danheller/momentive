@@ -8,7 +8,7 @@
             "name": "heading",
             "aria-label": "",
             "type": "text",
-            "instructions": "Heading shown above the list. Defaults to \"Solutions\"",
+            "instructions": "Default: “Solutions”",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -48,7 +48,7 @@
             "name": "linked_products",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Select the products to display. If the post has linked products, leave this blank to inherit them.",
+            "instructions": "Blank inherits the post’s products",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -90,5 +90,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1784013634
+    "modified": 1798586638
 }

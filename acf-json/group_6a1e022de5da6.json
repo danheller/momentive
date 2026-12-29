@@ -26,7 +26,7 @@
             "name": "breadcrumb_title",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional. Shortens the post title in breadcrumbs. Leave blank to use the full post title.",
+            "instructions": "Blank uses the post title",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -67,7 +67,7 @@
             "name": "dark_mode",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Renders the page with the reversed color scheme (e.g. MomentiveIQ) via a body class. Child solutions inherit this from their parent.",
+            "instructions": "Child solutions inherit this",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -537,7 +537,7 @@
             "name": "card_label",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional. This text will appear on the top right of the card when the solution is shown in the light card design.",
+            "instructions": "Top right of light-style cards",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -573,5 +573,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1787091333
+    "modified": 1798586638
 }

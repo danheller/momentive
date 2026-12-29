@@ -73,7 +73,7 @@
             "name": "testimonial_solution",
             "aria-label": "",
             "type": "taxonomy",
-            "instructions": "Drives the pastel accent-color tint\/border on this testimonial",
+            "instructions": "Sets the accent color",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -99,7 +99,7 @@
             "name": "related_case_study",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Please use this field if the case study is posted on this website",
+            "instructions": "If it’s on this site",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -125,7 +125,7 @@
             "name": "related_case_study_url",
             "aria-label": "",
             "type": "text",
-            "instructions": "Please use this field only if the case study is posted on another website.",
+            "instructions": "If it’s on another site",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -146,7 +146,7 @@
             "name": "review_source",
             "aria-label": "",
             "type": "select",
-            "instructions": "Only relevant when testimonial type includes \"Review\"",
+            "instructions": "Reviews only",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -246,5 +246,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1787125587
+    "modified": 1798586638
 }

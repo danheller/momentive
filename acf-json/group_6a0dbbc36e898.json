@@ -8,7 +8,7 @@
             "name": "breadcrumb_title",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional. Shortens the post title in breadcrumbs. Leave blank to use the full post title",
+            "instructions": "Blank uses the post title",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -44,7 +44,7 @@
             "name": "post_author_ref",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Defaults to your linked profile; change it if you're posting on behalf of someone else",
+            "instructions": "Defaults to your linked profile",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -72,7 +72,7 @@
             "name": "hero_image",
             "aria-label": "",
             "type": "image",
-            "instructions": "Leave empty to use the featured image in the header.",
+            "instructions": "Blank uses the featured image",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -97,7 +97,7 @@
             "name": "hide_from_archives",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Excludes from archives, the blog index, and the Resource Center. Use for client-only or campaign-exclusive content.",
+            "instructions": "Also hides from Resource Center",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -118,7 +118,7 @@
             "name": "hide_from_resource_center",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Excludes from the Resource Center grid but the post still appears on its post type archive.",
+            "instructions": "Still shows in its own archive",
             "required": 0,
             "conditional_logic": [
                 [
@@ -170,5 +170,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1789357482
+    "modified": 1798586638
 }

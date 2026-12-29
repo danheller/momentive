@@ -147,7 +147,7 @@
 
                         el( SelectControl, {
                             label:   __( 'Post type', 'momentive' ),
-                            help:    __( 'Sets the default CPT for queries and filters categories to those used by that post type.', 'momentive' ),
+                            help:    __( 'Default type; limits categories.', 'momentive' ),
                             value:   attributes.defaultPostType,
                             options: postTypeOptions,
                             onChange: function ( val ) {
@@ -157,7 +157,6 @@
 
                         el( SelectControl, {
                             label:   __( 'Default sort date', 'momentive' ),
-                            help:    __( 'Which date the grid sorts and displays by default.', 'momentive' ),
                             value:   attributes.defaultOrderby || 'date',
                             options: [
                                 { label: __( 'Published date', 'momentive' ),    value: 'date' },
@@ -188,7 +187,7 @@
                         // Textarea uses local useState so typing works correctly.
                         attributes.showPostTypes && el( TextareaControl, {
                             label: __( 'Resource types (one per line: slug | Label)', 'momentive' ),
-                            help:  __( 'Example: post | Blogs', 'momentive' ),
+                            help:  __( 'e.g. post | Blogs', 'momentive' ),
                             value: rawText,
                             rows:  8,
                             onChange: function ( text ) {
@@ -215,7 +214,7 @@
 
                         el( TextareaControl, {
                             label: __( 'Inline taxonomy dropdowns (one per line: slug | Label)', 'momentive' ),
-                            help:  __( 'Each taxonomy gets its own visible dropdown in the filter bar. Example: organization_type | Organization Type', 'momentive' ),
+                            help:  __( 'e.g. organization_type | Organization Type', 'momentive' ),
                             value: rawTaxText,
                             rows:  4,
                             onChange: function ( text ) {

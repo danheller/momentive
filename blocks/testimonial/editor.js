@@ -193,7 +193,7 @@
 					el( PanelBody, { title: __( 'Display', 'momentive' ), initialOpen: true },
 						el( ToggleControl, {
 							label:    __( 'Show case study button', 'momentive' ),
-							help:     __( 'Displays a "Read the Case Study" button when a related case study is set on the testimonial post.', 'momentive' ),
+							help:     __( 'Needs a related case study.', 'momentive' ),
 							checked:  attributes.showCaseStudyButton,
 							onChange: function ( val ) { setAttributes( { showCaseStudyButton: val } ); },
 						} )

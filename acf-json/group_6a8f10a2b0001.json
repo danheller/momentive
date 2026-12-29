@@ -8,7 +8,7 @@
             "name": "heading",
             "aria-label": "",
             "type": "text",
-            "instructions": "Section heading. Defaults to \"Explore Previous Studies\"",
+            "instructions": "Default: “Explore Previous Studies”",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -28,7 +28,7 @@
             "name": "label",
             "aria-label": "",
             "type": "text",
-            "instructions": "Short label applied to every card's badge alongside its own year, e.g. \"Small Staff Report\" becomes \"2024 Small Staff Report\". One label for the whole section, not per-card.",
+            "instructions": "Prefixed with each card’s year",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -48,7 +48,7 @@
             "name": "items",
             "aria-label": "",
             "type": "repeater",
-            "instructions": "Each card is a self-contained snapshot, entered by hand — not a link to another post. The download link should point straight at the hosted PDF\/asset.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -70,7 +70,7 @@
                     "name": "year",
                     "aria-label": "",
                     "type": "text",
-                    "instructions": "Combined with the block's Label to form the card badge, e.g. \"2024\" + \"Small Staff Report\".",
+                    "instructions": "",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -161,7 +161,7 @@
                     "name": "download_link",
                     "aria-label": "",
                     "type": "link",
-                    "instructions": "Points straight at the hosted PDF\/asset — not the related post's permalink, even if one exists.",
+                    "instructions": "Link straight to the PDF",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -197,5 +197,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1784330928
+    "modified": 1798586638
 }

@@ -8,7 +8,7 @@
             "name": "upcoming_button_text",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional. Blank generates \"Register for our live overview on {date}\" from the overview's date.",
+            "instructions": "Blank generates it from the date",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": { "width": "", "class": "", "id": "" },
@@ -25,7 +25,7 @@
             "name": "ondemand_button_text",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional. Blank uses \"Watch this demo on-demand\".",
+            "instructions": "Blank uses the default",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": { "width": "", "class": "", "id": "" },
@@ -58,5 +58,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1790000000
+    "modified": 1798586638
 }

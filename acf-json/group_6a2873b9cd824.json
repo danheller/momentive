@@ -36,7 +36,7 @@
             "name": "two_step",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Shows an inline email field + button leading to the full form in a modal.",
+            "instructions": "Email first, then form in a modal",
             "required": 0,
             "conditional_logic": [
                 [
@@ -65,7 +65,7 @@
             "name": "button_modal",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Shows a single button; clicking opens the full form in a modal",
+            "instructions": "Form opens in a modal",
             "required": 0,
             "conditional_logic": [
                 [
@@ -94,7 +94,7 @@
             "name": "redirect_to_thank_you",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "After submission, redirect to \/demo\/thank-you\/ with form data appended. Enable for demo request forms; leave off for newsletter sign-ups or other inline forms.",
+            "instructions": "Sends to /demo/thank-you/. For demo forms.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -115,7 +115,7 @@
             "name": "button_text",
             "aria-label": "",
             "type": "text",
-            "instructions": "Label for the modal-trigger button. Defaults to \"Watch this demo on-demand\" when left empty.",
+            "instructions": "Default: “Watch this demo on-demand”",
             "required": 0,
             "conditional_logic": [
                 [
@@ -160,5 +160,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1787650000
+    "modified": 1798586638
 }

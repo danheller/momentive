@@ -90,7 +90,7 @@
 								{ label: __( 'Open the full image in a new tab', 'momentive' ), value: 'tab' },
 							],
 							onChange: function ( v ) { set( { opensIn: v } ); },
-							help: __( 'A new tab is easier on phones, where people can pinch-zoom the small text.', 'momentive' ),
+							help: __( 'A new tab is easier on phones.', 'momentive' ),
 						} ),
 						el(
 							MediaUploadCheck,
@@ -123,7 +123,7 @@
 							label: __( 'Alt text', 'momentive' ),
 							value: a.alt,
 							onChange: function ( v ) { set( { alt: v } ); },
-							help: __( 'A short description, e.g. "Gen Z member advantage infographic". Defaults to the media library alt text.', 'momentive' ),
+							help: __( 'Blank uses the media library alt text.', 'momentive' ),
 						} )
 					),
 					el(
@@ -134,7 +134,7 @@
 							value: a.textVersion,
 							rows: 10,
 							onChange: function ( v ) { set( { textVersion: v } ); },
-							help: __( 'The infographic is an image, so its numbers are invisible to search engines and screen readers. Paste its text here; it appears under the preview as "Read the text version". Blank lines start a new paragraph.', 'momentive' ),
+							help: __( 'For search and screen readers. Blank line = new paragraph.', 'momentive' ),
 						} )
 					)
 				),

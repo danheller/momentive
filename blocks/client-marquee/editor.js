@@ -70,23 +70,20 @@
 						mode === 'marquee' && el( ToggleControl, {
 							label:    'Two rows',
 							checked:  twoRow,
-							help:     'Splits logos across two rows — first scrolls left, second scrolls right.',
 							onChange: function ( v ) { setAttributes( { twoRow: v } ); },
 						} ),
 
 						mode === 'marquee' && ! twoRow && el( ToggleControl, {
 								label:    'Two rows on mobile only',
 								checked:  mobileTwoRow,
-								help:     'Splits logos across two rows below 560px. Desktop stays a single row.',
+								help:     'Below 560px only.',
 								onChange: function ( v ) { setAttributes( { mobileTwoRow: v } ); },
 							} ),
 
 							( mode === 'marquee' || mode === 'static' ) && el( ToggleControl, {
 							label:    mode === 'static' ? 'Fade right edge' : 'Fade edges',
 							checked:  showMask,
-							help:     mode === 'static'
-								? 'Fades logos out on the right to imply more exist beyond the frame.'
-								: 'Fades logos in and out at the left and right edges.',
+							help:     mode === 'static' ? 'Fades the right edge.' : 'Fades both edges.',
 							onChange: function ( v ) { setAttributes( { showMask: v } ); },
 						} ),
 
@@ -97,14 +94,14 @@
 								{ label: 'Monochrome (logo_mono field)',  value: 'mono'  },
 								{ label: 'Full color (featured image)',   value: 'color' },
 							],
-							help: 'Monochrome falls back to the color logo when logo_mono is not set.',
+							help: 'Falls back to the color logo.',
 							onChange: function ( v ) { setAttributes( { logoVariant: v } ); },
 						} ),
 
 						mode === 'grid' && el( ToggleControl, {
 							label:    'Grayscale → color on hover',
 							checked:  grayscaleHover,
-							help:     'Logos are desaturated by default and reveal full color on hover. Use with "Full color" logo version.',
+							help:     'Use with “Full color”.',
 							onChange: function ( v ) { setAttributes( { grayscaleHover: v } ); },
 						} ),
 
@@ -134,14 +131,13 @@
 						el( ToggleControl, {
 							label:    'Faded logos (legacy style)',
 							checked:  fadedLogos,
-							help:     'Reduces logo opacity to ~40%, matching the softer grey treatment on the legacy site.',
+							help:     'About 40% opacity.',
 							onChange: function ( v ) { setAttributes( { fadedLogos: v } ); },
 						} ),
 
 						el( ToggleControl, {
 							label:    'Show name on hover',
 							checked:  showName,
-							help:     'Displays the organisation name as a subtle overlay when hovering a logo. Useful when logos are acronyms or less well-known marks.',
 							onChange: function ( v ) { setAttributes( { showName: v } ); },
 						} ),
 					),
@@ -152,7 +148,6 @@
 							label:    'Filter by category',
 							value:    filterByCategory,
 							options:  categories || [ { label: 'Loading…', value: 0 } ],
-							help:     'Filter to clients tagged with a specific solution/industry category.',
 							onChange: function ( v ) {
 								setAttributes( { filterByCategory: parseInt( v, 10 ) || 0 } );
 							},
@@ -162,7 +157,6 @@
 							label:    'Filter by tag',
 							value:    filterByTag,
 							options:  tags || [ { label: 'Loading…', value: 0 } ],
-							help:     'Filter to clients tagged with a specific tag (e.g. a product name or context).',
 							onChange: function ( v ) {
 								setAttributes( { filterByTag: parseInt( v, 10 ) || 0 } );
 							},

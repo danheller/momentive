@@ -7,7 +7,7 @@
             "label": "Products",
             "name": "linked_products",
             "type": "post_object",
-            "instructions": "Which product(s) feature this integration?",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -43,5 +43,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1787265926
+    "modified": 1798586638
 }

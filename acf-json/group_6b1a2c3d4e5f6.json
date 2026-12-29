@@ -7,11 +7,11 @@
             "label": "Competitors",
             "name": "competitors",
             "type": "repeater",
-            "instructions": "Add one row per competitor column. Order here matches left-to-right column order in the table.",
+            "instructions": "Order = column order",
             "required": 1,
             "min": 1,
             "max": 6,
-            "layout": "row",
+            "layout": "block",
             "button_label": "Add Competitor",
             "sub_fields": [
                 {
@@ -19,7 +19,7 @@
                     "label": "Logo",
                     "name": "logo",
                     "type": "image",
-                    "instructions": "Upload or select the competitor’s logo. Displayed in the table header.",
+                    "instructions": "",
                     "return_format": "array",
                     "preview_size": "medium",
                     "library": "all",
@@ -34,7 +34,7 @@
                     "label": "Name",
                     "name": "name",
                     "type": "text",
-                    "instructions": "Used as the logo’s alt text and as the mobile column-picker label. Required.",
+                    "instructions": "Logo alt text and mobile label",
                     "required": 1,
                     "placeholder": "e.g. GiveSmart"
                 },
@@ -43,7 +43,7 @@
                     "label": "Featured (highlight this column)",
                     "name": "is_featured",
                     "type": "true_false",
-                    "instructions": "Enable on the “our product” column to apply the highlighted background. Use on at most one competitor.",
+                    "instructions": "Highlights this column (max one)",
                     "default_value": 0,
                     "ui": 1
                 }
@@ -54,7 +54,7 @@
             "label": "Feature Rows",
             "name": "rows",
             "type": "repeater",
-            "instructions": "Each row is one feature. Add exactly as many “Values” sub-rows as there are Competitors above, in the same order.",
+            "instructions": "One value per competitor, in order",
             "required": 0,
             "min": 0,
             "max": 0,
@@ -66,7 +66,7 @@
                     "label": "Feature Label",
                     "name": "label",
                     "type": "text",
-                    "instructions": "The feature name shown in the left column.",
+                    "instructions": "",
                     "required": 1,
                     "placeholder": "e.g. Online + in-person auction support"
                 },
@@ -75,11 +75,11 @@
                     "label": "Values",
                     "name": "values",
                     "type": "repeater",
-                    "instructions": "One sub-row per competitor, in the same order as the Competitors repeater above.",
+                    "instructions": "",
                     "required": 0,
                     "min": 0,
                     "max": 6,
-                    "layout": "row",
+                    "layout": "block",
                     "button_label": "Add Value",
                     "sub_fields": [
                         {
@@ -106,7 +106,7 @@
                             "label": "Custom Text",
                             "name": "custom_text",
                             "type": "text",
-                            "instructions": "Shown when State = “Custom text”, and always when the table’s Style is “Text”. To add a link, write [link text](https://example.com).",
+                            "instructions": "Links: [text](https://…)",
                             "required": 0,
                             "placeholder": "e.g. Built-in SMS and email templates"
                         },
@@ -115,7 +115,7 @@
                             "label": "Note (optional)",
                             "name": "note",
                             "type": "text",
-                            "instructions": "Appears below the icon in small italic text. Use for asterisk-style clarifications.",
+                            "instructions": "Small italic text under the value",
                             "required": 0,
                             "placeholder": "e.g. With third-party add-on"
                         }
@@ -128,7 +128,7 @@
             "label": "Table Style",
             "name": "table_style",
             "type": "select",
-            "instructions": "Icons: check / X / dash marks (default). Text: every cell shows its Custom Text, left-aligned, with a plain header row; competitor names are used when no logo is set.",
+            "instructions": "Text: every cell shows its Custom Text",
             "required": 0,
             "choices": {
                 "icons": "Icons",
@@ -145,7 +145,7 @@
             "label": "Mobile Behaviour",
             "name": "mobile_style",
             "type": "select",
-            "instructions": "Side by side: competitor logos stay pinned at the top and the row labels sit above each pair of values, so two products can be compared without scrolling (2 competitors max; with 3+ it falls back to the column picker). Column picker: shows one competitor at a time with ← → navigation (best for 3+ competitors). Scroll: the full table scrolls horizontally.",
+            "instructions": "Side by side: 2 competitors max. Picker: 3+.",
             "required": 0,
             "choices": {
                 "side-by-side": "Side by side (recommended for 2 competitors)",
@@ -163,7 +163,7 @@
             "label": "Footnote (optional)",
             "name": "footnote",
             "type": "textarea",
-            "instructions": "Shown under the table, e.g. “Information verified January 2027…”. Links: [link text](https://example.com).",
+            "instructions": "Links: [text](https://…)",
             "required": 0,
             "rows": 3,
             "new_lines": ""
@@ -186,5 +186,6 @@
     "hide_on_screen": "",
     "active": true,
     "description": "Settings for the momentive/comparison-table block.",
-    "show_in_rest": 0
+    "show_in_rest": 0,
+    "modified": 1798586854
 }

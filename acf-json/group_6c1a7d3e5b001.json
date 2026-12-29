@@ -8,7 +8,7 @@
             "name": "count",
             "aria-label": "",
             "type": "number",
-            "instructions": "How many resources to show. Defaults to 3.",
+            "instructions": "Default 3",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -30,7 +30,7 @@
             "name": "as_slider",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Show resources in a paginated slider instead of a static grid.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -51,7 +51,7 @@
             "name": "filter_post_types",
             "aria-label": "",
             "type": "checkbox",
-            "instructions": "Optional. Limit results to these resource types. Leave all unchecked to include every resource type.",
+            "instructions": "Blank includes all types",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -75,7 +75,7 @@
             "name": "filter_category",
             "aria-label": "",
             "type": "taxonomy",
-            "instructions": "Optional. Only show resources in this category (including child categories).",
+            "instructions": "Includes child categories",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -116,5 +116,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1759190400
+    "modified": 1798586638
 }

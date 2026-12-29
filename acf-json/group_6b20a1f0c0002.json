@@ -7,7 +7,7 @@
             "label": "Filter by product(s)",
             "name": "filter_products",
             "type": "post_object",
-            "instructions": "Limit integrations to specific product(s). Leave empty to show all.",
+            "instructions": "Blank shows all",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -43,5 +43,5 @@
     "active": true,
     "description": "",
     "show_in_rest": 0,
-    "modified": 1787265926
+    "modified": 1798586638
 }

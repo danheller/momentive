@@ -8,7 +8,7 @@
             "name": "recording_source",
             "aria-label": "",
             "type": "select",
-            "instructions": "Use \"Post field\" for webinars and other posts that store their recording in the Recording panel. Use \"Block field\" to embed a one-off video here.",
+            "instructions": "“Post field” uses the Recording panel",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -36,7 +36,7 @@
             "name": "block_video_embed_code",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "Paste a video embed code (Wistia, Vimeo, or YouTube) to show in this block.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": [
                 [
@@ -80,5 +80,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1784013634
+    "modified": 1798586638
 }

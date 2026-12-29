@@ -8,7 +8,7 @@
             "name": "award_received",
             "aria-label": "",
             "type": "select",
-            "instructions": "The award category for this recipient.",
+            "instructions": "",
             "required": 1,
             "conditional_logic": 0,
             "wrapper": {
@@ -41,7 +41,7 @@
             "name": "year_awarded",
             "aria-label": "",
             "type": "number",
-            "instructions": "The year this award was given (e.g. 2025).",
+            "instructions": "",
             "required": 1,
             "conditional_logic": 0,
             "wrapper": {
@@ -63,7 +63,7 @@
             "name": "organization_name",
             "aria-label": "",
             "type": "text",
-            "instructions": "Full organization name as it should appear on the card.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -83,7 +83,7 @@
             "name": "organization_logo",
             "aria-label": "",
             "type": "image",
-            "instructions": "Logo image displayed on the award card.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -108,7 +108,7 @@
             "name": "individual_recipient",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Enable if this award goes to a named individual rather than (or in addition to) an organization.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -156,7 +156,7 @@
             "name": "individual_photo",
             "aria-label": "",
             "type": "image",
-            "instructions": "Headshot or portrait of the individual recipient.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": [
                 [
@@ -189,7 +189,7 @@
             "name": "award_recipient_description",
             "aria-label": "",
             "type": "wysiwyg",
-            "instructions": "Description paragraph shown on the card and\/or singular view.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -209,7 +209,7 @@
             "name": "related_blog_post",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Optional. Links the award card to a blog post and redirects the singular URL there.",
+            "instructions": "Card and URL redirect here",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -251,5 +251,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1787811063
+    "modified": 1798586638
 }

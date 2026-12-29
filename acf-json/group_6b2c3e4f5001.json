@@ -8,7 +8,7 @@
             "name": "toolkit_type",
             "aria-label": "",
             "type": "select",
-            "instructions": "Controls the layout below the gated form. “Standard” shows a card grid of bundled webinars\/templates; “Buyer’s Guide” shows accordion sections built in the block editor.",
+            "instructions": "Sets the layout below the form",
             "required": 1,
             "conditional_logic": 0,
             "wrapper": {
@@ -38,7 +38,7 @@
             "name": "hero_image",
             "aria-label": "",
             "type": "image",
-            "instructions": "Optional singular-view hero image override. Leave empty to use the featured image in both the archive card and the hero.",
+            "instructions": "Blank uses the featured image",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -80,5 +80,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1789755732
+    "modified": 1798586638
 }

@@ -8,7 +8,7 @@
             "name": "count",
             "aria-label": "",
             "type": "number",
-            "instructions": "How many resources to show. Defaults to 6.",
+            "instructions": "Default 6",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -30,7 +30,7 @@
             "name": "as_slider",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Show resources in a paginated slider instead of a static grid.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -51,7 +51,7 @@
             "name": "filter_post_types",
             "aria-label": "",
             "type": "checkbox",
-            "instructions": "Optional. Limit results to these resource types. Leave all unchecked to include every resource type.",
+            "instructions": "Blank includes all types",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -75,7 +75,7 @@
             "name": "filter_solution",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Optional. When set, resources are pulled by relevance tag for this Solution instead of the current page. Works with any Solution — parent or child — as long as resources have been tagged to it by the AI tagger.",
+            "instructions": "Blank uses the current Solution",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -99,7 +99,7 @@
             "name": "filter_category",
             "aria-label": "",
             "type": "taxonomy",
-            "instructions": "Optional. When set, resources are filtered by this category term instead of the automatic solution-based query. Use this when placing the block on a non-Solution page (e.g. a Product Overview).",
+            "instructions": "For non-Solution pages",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -124,7 +124,7 @@
             "name": "filter_tags",
             "aria-label": "",
             "type": "taxonomy",
-            "instructions": "Optional. Narrows results to resources carrying any of the selected tags. Combines with the Solution or Category filter — it doesn't replace it. Use tags to hand-curate a topic-specific resource set on non-Solution pages, or to narrow a solution grid to a specific subtopic.",
+            "instructions": "Narrows the results above",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -165,5 +165,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1756944000
+    "modified": 1798586638
 }

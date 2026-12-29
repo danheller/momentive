@@ -8,7 +8,7 @@
             "name": "logo_mono",
             "aria-label": "",
             "type": "image",
-            "instructions": "A monochrome (black or grayscale) version of the logo. Used in the scrolling marquee and any reversed\/dark-background context.",
+            "instructions": "Black or grayscale",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -34,7 +34,7 @@
             "name": "client_url",
             "aria-label": "",
             "type": "url",
-            "instructions": "The client’s public website. Used to link logos where appropriate.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -67,5 +67,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1787857675
+    "modified": 1798586638
 }

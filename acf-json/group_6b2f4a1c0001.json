@@ -26,7 +26,7 @@
             "name": "linked_product",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "The product this overview is for. Sets the public URL to \/products\/{product slug}\/overview\/. Required — each product can have at most one overview.",
+            "instructions": "Sets the URL: /products/{slug}/overview/",
             "required": 1,
             "conditional_logic": 0,
             "wrapper": {
@@ -53,7 +53,7 @@
             "name": "webinar_type",
             "aria-label": "",
             "type": "select",
-            "instructions": "Upcoming = the live session is in the future; On-demand = it has passed. Switches which HubSpot form is shown automatically based on the date, but you can override here if needed.",
+            "instructions": "Switches by date; override here",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -82,7 +82,7 @@
             "name": "webinar_date",
             "aria-label": "",
             "type": "date_picker",
-            "instructions": "The date of the live overview session. Used to auto-switch from the upcoming form to the on-demand form once the date passes.",
+            "instructions": "Switches to on-demand after this date",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -175,7 +175,7 @@
             "name": "form_upcoming",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "HubSpot embed code for the pre-event registration form (\"Save your seat\"). Shown while the date is in the future. Use the acf\/hubspot-form block without a block-level embed override to get auto-switching.",
+            "instructions": "HubSpot embed; shown until the date",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -196,7 +196,7 @@
             "name": "form_ondemand",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "HubSpot embed code for the post-event watch-now form (\"Watch the overview\"). Shown once the date has passed.",
+            "instructions": "HubSpot embed; shown after the date",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -235,7 +235,7 @@
             "name": "video_embed_code",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "Wistia embed code for the recording. Once set, \/recordings\/{slug} becomes available to viewers who submitted the on-demand form.",
+            "instructions": "Wistia embed code",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -256,7 +256,7 @@
             "name": "recording_url",
             "aria-label": "",
             "type": "url",
-            "instructions": "Optional. Overrides the auto-generated \/recordings\/{slug} URL with a custom destination (e.g. a direct Wistia link). Leave empty to use the standard recording page.",
+            "instructions": "Overrides /recordings/{slug}",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -292,7 +292,7 @@
             "name": "presenters",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "People who present or host this product overview. Rendered by the Webinar Presenters block.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -321,7 +321,7 @@
             "name": "hero_image",
             "aria-label": "",
             "type": "image",
-            "instructions": "Optional hero image override for the singular product overview page. If empty, the featured image is used in both the archive card and the hero.",
+            "instructions": "Blank uses the featured image",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -347,7 +347,7 @@
             "name": "hide_from_archives",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Excludes from archives, the blog index, and the Resource Center. Use for client-only or campaign-exclusive content.",
+            "instructions": "Also hides from Resource Center",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -368,7 +368,7 @@
             "name": "hide_from_resource_center",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Excludes from the Resource Center grid but the post still appears on its post type archive.",
+            "instructions": "Still shows in its own archive",
             "required": 0,
             "conditional_logic": [
                 [
@@ -413,5 +413,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1790144082
+    "modified": 1798586638
 }

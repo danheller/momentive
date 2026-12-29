@@ -8,7 +8,7 @@
             "name": "video_embed_code",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "Please add a video embed code (e.g. Wistia, Vimeo, or YouTube)",
+            "instructions": "Wistia, Vimeo or YouTube embed",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -28,7 +28,7 @@
             "name": "recording_url",
             "aria-label": "",
             "type": "text",
-            "instructions": "Use this field only if the recording is hosted elsewhere. The default is \/recordings\/{slug}.",
+            "instructions": "Only if hosted elsewhere",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -69,5 +69,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1784013634
+    "modified": 1798586638
 }

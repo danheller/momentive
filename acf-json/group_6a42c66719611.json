@@ -8,7 +8,7 @@
             "name": "stats",
             "aria-label": "",
             "type": "repeater",
-            "instructions": "Each stat shows a large value with a description below. The value is shown exactly as typed — any format works (\"2,000\", \"43%\", \"$1.2M\", \">1 million\", or a word).",
+            "instructions": "Values appear exactly as typed",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -30,7 +30,7 @@
                     "name": "stat_value",
                     "aria-label": "",
                     "type": "text",
-                    "instructions": "The headline figure, shown verbatim. e.g. 2,000 — 43% — $1.2M — >1 million",
+                    "instructions": "",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -90,5 +90,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1784013634
+    "modified": 1798586638
 }

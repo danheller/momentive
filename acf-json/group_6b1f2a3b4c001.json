@@ -8,7 +8,7 @@
             "name": "media_id",
             "aria-label": "",
             "type": "text",
-            "instructions": "The Wistia media ID — the alphanumeric string in the video URL, e.g. <code>sbkdhn0omw</code>.",
+            "instructions": "From the video URL, e.g. sbkdhn0omw",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -28,7 +28,7 @@
             "name": "poster_image",
             "aria-label": "",
             "type": "image",
-            "instructions": "Clickable thumbnail shown before the video opens. Use a clean image without a baked-in play button — the block adds one automatically (see below).",
+            "instructions": "No baked-in play button",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -54,7 +54,7 @@
             "name": "show_play_button",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Overlay a CSS-drawn play button on the poster. Disable if the poster image already has a play button baked in.",
+            "instructions": "Turn off if the poster has one",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -90,5 +90,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1755561600
+    "modified": 1798586638
 }

@@ -26,7 +26,7 @@
             "name": "product_summary",
             "aria-label": "",
             "type": "wysiwyg",
-            "instructions": "This summary appears on cards like the ones shown on the main Products archive.",
+            "instructions": "Shown on product cards",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -72,7 +72,7 @@
             "name": "breadcrumb_title",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional. Shortens the post title in breadcrumbs. Leave blank to use the full post title.",
+            "instructions": "Blank uses the post title",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -92,7 +92,7 @@
             "name": "tint_color",
             "aria-label": "",
             "type": "color_picker",
-            "instructions": "Use this field to set a custom background tint for the product page. If not entered, the product page will use the site's default accent color.",
+            "instructions": "Blank uses the site accent color",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -113,7 +113,7 @@
             "name": "product_order",
             "aria-label": "",
             "type": "number",
-            "instructions": "This controls where the product appears in product lists.",
+            "instructions": "Position in product lists",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -135,7 +135,7 @@
             "name": "redirect_to_solution",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Optional. Set this to redirect visitors of this product's singular page to the chosen Solution instead. Leave blank for a normal product page.",
+            "instructions": "Redirects the product page to this Solution",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -344,5 +344,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1788200927
+    "modified": 1798586638
 }

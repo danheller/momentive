@@ -8,7 +8,7 @@
             "name": "fill_with_latest",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Featured resources are chosen in Settings → Featured Content (drag to reorder; the first is the lead). If fewer than three are available, top up with the newest resources so the layout stays full.",
+            "instructions": "Pins: Settings → Featured Content",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -45,5 +45,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1792000000
+    "modified": 1798586638
 }

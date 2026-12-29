@@ -8,7 +8,7 @@
             "name": "block_presenters",
             "aria-label": "",
             "type": "relationship",
-            "instructions": "Select presenters for this specific block. Leave empty to use the presenters assigned in Webinar Settings.",
+            "instructions": "Blank uses the webinar’s presenters",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -94,5 +94,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1784013634
+    "modified": 1798586638
 }

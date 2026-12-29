@@ -45,7 +45,7 @@ if ( ! function_exists( 'momentive_register_upcoming_events_block' ) ) {
 					'label'         => 'Max Number of Events',
 					'name'          => 'count',
 					'type'          => 'number',
-					'instructions'  => 'Up to 3 events show as a grid; more than 3 become a carousel.',
+					'instructions'  => 'More than 3 becomes a carousel.',
 					'default_value' => 9,
 					'min'           => 1,
 					'max'           => 12,

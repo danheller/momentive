@@ -97,21 +97,20 @@
 						} ),
 						postType === 'webinar' && el( SelectControl, {
 							label:    __( 'Webinar filter', 'momentive' ),
-							help:     __( 'For "Upcoming," only webinars with a future date are included, sorted soonest first.', 'momentive' ),
+							help:     __( 'Upcoming = future date, soonest first.', 'momentive' ),
 							value:    filter,
 							options:  WEBINAR_FILTER_OPTIONS,
 							onChange: ( value ) => setAttributes( { filter: value } ),
 						} ),
 						postType === 'toolkit' && el( SelectControl, {
 							label:    __( 'Toolkit type', 'momentive' ),
-							help:     __( 'Filter by toolkit_type field. "Standard" = webinar/template bundles; "Buyer\'s Guide" = accordion buyer\'s guides; "Chaptered" = chaptered accordion toolkits.', 'momentive' ),
 							value:    filter,
 							options:  TOOLKIT_FILTER_OPTIONS,
 							onChange: ( value ) => setAttributes( { filter: value } ),
 						} ),
 						el( TextControl, {
 							label:    __( 'Label (bold title)', 'momentive' ),
-							help:     __( 'Static text shown in bold above the dynamic post title — e.g. "Upcoming Webinar" or "Case Study."', 'momentive' ),
+							help:     __( 'e.g. “Upcoming Webinar”.', 'momentive' ),
 							value:    title,
 							onChange: ( value ) => setAttributes( { title: value } ),
 						} )

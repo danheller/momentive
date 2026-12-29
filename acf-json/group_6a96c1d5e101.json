@@ -8,7 +8,7 @@
             "name": "landing_page",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Optional. The post that introduces this series (e.g. the main webinar-series page or research report). It is always listed first in the \"In This Series\" block, regardless of order numbers. It should also be assigned to this series.",
+            "instructions": "Always listed first in the series",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -54,5 +54,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1791244800
+    "modified": 1798586638
 }

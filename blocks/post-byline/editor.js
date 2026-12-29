@@ -53,7 +53,7 @@
 					},
 						el( ToggleControl, {
 							label:    __( 'Show "Last updated" date', 'momentive' ),
-							help:     __( 'Only shown when the modified date is more than 24 hours after the publish date.', 'momentive' ),
+							help:     __( 'Only if edited 24+ hours after publishing.', 'momentive' ),
 							checked:  a.showModified,
 							onChange: function ( v ) { sa( { showModified: v } ); },
 						} ),

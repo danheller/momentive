@@ -72,7 +72,7 @@
 							label: __( 'Headline, bold second line', 'momentive' ),
 							value: a.emphasis,
 							onChange: function ( v ) { set( { emphasis: v } ); },
-							help: __( 'Also the modal title. Give the card an HTML anchor (Advanced) to deep-link to it.', 'momentive' ),
+							help: __( 'Also the modal title.', 'momentive' ),
 						} )
 					),
 					el(
@@ -104,7 +104,7 @@
 							label: __( 'Alt text (shown in the modal)', 'momentive' ),
 							value: a.mediaAlt,
 							onChange: function ( v ) { set( { mediaAlt: v } ); },
-							help: __( 'The card thumbnail is decorative; the modal image gets this text.', 'momentive' ),
+							help: __( 'Used for the modal image.', 'momentive' ),
 						} )
 					),
 					el( PanelColorSettings, {

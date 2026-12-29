@@ -37,13 +37,12 @@
 						} ),
 						! isStack && el( components.ToggleControl, {
 							label: 'Show filters',
-							help: 'Category and year filter bar. Turn off when showing a single year.',
 							checked: !! attrs.showFilters,
 							onChange: function ( v ) { props.setAttributes( { showFilters: v } ); },
 						} ),
 						el( components.TextControl, {
 							label: 'Year',
-							help: 'Show only this year’s recipients. Leave blank for all years. Stack is usually set to the current year.',
+							help: 'Blank shows all years.',
 							value: attrs.year,
 							onChange: function ( v ) { props.setAttributes( { year: v.replace( /\D/g, '' ).slice( 0, 4 ) } ); },
 						} )

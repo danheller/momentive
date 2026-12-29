@@ -142,7 +142,7 @@
 					} ),
 					el( SelectControl, {
 						label:   __( 'Question heading level', 'momentive' ),
-						help:    __( 'Match the page outline: use H3 when the accordion sits under an H2 section heading.', 'momentive' ),
+						help:    __( 'Match the page outline.', 'momentive' ),
 						value:   String( headingLevel ),
 						options: [ 2, 3, 4, 5, 6 ].map( ( n ) => ( { label: 'H' + n, value: String( n ) } ) ),
 						onChange: ( val ) => setAttributes( { headingLevel: parseInt( val, 10 ) } ),
@@ -159,13 +159,12 @@
 					} ),
 					el( ToggleControl, {
 						label:    __( 'Query FAQ post type', 'momentive' ),
-						help:     __( 'Pull items from the FAQ CPT instead of the list below.', 'momentive' ),
 						checked:  queryMode,
 						onChange: ( val ) => setAttributes( { queryMode: val } ),
 					} ),
 					el( ToggleControl, {
 						label:    __( 'Output FAQ schema (JSON-LD)', 'momentive' ),
-						help:     __( 'Adds structured data that can enable rich FAQ results in Google Search.', 'momentive' ),
+						help:     __( 'Enables Google FAQ rich results.', 'momentive' ),
 						checked:  faqSchema,
 						onChange: ( val ) => setAttributes( { faqSchema: val } ),
 					} )
@@ -176,7 +175,7 @@
 
 					el( TextControl, {
 						label:    __( 'Category slug (optional)', 'momentive' ),
-						help:     __( 'Leave blank to show all FAQ posts.', 'momentive' ),
+						help:     __( 'Blank shows all.', 'momentive' ),
 						value:    queryCategory,
 						onChange: ( val ) => setAttributes( { queryCategory: val } ),
 					} ),

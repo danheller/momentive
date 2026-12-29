@@ -8,7 +8,7 @@
             "name": "organization_name",
             "aria-label": "",
             "type": "text",
-            "instructions": "The name of the nonprofit organization running this campaign (e.g. “ICU Baby”, “Meals on Wheels New Mexico”).",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -28,7 +28,7 @@
             "name": "campaign_link",
             "aria-label": "",
             "type": "url",
-            "instructions": "The external GiveSmart URL this card links to.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -57,5 +57,6 @@
     "hide_on_screen": "",
     "active": true,
     "description": "Core fields for a Donation Example post: the nonprofit’s name and the GiveSmart campaign URL.",
-    "show_in_rest": 0
+    "show_in_rest": 0,
+    "modified": 1798586638
 }

@@ -8,7 +8,7 @@
             "name": "parent_panel_bar_label",
             "aria-label": "",
             "type": "text",
-            "instructions": "Text on the button in each site's header bar (keep it short; it sits beside the Call and Support links on phones). Separate from the panel heading below.",
+            "instructions": "Keep short; shown in the header bar",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -29,7 +29,7 @@
             "name": "parent_panel_heading",
             "aria-label": "",
             "type": "text",
-            "instructions": "Title at the top of the open panel.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -50,7 +50,7 @@
             "name": "parent_panel_summary",
             "aria-label": "",
             "type": "textarea",
-            "instructions": "Two or three sentences about Momentive Software.",
+            "instructions": "2–3 sentences",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -71,7 +71,7 @@
             "name": "parent_panel_about",
             "aria-label": "",
             "type": "link",
-            "instructions": "Link under the summary, e.g. About Momentive Software.",
+            "instructions": "",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -88,7 +88,7 @@
             "name": "parent_panel_items",
             "aria-label": "",
             "type": "repeater",
-            "instructions": "Shown alphabetically, whatever order they are entered in. Every site that carries the panel picks up changes within about a day. Links must be https.",
+            "instructions": "Shown A–Z. Links must be https.",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -173,7 +173,7 @@
                     "name": "product_accent",
                     "aria-label": "",
                     "type": "color_picker",
-                    "instructions": "Icon and hover tint.",
+                    "instructions": "",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -193,7 +193,7 @@
                     "name": "product_icon",
                     "aria-label": "",
                     "type": "select",
-                    "instructions": "Choices are filled from assets/icons/. Add the SVG there first for a new product; with none, the first letter shows.",
+                    "instructions": "Add the SVG to assets/icons/ first",
                     "required": 0,
                     "conditional_logic": 0,
                     "wrapper": {
@@ -235,5 +235,5 @@
     "active": true,
     "description": "Content of the Momentive Software panel shown on every site in the family. Edited on the source site only (profile parent_bar.role = source).",
     "show_in_rest": 0,
-    "modified": 1797640000
+    "modified": 1798586638
 }

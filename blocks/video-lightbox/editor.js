@@ -59,8 +59,8 @@
 							value: a.videoUrl,
 							onChange: function ( v ) { set( { videoUrl: v } ); },
 							help: id
-								? __( 'Video found. It opens in a lightbox on the front end.', 'momentive' )
-								: __( 'Paste a youtube.com/watch, youtu.be or /embed/ link.', 'momentive' ),
+								? __( 'Video found.', 'momentive' )
+								: __( 'youtube.com/watch, youtu.be or /embed/ link.', 'momentive' ),
 						} ),
 						el(
 							MediaUploadCheck,
@@ -93,14 +93,14 @@
 							value: a.uploadDate,
 							placeholder: 'YYYY-MM-DD',
 							onChange: function ( v ) { set( { uploadDate: v } ); },
-							help: __( 'When set, the card also outputs VideoObject structured data (needs a heading inside the card).', 'momentive' ),
+							help: __( 'Adds VideoObject data. Needs a heading.', 'momentive' ),
 						} ),
 						el( TextControl, {
 							label: __( 'Duration', 'momentive' ),
 							value: a.duration,
 							placeholder: 'PT1M30S',
 							onChange: function ( v ) { set( { duration: v } ); },
-							help: __( 'ISO 8601, e.g. PT1M30S for 1 minute 30 seconds.', 'momentive' ),
+							help: __( 'ISO 8601, e.g. PT1M30S.', 'momentive' ),
 						} )
 					)
 				),

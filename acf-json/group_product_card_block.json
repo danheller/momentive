@@ -7,7 +7,7 @@
 			"label": "Summary",
 			"name": "card_summary",
 			"type": "textarea",
-			"instructions": "Optional. Overrides the product’s own summary field for this specific card instance. Leave blank to use the product’s default summary.",
+			"instructions": "Blank uses the product’s summary",
 			"required": 0,
 			"rows": 3,
 			"new_lines": ""
@@ -27,5 +27,6 @@
 	"style": "default",
 	"label_placement": "top",
 	"instruction_placement": "label",
-	"active": true
+	"active": true,
+    "modified": 1798586638
 }

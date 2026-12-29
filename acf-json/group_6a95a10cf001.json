@@ -8,7 +8,7 @@
             "name": "relevant_solutions",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Which child Solution pages is this resource genuinely relevant to? Auto-tagged by AI shortly after publish/update — safe to leave as-is. Add or remove entries here to override.",
+            "instructions": "AI-tagged; edit to override",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -34,7 +34,7 @@
             "name": "evergreen",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Exempt this resource from the Solution Resources block's freshness cutoff, even once it's old.",
+            "instructions": "Skips the freshness cutoff",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -140,5 +140,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1784620800
+    "modified": 1798586638
 }

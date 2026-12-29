@@ -50,7 +50,7 @@ add_action( 'acf/init', function (): void {
 				'label'         => 'Featured Resources',
 				'name'          => 'featured_resources',
 				'type'          => 'relationship',
-				'instructions'  => 'Pick up to three resources and drag them into the order you want. The first one is the lead: it appears at the top of the Resources archive and as the large card on the homepage. Any published resource (blog post, webinar, case study, whitepaper, etc.) can be selected. Empty slots are filled automatically with the most recent resources tagged "featured".',
+				'instructions'  => 'Up to 3, in order. The first is the lead.',
 				'required'      => 0,
 				'post_type'     => [
 					'post',

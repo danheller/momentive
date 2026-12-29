@@ -103,13 +103,13 @@
 					el( PanelBody, { title: __( 'Section headings', 'momentive' ), initialOpen: true },
 						el( TextControl, {
 							label: __( 'Heading above the list', 'momentive' ),
-							help: __( 'A small label above the sticky list, e.g. "Challenges". Leave blank for none.', 'momentive' ),
+							help: __( 'Blank for none.', 'momentive' ),
 							value: attrs.navHeading || '',
 							onChange: function ( v ) { props.setAttributes( { navHeading: v } ); },
 						} ),
 						el( TextControl, {
 							label: __( 'Heading above the content', 'momentive' ),
-							help: __( 'A small label above the scrolling content, e.g. "Solutions". Leave blank for none.', 'momentive' ),
+							help: __( 'Blank for none.', 'momentive' ),
 							value: attrs.contentHeading || '',
 							onChange: function ( v ) { props.setAttributes( { contentHeading: v } ); },
 						} )

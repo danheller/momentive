@@ -92,7 +92,7 @@
 						label: __( 'No photo (coloured frame only)', 'momentive' ),
 						checked: !! a.plain,
 						onChange: function ( v ) { set( { plain: v } ); },
-						help: __( 'For dashboard-style graphics built entirely from overlays. Set the frame colour in the Color panel.', 'momentive' ),
+						help: __( 'Overlays only. Frame color is in Color.', 'momentive' ),
 					} ),
 					plain && el( RangeControl, {
 						label: __( 'Aspect ratio (width ÷ height)', 'momentive' ),
@@ -106,7 +106,6 @@
 						label: __( 'Alt text', 'momentive' ),
 						value: a.mediaAlt,
 						onChange: function ( v ) { set( { mediaAlt: v } ); },
-						help: __( 'Describe the photo. Overlays are decorative by default.', 'momentive' ),
 					} ),
 					el( SelectControl, {
 						label: __( 'Inset photo', 'momentive' ),
@@ -117,7 +116,7 @@
 							{ label: __( 'Leave room on the left', 'momentive' ), value: 'left' },
 						],
 						onChange: function ( v ) { set( { inset: v } ); },
-						help: __( 'Pulls the photo away from one edge so a large overlay can hang off it without covering the subject.', 'momentive' ),
+						help: __( 'Lets an overlay hang off the edge.', 'momentive' ),
 					} )
 				),
 				el(
@@ -127,13 +126,13 @@
 						label: __( 'Scroll parallax', 'momentive' ),
 						checked: !! a.parallax,
 						onChange: function ( v ) { set( { parallax: v } ); },
-						help: __( 'Photo and overlays drift at different speeds as the graphic scrolls. Always off for visitors who prefer reduced motion.', 'momentive' ),
+						help: __( 'Off for reduced-motion visitors.', 'momentive' ),
 					} ),
 					a.parallax && el( ToggleControl, {
 						label: __( 'Drift the image inside its frame', 'momentive' ),
 						checked: a.photoParallax !== false,
 						onChange: function ( v ) { set( { photoParallax: v } ); },
-						help: __( 'Zooms the image about 8% so it can slide without showing an edge, which crops its sides. Good for photos; turn off for screenshots and device screens so nothing is cut off.', 'momentive' ),
+						help: __( 'Crops the sides slightly. Off for screenshots.', 'momentive' ),
 					} )
 				)
 			);
@@ -229,9 +228,9 @@
 				{ label: __( 'Top edge', 'momentive' ), value: 'top' },
 				{ label: __( 'Bottom edge', 'momentive' ), value: 'bottom' },
 			] ),
-			range( __( 'Horizontal offset (%)', 'momentive' ), 'offsetX', -40, 60, 1, __( 'Negative values hang the overlay outside the graphic.', 'momentive' ) ),
+			range( __( 'Horizontal offset (%)', 'momentive' ), 'offsetX', -40, 60, 1, __( 'Negative hangs outside.', 'momentive' ) ),
 			range( __( 'Vertical offset (%)', 'momentive' ), 'offsetY', -40, 60, 1 ),
-			opts.widthControl ? range( __( 'Width (% of graphic)', 'momentive' ), 'width', 0, 100, 0.5, __( '0 sizes the overlay to its content (good for pills).', 'momentive' ) ) : null,
+			opts.widthControl ? range( __( 'Width (% of graphic)', 'momentive' ), 'width', 0, 100, 0.5, __( '0 = fit content.', 'momentive' ) ) : null,
 		];
 
 		return [
@@ -246,7 +245,7 @@
 					{ label: __( 'Slide in from right', 'momentive' ), value: 'fade-right' },
 				] ),
 				range( __( 'Entrance delay (ms)', 'momentive' ), 'delay', 0, 3000, 100 ),
-				range( __( 'Parallax depth', 'momentive' ), 'depth', -100, 100, 5, __( 'How far it drifts, in px, relative to the photo. Larger = moves more; negative = opposite direction.', 'momentive' ) )
+				range( __( 'Parallax depth', 'momentive' ), 'depth', -100, 100, 5, __( 'Negative drifts the other way.', 'momentive' ) )
 			),
 			el(
 				PanelBody,
@@ -255,7 +254,7 @@
 					label: __( 'Decorative (hide from screen readers)', 'momentive' ),
 					checked: !! a.decorative,
 					onChange: function ( v ) { set( { decorative: v } ); },
-					help: __( 'Leave on for illustrative sample data and fake buttons. Turn off if this carries real information or a link.', 'momentive' ),
+					help: __( 'On for sample data; off for real info or links.', 'momentive' ),
 				} )
 			),
 		];
@@ -452,7 +451,7 @@
 						a.variant === 'donut'
 							? el( TextControl, {
 								label: __( 'Segments (%, comma-separated)', 'momentive' ),
-								help: __( 'e.g. 50, 17, 17, 16 draws four shades, darkest first, clockwise from the top, with no label. Leave empty for a single ring filled to the value below.', 'momentive' ),
+								help: __( 'e.g. 50, 17, 17, 16. Blank = single ring.', 'momentive' ),
 								value: a.segments,
 								onChange: function ( v ) { set( { segments: v } ); },
 							} )

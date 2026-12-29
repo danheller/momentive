@@ -8,7 +8,7 @@
             "name": "breadcrumb_title",
             "aria-label": "",
             "type": "text",
-            "instructions": "Optional. Shortens the post title in breadcrumbs. Leave blank to use the full post title",
+            "instructions": "Blank uses the post title",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -28,7 +28,7 @@
             "name": "linked_products",
             "aria-label": "",
             "type": "post_object",
-            "instructions": "Select the products to display. Logos and links are pulled from each product automatically.",
+            "instructions": "Logos and links come from each product",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -71,7 +71,7 @@
             "name": "hide_from_archives",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Excludes from archives, the blog index, and the Resource Center. Use for client-only or campaign-exclusive content.",
+            "instructions": "Also hides from Resource Center",
             "required": 0,
             "conditional_logic": 0,
             "wrapper": {
@@ -92,7 +92,7 @@
             "name": "hide_from_resource_center",
             "aria-label": "",
             "type": "true_false",
-            "instructions": "Excludes from the Resource Center grid but the post still appears on its post type archive.",
+            "instructions": "Still shows in its own archive",
             "required": 0,
             "conditional_logic": [
                 [
@@ -137,5 +137,5 @@
     "display_title": "",
     "allow_ai_access": false,
     "ai_description": "",
-    "modified": 1788372798
+    "modified": 1798586638
 }

@@ -70,7 +70,7 @@
 				  } )
 				: el( TextControl, {
 					label:    __( 'Icon slug', 'momentive' ),
-					help:     __( 'e.g. bx-pie-chart — must exist in assets/icons/', 'momentive' ),
+					help:     __( 'Must exist in assets/icons/', 'momentive' ),
 					value:    icon,
 					onChange: function ( v ) { setAttributes( { icon: v } ); },
 				  } );
@@ -88,7 +88,6 @@
 					el( PanelBody, { title: __( 'Tab Settings', 'momentive' ), initialOpen: true },
 						el( TextControl, {
 							label:    __( 'Label', 'momentive' ),
-							help:     __( 'Text shown on the tab button.', 'momentive' ),
 							value:    label,
 							onChange: function ( v ) { setAttributes( { label: v } ); },
 						} ),
