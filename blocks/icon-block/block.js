@@ -26,7 +26,7 @@
 
 	const COLOR_OPTIONS = [
 		{ label: __( 'Accent',           'momentive' ), value: 'accent'    },
-		{ label: __( 'Secondary (orange)', 'momentive' ), value: 'secondary' },
+		{ label: __( 'Secondary',        'momentive' ), value: 'secondary' },
 		{ label: __( 'Dark navy',        'momentive' ), value: 'dark'      },
 		{ label: __( 'White',            'momentive' ), value: 'white'     },
 		{ label: __( 'Midtone (grey)',   'momentive' ), value: 'midtone'   },

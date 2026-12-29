@@ -165,7 +165,7 @@ function momentive_product_overviews_setup(): void {
 
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Derived permalink: /products/{product slug}/overview/
+// Derived permalink: /{product base}/{product slug}/overview/  (base = "products" unless the profile sets product_base)
 // ─────────────────────────────────────────────────────────────────────────────
 
 // 1. Rewrite rules — two patterns:
@@ -175,13 +175,14 @@ function momentive_product_overviews_setup(): void {
 //    The post-specific rule must be registered first (more specific match wins
 //    in WP's top-down rewrite evaluation).
 add_action( 'init', function() {
+	$base = preg_quote( momentive_product_base(), '#' ); // "products" by default; profile key product_base
 	add_rewrite_rule(
-		'^products/([^/]+)/overview/([^/]+)/?$',
+		'^' . $base . '/([^/]+)/overview/([^/]+)/?$',
 		'index.php?product_overview_product=$matches[1]&product_overview_post=$matches[2]',
 		'top'
 	);
 	add_rewrite_rule(
-		'^products/([^/]+)/overview/?$',
+		'^' . $base . '/([^/]+)/overview/?$',
 		'index.php?product_overview_product=$matches[1]',
 		'top'
 	);
@@ -238,7 +239,7 @@ add_filter( 'post_type_link', function( string $link, WP_Post $post ): string {
 		$latest_cache[ $product_id ] = ! empty( $rows ) ? (int) $rows[0] : 0;
 	}
 
-	$base = 'products/' . $product_slug . '/overview';
+	$base = momentive_product_base() . '/' . $product_slug . '/overview';
 
 	if ( $latest_cache[ $product_id ] === $post->ID ) {
 		// This post is the latest — canonical URL.
@@ -518,7 +519,7 @@ add_action( 'manage_product-overview_posts_custom_column', function( string $col
 // Same pattern as whitepapers.php, guides.php, people.php.
 
 add_action( 'init', function() {
-	$stamp = '2026-09-24.1'; // added post-specific overview URL pattern
+	$stamp = '2026-09-24.1:' . momentive_product_base(); // added post-specific overview URL pattern; base is part of the stamp
 	if ( get_option( 'momentive_product_overview_rewrite_stamp' ) !== $stamp ) {
 		flush_rewrite_rules( false ); // false = skip .htaccess (WP Engine manages it)
 		update_option( 'momentive_product_overview_rewrite_stamp', $stamp );

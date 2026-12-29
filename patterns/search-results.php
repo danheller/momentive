@@ -148,7 +148,7 @@ $base_url     = home_url( '/' );
 			<ul>
 				<li><a href="<?php echo esc_url( home_url( '/resources/' ) ); ?>">All resources</a></li>
 				<li><a href="<?php echo esc_url( home_url( '/solutions/' ) ); ?>">Solutions</a></li>
-				<li><a href="<?php echo esc_url( home_url( '/products/' ) ); ?>">Products</a></li>
+				<li><a href="<?php echo esc_url( home_url( '/' . momentive_product_base() . '/' ) ); ?>">Products</a></li>
 				<li><a href="<?php echo esc_url( home_url( '/newsroom/' ) ); ?>">Newsroom</a></li>
 			</ul>
 		</div>

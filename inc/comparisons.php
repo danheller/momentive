@@ -150,7 +150,7 @@ function momentive_comparisons_setup(): void {
 
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Derived permalink (products mode): /products/{product}/alternatives/ and
+// Derived permalink (products mode): /{product base}/{product}/alternatives/ and
 // /vs-{competitor}/
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -159,13 +159,14 @@ add_action( 'init', function(): void {
 	if ( ! momentive_comparisons_use_products() ) {
 		return;
 	}
+	$base = preg_quote( momentive_product_base(), '#' ); // profile key product_base
 	add_rewrite_rule(
-		'^products/([^/]+)/vs-([^/]+)/?$',
+		'^' . $base . '/([^/]+)/vs-([^/]+)/?$',
 		'index.php?post_type=comparison&name=$matches[1]-vs-$matches[2]',
 		'top'
 	);
 	add_rewrite_rule(
-		'^products/([^/]+)/alternatives/?$',
+		'^' . $base . '/([^/]+)/alternatives/?$',
 		'index.php?post_type=comparison&name=$matches[1]-alternatives',
 		'top'
 	);
@@ -183,21 +184,21 @@ add_filter( 'post_type_link', function ( string $link, WP_Post $post ): string {
 	}
 
 	if ( 'hub' === ( get_post_meta( $post->ID, 'page_kind', true ) ?: 'versus' ) ) {
-		return home_url( user_trailingslashit( 'products/' . $product . '/alternatives' ) );
+		return home_url( user_trailingslashit( momentive_product_base() . '/' . $product . '/alternatives' ) );
 	}
 
 	$competitor = (string) get_post_meta( $post->ID, '_comparison_competitor_slug', true );
 	if ( '' === $competitor ) {
 		return $link;
 	}
-	return home_url( user_trailingslashit( 'products/' . $product . '/vs-' . $competitor ) );
+	return home_url( user_trailingslashit( momentive_product_base() . '/' . $product . '/vs-' . $competitor ) );
 }, 10, 2 );
 
 // One-time rewrite flush. Bump the stamp after any rule change (same pattern as
 // product-overviews.php, guides.php, people.php). The mode and base are part of
 // the stamp so switching either re-flushes.
 add_action( 'init', function(): void {
-	$stamp = '2026-12-18.1:' . ( momentive_comparisons_use_products() ? 'products' : 'standalone:' . momentive_comparisons_base() );
+	$stamp = '2026-12-18.1:' . ( momentive_comparisons_use_products() ? 'products:' . momentive_product_base() : 'standalone:' . momentive_comparisons_base() );
 	if ( get_option( 'momentive_comparison_rewrite_stamp' ) !== $stamp ) {
 		flush_rewrite_rules( false ); // false = skip .htaccess (WP Engine manages it)
 		update_option( 'momentive_comparison_rewrite_stamp', $stamp );

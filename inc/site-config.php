@@ -52,6 +52,8 @@ function momentive_site_profile(): string {
 function momentive_site_config_defaults(): array {
 	return [
 		'scope_term_slug' => 'solutions',
+		'product_base'    => 'products', // URL base of the Product CPT (and the overview / comparison URLs under it)
+		'product_archive' => true,       // false = no /{base}/ archive, so an editable Page can own that URL
 		'csp_sources'     => [],
 		'brand'           => [],
 		'llms'            => [], // curated llms.txt layer; empty = generated from content types
@@ -114,6 +116,41 @@ function momentive_site_config_value( string $key, $default = null ) {
 function momentive_brand( string $key, $default = '' ) {
 	$brand = momentive_site_config_value( 'brand', [] );
 	return is_array( $brand ) && array_key_exists( $key, $brand ) ? $brand[ $key ] : $default;
+}
+
+/* -----------------------------------------------------------------------------
+   Product URL base
+----------------------------------------------------------------------------- */
+
+/**
+ * URL base of the Product CPT: "products" gives /products/{slug}/, "product"
+ * gives /product/{slug}/. Set `product_base` in the site profile; the
+ * `momentive_product_base` filter can override it. Overview and comparison URLs
+ * hang off the same base. After changing it, the rewrite rules re-flush once by
+ * themselves (see the stamps in products.php, product-overviews.php and
+ * comparisons.php). Slashes are trimmed and each segment is slug-sanitised, so a
+ * bad value falls back to "products" rather than breaking the rewrite rules.
+ */
+function momentive_product_base(): string {
+	static $base = null;
+	if ( null !== $base ) {
+		return $base;
+	}
+
+	$raw   = apply_filters( 'momentive_product_base', (string) momentive_site_config_value( 'product_base', 'products' ) );
+	$parts = array_filter( array_map( 'sanitize_title', explode( '/', trim( (string) $raw, '/' ) ) ), 'strlen' );
+	$base  = $parts ? implode( '/', $parts ) : 'products';
+
+	return $base;
+}
+
+/**
+ * Whether the Product CPT has its own /{base}/ archive. Profiles whose index
+ * is an editable Page at that URL (MIP's /product/) turn it off, because the
+ * CPT archive rule would otherwise shadow the Page.
+ */
+function momentive_product_has_archive(): bool {
+	return (bool) apply_filters( 'momentive_product_has_archive', (bool) momentive_site_config_value( 'product_archive', true ) );
 }
 
 /* -----------------------------------------------------------------------------

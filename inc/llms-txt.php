@@ -151,7 +151,9 @@ function momentive_llms_url_key( string $url ): string {
  * rewrite rules so the dual-prefix guides and the blog base keep working.
  */
 function momentive_llms_find_post( string $path ): ?WP_Post {
+	// Curated profile paths may say products/… even when the site's product base differs (e.g. /product/).
 	$types = [ 'solutions' => 'solutions', 'products' => 'product', 'who-we-serve' => 'who-we-serve' ];
+	$types[ momentive_product_base() ] = 'product';
 	$parts = explode( '/', $path, 2 );
 
 	if ( isset( $types[ $parts[0] ], $parts[1] ) ) {
@@ -220,7 +222,7 @@ function momentive_llms_resolve_item( array $item ): ?array {
 	}
 
 	// A CPT-backed path that no longer resolves is a dead link: drop it.
-	$cpt_prefixes = [ 'solutions', 'products', 'who-we-serve' ];
+	$cpt_prefixes = [ 'solutions', 'products', momentive_product_base(), 'who-we-serve' ];
 	if ( in_array( explode( '/', $path, 2 )[0], $cpt_prefixes, true ) ) {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			error_log( "[llms.txt] curated entry '{$path}' no longer resolves to a post; skipped." ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log

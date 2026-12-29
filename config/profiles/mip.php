@@ -19,6 +19,13 @@ return [
 	// parent term. Set a slug here if MIP adds an equivalent parent category.
 	'scope_term_slug' => '',
 
+	// Product URLs stay /product/{slug}/ (the legacy mip.com structure, ~22k views a year),
+	// not the Momentive default /products/. Overview and comparison URLs follow:
+	// /product/{slug}/overview/, /product/{slug}/alternatives/. The existing /product/
+	// index is an editable Page, so the CPT archive is off (it would shadow that Page).
+	'product_base'    => 'product',
+	'product_archive' => false,
+
 	// Palette overlay: config/profiles/mip.theme.json (teal #00A5B5, amber #F0A800).
 	'theme_json' => 'mip',
 

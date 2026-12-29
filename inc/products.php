@@ -21,6 +21,17 @@
 
 add_action( 'init', 'momentive_products_setup' );
 
+// One-time rewrite flush whenever the URL base (or archive on/off) changes, so
+// switching a profile's `product_base` never needs a manual Permalinks re-save.
+// Runs after every CPT and rewrite rule is registered (priority 10).
+add_action( 'init', function (): void {
+	$stamp = momentive_product_base() . ( momentive_product_has_archive() ? ':archive' : ':no-archive' );
+	if ( get_option( 'momentive_product_base_stamp' ) !== $stamp ) {
+		flush_rewrite_rules( false ); // false = skip .htaccess (WP Engine manages it)
+		update_option( 'momentive_product_base_stamp', $stamp, false );
+	}
+}, 99 );
+
 function momentive_products_setup(): void {
 
 	$labels = [
@@ -55,10 +66,10 @@ function momentive_products_setup(): void {
 			'page-attributes', // Parent dropdown + menu order.
 		],
 		'rewrite'            => [
-			'slug'       => 'products',
+			'slug'       => momentive_product_base(),
 			'with_front' => false,
 		],
-		'has_archive'        => 'products',
+		'has_archive'        => momentive_product_has_archive() ? momentive_product_base() : false,
 		'show_in_nav_menus'  => true,
 		'publicly_queryable' => true,
 		'capability_type'    => 'post',
