@@ -154,6 +154,25 @@
 			}
 		}	
 	}
+	.bold {
+		padding: 0;
+		height: auto;
+		.testimonial-quote p {
+			font-size: var(--wp--preset--font-size--x-large);
+			font-weight: 800;
+			line-height: 1.2;
+			&:before {
+				color: var(--page-accent-color);
+				font-size: 300%;
+				line-height: .875;
+				position: absolute;
+				left: 0;
+				transform: translateX(-125%);
+				top: 0;
+				font-family: Impact;
+			}
+		}
+	}
 }
 
 .testimonial-quote {
