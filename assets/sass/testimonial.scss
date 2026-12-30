@@ -155,7 +155,7 @@
 		}	
 	}
 	&.bold {
-		padding: .75rem 0 .75rem 2.5rem;
+		padding: .75rem 0 1.25rem 2.5rem;
 		height: auto;
 		overflow: visible;
 		border-top: .1rem solid var(--page-accent-color);
@@ -176,6 +176,9 @@
 					font-family: Impact;
 				}
 			}
+		}
+		.attribution .name {
+			font-size: 1rem;
 		}
 	}
 }
