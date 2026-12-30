@@ -333,9 +333,9 @@ thead .momentive-ct-cell.is-featured-column.is-header-cell {
 		text-align: left;
 		font-size: 1rem;
 		line-height: 1.3;
-		padding: 0.625rem 0.5rem;
+		padding: 1rem .5rem .5rem;
 		border-right: none !important;
-		border-bottom: none;
+		border-bottom: 1px solid var(--menu-border-color, #ccc);
 	}
 
 	.mobile-side-by-side .momentive-comparison-table td.momentive-ct-cell {
