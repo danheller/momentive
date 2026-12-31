@@ -614,8 +614,12 @@
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.momentive-tabs.is-style-pills .link-rows--three {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 @media ( max-width: 781px ) {
-	.momentive-tabs.is-style-pills .link-rows--two {
+	.momentive-tabs.is-style-pills .link-rows--two, .momentive-tabs.is-style-pills .link-rows--three {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
