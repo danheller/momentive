@@ -513,12 +513,12 @@ function start(){
   document.title="Help me choose · Momentive product finder";
   app.classList.add("plain");
   app.innerHTML=`<div class="herogrid"><div><p class="eyebrow">Product finder</p>
-    <h2 class="hero" tabindex="-1">Not sure which software is right for you?</h2>
-    <p class="lead">Answer a few quick questions and we'll point you to the best fit, and tell you why.</p>
+    <h2 class="hero" tabindex="-1">Not sure which membership software is right for you?</h2>
+    <p class="lead">Take our one-minute quiz and we’ll point you to the best fit.</p>
     <button type="button" class="primary big" id="go">Help me choose</button>
     <ul class="pills" aria-label="What to expect">
-      <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Takes about a minute</li><li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>No email needed</li><li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>A clear recommendation</li></ul></div>
-    <div class="heroart" aria-hidden="true"><p>One of these is probably right for you</p>
+      <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>No email needed</li><li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>A clear recommendation</li></ul></div>
+    <div class="heroart" aria-hidden="true"><p>Find the right fit for your organization</p>
       <div class="lg">${["wildapricot","mcpro","ym","netforum","cobalt","nimble","givesmart","path"].map(id=>logo(id,"",false)).join("")}</div></div></div>`;
   document.getElementById("go").addEventListener("click",()=>{idx=0; dl("finder_start",{country:COUNTRY}); render();});
 }
