@@ -30,6 +30,7 @@
 	width: 5rem;
 	height: 5rem;
 	position: relative;
+	aspect-ratio: 1;
 }
 
 .svg-icon.center {
