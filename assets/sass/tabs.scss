@@ -532,7 +532,7 @@
 
 /* ==========================================================================
    Tabs style: Pills (.is-style-pills)
-   A centred row of dashed pills over one tinted panel. Each panel is meant to
+   A centred row of pills over one tinted panel. Each panel is meant to
    hold a two-column layout built from native blocks: headline + blurb on the
    left, a stack of `.link-row` cards (icon, title link, short line) on the
    right inside a `.link-rows` group (add `link-rows--two` for two columns).
@@ -560,7 +560,7 @@
 	font-weight: 500;
 	color: #4b5565;
 	background: transparent;
-	border: 1px dashed var(--pill-line);
+	border: 1px solid var(--pill-line);
 	border-radius: 999px;
 	transition: color .2s ease, border-color .2s ease, background-color .2s ease;
 }
@@ -642,7 +642,7 @@
 }
 
 .momentive-tabs.is-style-pills .link-row:hover {
-	box-shadow: 0 1px 2px rgba(20, 30, 60, .06), 0 12px 28px -10px color-mix(in srgb, var(--dark-color) 40%, transparent);
+	box-shadow: 0 1px 2px rgba(20, 30, 60, .06), 0 12px 28px -10px color-mix(in srgb, var(--dark-color) 5%, var(--pill-accent) 20%, transparent);
 	transform: translateY(-1px);
 }
 

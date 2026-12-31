@@ -58,7 +58,7 @@
 	border-radius: inherit;
 }
 .mc-lead { font-weight: 300; }
-.mc-emph { display: block; font-weight: 700; }
+.mc-emph { display: block; font-weight: 600; }
 
 .mc-expand {
 	position: absolute;
@@ -183,7 +183,7 @@
 	line-height: 1.1;
 	letter-spacing: -.015em;
 }
-.mc-dialog-title strong { display: block; font-weight: 700; }
+.mc-dialog-title strong { font-weight: 600; }
 .mc-body > :first-child { margin-top: 0; }
 .mc-body .wp-block-buttons { margin-top: var(--wp--preset--spacing--small, 1.5rem); }
 
