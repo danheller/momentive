@@ -5,7 +5,7 @@
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	gap: var(--wp--preset--spacing--x-small, 1rem);
+	gap: .5rem;
 	min-width: 0;
 	padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem) 0;
 	overflow: hidden;
