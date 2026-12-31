@@ -10,7 +10,7 @@ const P = {
   ym:{name:"YourMembership", forWho:"Associations with a few staff, 1,000 to 10,000 members", url:"https://momentivesoftware.com/products/yourmembership-ams/", line:"Membership software with an online community and job board built in."},
   netforum:{name:"NetForum", forWho:"Mid-size associations with a larger staff", url:"https://momentivesoftware.com/products/netforum-ams/", line:"Powerful membership software that's quick to get running."},
   cobalt:{name:"Cobalt", forWho:"Organizations that use Microsoft", url:"https://momentivesoftware.com/products/cobalt-ams/", line:"Membership software built on Microsoft, with certifications included."},
-  nimble:{name:"Nimble", forWho:"Larger associations that use Salesforce", url:"https://momentivesoftware.com/solutions/association-management-software/", line:"Membership software built on Salesforce."},
+  nimble:{name:"Nimble", forWho:"Larger associations that use Salesforce", url:"https://momentivesoftware.com/solutions/association-management-software/", demo:"https://momentivesoftware.com/products/nimble-ams/#form", line:"Membership software built on Salesforce."},
   aptify:{name:"Aptify", forWho:"Unions and very large organizations", url:"https://momentivesoftware.com/products/aptify/", line:"Membership software for unions and large, complex organizations."},
   givesmart:{name:"GiveSmart", url:"https://momentivesoftware.com/products/givesmart/", line:"Fundraising for galas, auctions and online giving.", price:"No upfront cost on the pay-as-you-go plan"},
   mip:{name:"MIP Accounting", url:"https://momentivesoftware.com/products/mip-accounting/", line:"Accounting that tracks money by grant and fund."},

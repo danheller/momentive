@@ -5658,3 +5658,70 @@ body.single-solutions, body.single-product, body.single-comparison {
 .osano-cm-powered-by {
     display: none;
 }
+
+// ==========================================================================
+// Bento grid (.bento) — one large tile, two supporting tiles, one dark CTA tile.
+// Native group blocks with classes; used on the MIP homepage. Tiles:
+// .bento__tile--lead (spans two rows), --tint, --plain, --dark (full width).
+// ==========================================================================
+.bento {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: 1.25rem;
+
+	> .bento__tile {
+		margin: 0;
+		--bento-pad: clamp(1.5rem, 3vw, 2.5rem);
+		padding: var(--bento-pad);
+		border-radius: 1.5rem;
+		overflow: hidden;
+		grid-column: 1 / -1;
+		background: #fff;
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-color) 14%, #fff);
+
+		> :first-child { margin-top: 0; }
+		> :last-child { margin-bottom: 0; }
+		> h3 { margin-top: 1rem; }
+	}
+
+	.bento__tile--tint {
+		background: var(--wp--preset--color--superlight-accent, #f0fafb);
+		box-shadow: none;
+	}
+
+	.bento__tile--lead {
+		display: flex;
+		flex-direction: column;
+
+		.bento__photo {
+			margin: auto calc(var(--bento-pad) * -1) calc(var(--bento-pad) * -1);
+			padding-top: 1.5rem;
+			img { display: block; width: 100%; height: 100%; max-height: 22rem; object-fit: cover; object-position: top; box-shadow: none; border-radius: 0; }
+		}
+	}
+
+	.bento__tile--dark {
+		display: grid;
+		grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+		gap: clamp(1.5rem, 4vw, 3rem);
+		align-items: center;
+		background: var(--alert-background);
+		box-shadow: none;
+		color: #fff;
+
+		h3, p { color: #fff; }
+		.bento__badges { margin: 0; img { display: block; width: 100%; height: auto; box-shadow: none; } }
+		.bento__copy > * + * { margin-top: 1rem; }
+	}
+
+	@media (min-width: 782px) {
+		> .bento__tile--lead { grid-column: 1 / span 7; grid-row: span 2; }
+		> .bento__tile--tint,
+		> .bento__tile--plain { grid-column: 8 / span 5; }
+	}
+
+	@media (max-width: 781px) {
+		.bento__tile--dark { grid-template-columns: minmax(0, 1fr); }
+		.bento__tile--lead .bento__photo { margin-top: 1.5rem; }
+	}
+}

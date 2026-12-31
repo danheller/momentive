@@ -320,6 +320,17 @@ function hubspotPayload(R){
           legalConsentOptions:{consent:{consentToProcess:true,text:"(the form's consent text)",communications:[{value:false,subscriptionTypeId:"(marketing subscription id)",text:"Send me occasional news from Momentive"}]}}};
 }
 
+// Where "See a demo" goes for the recommended product: its own page, jumping to the demo form,
+// rather than the generic /demo/ page. A product can set P[id].demo in rules.js to point somewhere
+// more specific (e.g. a dedicated demo landing page). Pages off momentivesoftware.com have no known
+// form anchor, so they get the plain page URL. Falls back to the generic page if there is no URL.
+function demoUrl(id){
+  const p=P[id]; if(!p) return "https://momentivesoftware.com/demo/";
+  if(p.demo) return p.demo;
+  if(!p.url) return "https://momentivesoftware.com/demo/";
+  return /^https:\/\/(www\.)?momentivesoftware\.com\//.test(p.url) && p.url.indexOf("#")<0 ? p.url+"#form" : p.url;
+}
+
 function results(){
   const R=plan(A); showPanel(false); app.classList.remove("plain");
   document.title="Your results · Momentive product finder";
@@ -334,7 +345,7 @@ function results(){
     alt=`<p class="meta">They'll walk you through these options:</p><p style="display:flex;gap:8px;flex-wrap:wrap">${m.options.map(i=>logo(i)).join("")}</p>`;
   } else {
     const p=P[m.id]; head=`<em>${p.name}</em> is your best fit.`; why=m.why.slice(0,2); price=p.price||"";
-    btn = cust ? {label:"Talk to your account manager", url:"https://momentivesoftware.com/contact-us/"} : (p.cta || {label:m.talk?"Talk to a specialist":"See a demo", url:"https://momentivesoftware.com/demo/"});
+    btn = cust ? {label:"Talk to your account manager", url:"https://momentivesoftware.com/contact-us/"} : (p.cta || {label:m.talk?"Talk to a specialist":"See a demo", url:demoUrl(m.id)});
   }
   const also=R.also.map(id=>`<div class="row"><p>${logo(id)}<small style="margin-top:6px">${esc(P[id].line)}</small></p><a href="${P[id].url}">Learn more<span class="sr"> about ${P[id].name}</span></a></div>`).join("");
   const altIds = m ? (m.alts||[m.alt]).filter(Boolean) : [];

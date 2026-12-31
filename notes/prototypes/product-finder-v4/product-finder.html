@@ -203,7 +203,7 @@ const P = {
   ym:{name:"YourMembership", forWho:"Associations with a few staff, 1,000 to 10,000 members", url:"https://momentivesoftware.com/products/yourmembership-ams/", line:"Membership software with an online community and job board built in."},
   netforum:{name:"NetForum", forWho:"Mid-size associations with a larger staff", url:"https://momentivesoftware.com/products/netforum-ams/", line:"Powerful membership software that's quick to get running."},
   cobalt:{name:"Cobalt", forWho:"Organizations that use Microsoft", url:"https://momentivesoftware.com/products/cobalt-ams/", line:"Membership software built on Microsoft, with certifications included."},
-  nimble:{name:"Nimble", forWho:"Larger associations that use Salesforce", url:"https://momentivesoftware.com/solutions/association-management-software/", line:"Membership software built on Salesforce."},
+  nimble:{name:"Nimble", forWho:"Larger associations that use Salesforce", url:"https://momentivesoftware.com/solutions/association-management-software/", demo:"https://momentivesoftware.com/products/nimble-ams/#form", line:"Membership software built on Salesforce."},
   aptify:{name:"Aptify", forWho:"Unions and very large organizations", url:"https://momentivesoftware.com/products/aptify/", line:"Membership software for unions and large, complex organizations."},
   givesmart:{name:"GiveSmart", url:"https://momentivesoftware.com/products/givesmart/", line:"Fundraising for galas, auctions and online giving.", price:"No upfront cost on the pay-as-you-go plan"},
   mip:{name:"MIP Accounting", url:"https://momentivesoftware.com/products/mip-accounting/", line:"Accounting that tracks money by grant and fund."},
@@ -640,6 +640,17 @@ function hubspotPayload(R){
           legalConsentOptions:{consent:{consentToProcess:true,text:"(the form's consent text)",communications:[{value:false,subscriptionTypeId:"(marketing subscription id)",text:"Send me occasional news from Momentive"}]}}};
 }
 
+// Where "See a demo" goes for the recommended product: its own page, jumping to the demo form,
+// rather than the generic /demo/ page. A product can set P[id].demo in rules.js to point somewhere
+// more specific (e.g. a dedicated demo landing page). Pages off momentivesoftware.com have no known
+// form anchor, so they get the plain page URL. Falls back to the generic page if there is no URL.
+function demoUrl(id){
+  const p=P[id]; if(!p) return "https://momentivesoftware.com/demo/";
+  if(p.demo) return p.demo;
+  if(!p.url) return "https://momentivesoftware.com/demo/";
+  return /^https:\/\/(www\.)?momentivesoftware\.com\//.test(p.url) && p.url.indexOf("#")<0 ? p.url+"#form" : p.url;
+}
+
 function results(){
   const R=plan(A); showPanel(false); app.classList.remove("plain");
   document.title="Your results · Momentive product finder";
@@ -654,7 +665,7 @@ function results(){
     alt=`<p class="meta">They'll walk you through these options:</p><p style="display:flex;gap:8px;flex-wrap:wrap">${m.options.map(i=>logo(i)).join("")}</p>`;
   } else {
     const p=P[m.id]; head=`<em>${p.name}</em> is your best fit.`; why=m.why.slice(0,2); price=p.price||"";
-    btn = cust ? {label:"Talk to your account manager", url:"https://momentivesoftware.com/contact-us/"} : (p.cta || {label:m.talk?"Talk to a specialist":"See a demo", url:"https://momentivesoftware.com/demo/"});
+    btn = cust ? {label:"Talk to your account manager", url:"https://momentivesoftware.com/contact-us/"} : (p.cta || {label:m.talk?"Talk to a specialist":"See a demo", url:demoUrl(m.id)});
   }
   const also=R.also.map(id=>`<div class="row"><p>${logo(id)}<small style="margin-top:6px">${esc(P[id].line)}</small></p><a href="${P[id].url}">Learn more<span class="sr"> about ${P[id].name}</span></a></div>`).join("");
   const altIds = m ? (m.alts||[m.alt]).filter(Boolean) : [];
