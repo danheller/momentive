@@ -10,12 +10,12 @@
 	padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem) 0;
 	overflow: hidden;
 	background: var(--wp--preset--color--base, #fff);
-	border: 1px solid color-mix(in srgb, var(--mc-accent) 14%, #e4e7ee);
+	border: 1px solid color-mix(in srgb, var(--mc-accent) 8%, #e4e7ee);
 	border-radius: 2rem;
 	transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease;
 }
 .mc-card:hover {
-	border-color: color-mix(in srgb, var(--mc-accent) 40%, #e4e7ee);
+	border-color: color-mix(in srgb, var(--mc-accent) 20%, #e4e7ee);
 	box-shadow: 0 14px 40px -18px color-mix(in srgb, var(--mc-accent) 45%, transparent);
 	transform: translateY(-2px);
 }
