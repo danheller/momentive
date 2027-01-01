@@ -20,7 +20,7 @@
 				{ "color": "#007383",            "name": "Deep Teal (text)",   "slug": "primary-text" },
 				{ "color": "#2A2F38",            "name": "Button Text",        "slug": "button-text" },
 				{ "color": "#007383",            "name": "Button Outline",     "slug": "button-outline" },
-				{ "color": "#F9D47A",            "name": "Button Hover",       "slug": "button-hover" }
+				{ "color": "#FFD068",            "name": "Button Hover",       "slug": "button-hover" }
 			],
 			"gradients": [
 				{
