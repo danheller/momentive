@@ -5732,19 +5732,19 @@ body.single-solutions, body.single-product, body.single-comparison {
 
 
 // ==========================================================================
-// Centered glow hero (.hero--glow) — headline + buttons over one large screen
-// that fades into the logo strip. Deep teal base, warm glow behind the screen,
-// faint cyan bloom top-left, light grain. Colors come from the palette presets,
-// so other profiles re-tint it. Used on the MIP homepage.
+// Centered glow hero (.hero--glow) — headline + CTA over one screen that is
+// cropped by the bottom edge of the dark section. Deep teal/blue base, one
+// soft cyan bloom behind the screen, a fainter one top-left, light grain.
+// Colors come from the palette presets, so other profiles re-tint it.
 // ==========================================================================
 .hero.hero--glow {
 	position: relative;
 	overflow: hidden;
 	isolation: isolate;
-	padding-top: clamp(2.5rem, 6vw, 4.5rem);
+	padding-top: clamp(2.5rem, 5vw, 4rem);
 	background:
-		radial-gradient(60% 55% at 50% 100%, color-mix(in srgb, var(--wp--preset--color--secondary, #f5ba33) 42%, transparent), transparent 70%),
-		radial-gradient(45% 40% at 8% 0%, color-mix(in srgb, var(--wp--preset--color--brand, #6cc) 38%, transparent), transparent 70%),
+		radial-gradient(55% 50% at 50% 100%, color-mix(in srgb, var(--wp--preset--color--brand, #6cc) 30%, transparent), transparent 70%),
+		radial-gradient(45% 40% at 8% 0%, color-mix(in srgb, var(--wp--preset--color--brand, #6cc) 26%, transparent), transparent 70%),
 		linear-gradient(180deg, #16282c 0%, #0b4550 55%, #00606c 100%);
 
 	// grain
@@ -5753,21 +5753,10 @@ body.single-solutions, body.single-product, body.single-comparison {
 		position: absolute;
 		inset: 0;
 		z-index: -1;
-		opacity: .22;
+		opacity: .3;
 		mix-blend-mode: overlay;
 		pointer-events: none;
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-	}
-
-	.hero__pill {
-		display: table;
-		margin: 0 auto 1.25rem;
-		padding: .4em 1.1em;
-		border: 1px solid rgba(255, 255, 255, .3);
-		border-radius: 999px;
-		background: rgba(255, 255, 255, .08);
-		letter-spacing: .04em;
-		font-size: var(--wp--preset--font-size--small);
 	}
 
 	h2 { margin: 0 auto; max-width: 20ch; }
@@ -5788,22 +5777,26 @@ body.single-solutions, body.single-product, body.single-comparison {
 		&:hover { background: rgba(255, 255, 255, .16); }
 	}
 
-	// Screen: capped height, dissolves into the logo strip below.
+	// Screen: glass frame, flush with the bottom of the section (cropped there).
 	.hero__screen {
-		margin-top: clamp(2rem, 5vw, 3.5rem);
-		max-height: clamp(15rem, 34vw, 27rem);
-		overflow: hidden;
-		-webkit-mask-image: linear-gradient(#000 62%, transparent 100%);
-		mask-image: linear-gradient(#000 62%, transparent 100%);
-		padding-top: 1.5rem; // room for the overlays that hang above the frame
-		margin-bottom: 0;
-	}
+		margin: clamp(2rem, 4vw, 3rem) auto 0;
+		padding: 0;
 
-	.hero__screen .wp-block-momentive-layered-graphic {
-		box-shadow: 0 -24px 90px -28px color-mix(in srgb, var(--wp--preset--color--secondary, #f5ba33) 55%, transparent);
-	}
+		.hero__shot {
+			margin: 0;
+			padding: .5rem .5rem 0;
+			border: 1px solid rgba(255, 255, 255, .3);
+			border-bottom: 0;
+			border-radius: 1.25rem 1.25rem 0 0;
+			background: rgba(255, 255, 255, .12);
 
-	@media (max-width: 781px) {
-		.hero__screen { max-height: 15rem; }
+			img {
+				display: block;
+				width: 100%;
+				height: auto;
+				border-radius: .8rem .8rem 0 0;
+				box-shadow: none;
+			}
+		}
 	}
 }
