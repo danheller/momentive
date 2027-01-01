@@ -5789,6 +5789,20 @@ body.single-solutions, body.single-product, body.single-comparison {
 			border-bottom: 0;
 			border-radius: 1.25rem 1.25rem 0 0;
 			background: rgba(255, 255, 255, .12);
+			position: relative;
+
+			// Accent tint over the bottom of the screenshot, so its lower edge
+			// isn't white against the next section. Fades from clear to teal.
+			&::after {
+				content: "";
+				position: absolute;
+				left: .5rem;
+				right: .5rem;
+				bottom: 0;
+				height: 42%;
+				pointer-events: none;
+				background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--wp--preset--color--brand, #6cc) 62%, #00606c 38%));
+			}
 
 			img {
 				display: block;

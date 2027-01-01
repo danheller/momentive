@@ -11,3 +11,6 @@ File: `mip-homepage-hero-v2.html`. Starts from the hero you pasted (kept: "MIP A
 CSS: `.hero--glow` block at the end of `assets/sass/momentive.scss`, compiled into `assets/css/momentive.css` (only that file). The unused `.hero__pill`, `.hero__screen` mask/max-height and screen glow rules were removed.
 
 Check: non-inverted marquee logo color on white, and the image needs to exist at `/wp-content/uploads/2026/12/dashboard-actual-vs-budget.webp`.
+
+## Update: bottom accent on the screenshot
+`.hero__shot::after` (in `.hero--glow` in `momentive.scss`) tints the bottom 42% of the screenshot from clear to teal (mix of the `brand` preset and #00606c), so the screen's lower edge isn't white against the next section. Tune `height` (42%) and the mix percentage (62/38) to taste; no markup change.
