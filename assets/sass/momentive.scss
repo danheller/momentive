@@ -107,6 +107,10 @@
 
 	// Buttons — orange CTA
 	--button-background:          var(--secondary-color);
+	// Hover fill. Defaults to a 20% darkening of the button colour; a profile can
+	// supply a `button-hover` palette slug in its theme overlay to set it explicitly
+	// (MIP: a lighter amber, since darkening gold reads muddy).
+	--button-hover-background:    var(--wp--preset--color--button-hover, color-mix(in srgb, var(--button-background), black 20%));
 	--button-inactive-background: #c8cddf;
 	// Overlay slugs `button-text` / `button-outline` let a profile change the label
 	// colour (MIP: dark text on amber, 6.6:1 vs white's 2.0:1) and an accessible
@@ -769,7 +773,7 @@ figure {
 			transform: scaleX(-1);
 		}
 		&:hover:not(:disabled) {
-			background: color-mix(in srgb, var(--button-background), black 20%);
+			background: var(--button-hover-background);
 		}
 		&:disabled {
 			cursor: default;
@@ -858,7 +862,7 @@ figure {
 		color: var(--button-text-color);
 		text-decoration: none;
 		&:hover {
-			background: color-mix(in srgb, var(--button-background), black 20%);
+			background: var(--button-hover-background);
 		}
 	}
 	&.is-style-outline {

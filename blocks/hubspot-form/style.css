@@ -90,7 +90,7 @@
 			font-size: var(--wp--preset--font-size--regular);
 		}
 		.hs-button:hover {
-				background: color-mix(in srgb, var(--button-background), black 20%);
+				background: var(--button-hover-background);
 		}
 		ul {
 			list-style: none;
@@ -166,7 +166,7 @@
 		cursor: pointer;
 		transition: background .3s ease;
 		&:hover {
-			background: color-mix(in srgb, var(--button-background), black 20%);
+			background: var(--button-hover-background);
 		}
 	}
 
@@ -366,7 +366,7 @@ body.hubspot-modal-open {
 		transition: background .3s ease;
 
 		&:hover {
-			background: color-mix(in srgb, var(--button-background), black 20%);
+			background: var(--button-hover-background);
 		}
 	}
 	.hs-submit {

@@ -413,7 +413,7 @@
 				},
 				":hover": {
 					"color": {
-						"background": "color-mix(in srgb, var(--wp--preset--color--secondary), black 20%)"
+						"background": "var(--wp--preset--color--button-hover, color-mix(in srgb, var(--wp--preset--color--secondary), black 20%))"
 					}
 				}
 			},

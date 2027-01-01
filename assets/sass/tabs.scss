@@ -590,9 +590,15 @@
 
 /* One tinted card; the visible panel is the card. */
 .momentive-tabs.is-style-pills .momentive-tab-panel {
-	padding: clamp(1.5rem, 4vw, 3.5rem);
-	border-radius: 2rem;
-	background: color-mix(in srgb, var(--pill-accent) 4%, #fff);
+	padding: 0 1.5rem;
+}
+
+@media ( min-width: 781px ) {
+	.momentive-tabs.is-style-pills .momentive-tab-panel {
+		background: color-mix(in srgb, var(--pill-accent) 4%, #fff);
+		border-radius: 2rem;
+		padding: clamp(1.5rem, 4vw, 3.5rem);
+	}
 }
 
 .momentive-tabs.is-style-pills .momentive-tab-panel > .wp-block-columns {
