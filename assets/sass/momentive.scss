@@ -5677,7 +5677,7 @@ body.single-solutions, body.single-product, body.single-comparison {
 		overflow: hidden;
 		grid-column: 1 / -1;
 		background: #fff;
-		box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-color) 14%, #fff);
+		border: 1px solid var(--menu-border-color);
 
 		> :first-child { margin-top: 0; }
 		> :last-child { margin-bottom: 0; }
@@ -5706,7 +5706,7 @@ body.single-solutions, body.single-product, body.single-comparison {
 		gap: clamp(1.5rem, 4vw, 3rem);
 		align-items: center;
 		background: var(--alert-background);
-		box-shadow: none;
+		border: none;
 		color: #fff;
 
 		h3, p { color: #fff; }
