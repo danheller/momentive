@@ -5799,9 +5799,9 @@ body.single-solutions, body.single-product, body.single-comparison {
 				left: .5rem;
 				right: .5rem;
 				bottom: 0;
-				height: 42%;
+				height: 40%;
 				pointer-events: none;
-				background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--wp--preset--color--brand, #6cc) 62%, #00606c 38%));
+				background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--wp--preset--color--brand, #6cc) 40%, #00606c 20%))
 			}
 
 			img {
