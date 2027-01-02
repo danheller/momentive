@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "momentive/case-accordion",
+	"title": "Case Study Accordion",
+	"category": "momentive",
+	"icon": "columns",
+	"description": "A row of customer-story panels. One panel is open at a time: it shows the customer's logo, a quote, up to two stats and a link to the full story. The other panels collapse to a tinted strip with the logo. On phones it becomes a vertical accordion.",
+	"keywords": [ "case study", "customer", "story", "testimonial", "accordion", "stats" ],
+	"textdomain": "momentive",
+	"acf": {
+		"mode": "preview",
+		"renderTemplate": "block.php"
+	},
+	"supports": {
+		"anchor": true,
+		"align": false,
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"style": "momentive-case-accordion",
+	"viewScript": "momentive-case-accordion",
+	"example": {
+		"attributes": {
+			"mode": "preview",
+			"data": {
+				"is_preview": true
+			}
+		}
+	}
+}

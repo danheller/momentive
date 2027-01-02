@@ -1,0 +1,339 @@
+{
+    "key": "group_6b5a0c3e0001",
+    "title": "Case Study Accordion Block Settings",
+    "fields": [
+        {
+            "key": "field_6b5a0c3e0010",
+            "label": "Panels",
+            "name": "panels",
+            "aria-label": "",
+            "type": "repeater",
+            "instructions": "The first panel opens by default. Three to five panels work best.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "layout": "block",
+            "pagination": 0,
+            "min": 0,
+            "max": 6,
+            "collapsed": "field_6b5a0c3e0011",
+            "button_label": "Add Panel",
+            "rows_per_page": 20,
+            "sub_fields": [
+                {
+                    "key": "field_6b5a0c3e0011",
+                    "label": "Organization",
+                    "name": "org",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "Used for screen readers and as the logo fallback.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e0012",
+                    "label": "Color",
+                    "name": "color",
+                    "aria-label": "",
+                    "type": "select",
+                    "instructions": "Bright color shows only while the panel is open.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "choices": {
+                        "teal": "Teal",
+                        "navy": "Navy",
+                        "amber": "Amber",
+                        "purple": "Purple",
+                        "sky": "Sky"
+                    },
+                    "default_value": "teal",
+                    "return_format": "value",
+                    "multiple": 0,
+                    "allow_null": 0,
+                    "ui": 0,
+                    "ajax": 0,
+                    "placeholder": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e0013",
+                    "label": "Logo",
+                    "name": "logo",
+                    "aria-label": "",
+                    "type": "image",
+                    "instructions": "Upload the logo (SVG works best). It is shown white or dark when the panel is open.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "id",
+                    "library": "all",
+                    "min_width": 0,
+                    "min_height": 0,
+                    "min_size": 0,
+                    "max_width": 0,
+                    "max_height": 0,
+                    "max_size": 0,
+                    "mime_types": "",
+                    "preview_size": "thumbnail",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e0014",
+                    "label": "Logo URL (fallback)",
+                    "name": "logo_url",
+                    "aria-label": "",
+                    "type": "url",
+                    "instructions": "Only used when no Logo is uploaded.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "50",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e0015",
+                    "label": "Stat 1 value",
+                    "name": "stat_1_value",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e0016",
+                    "label": "Stat 1 label",
+                    "name": "stat_1_label",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e0017",
+                    "label": "Stat 2 value",
+                    "name": "stat_2_value",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e0018",
+                    "label": "Stat 2 label",
+                    "name": "stat_2_label",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "25",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e0019",
+                    "label": "Testimonial",
+                    "name": "testimonial",
+                    "aria-label": "",
+                    "type": "post_object",
+                    "instructions": "Quote and attribution come from this testimonial unless the override fields below are filled. Unpublished testimonials are ignored on the front end.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "post_type": [
+                        "testimonials"
+                    ],
+                    "post_status": "",
+                    "taxonomy": "",
+                    "return_format": "id",
+                    "multiple": 0,
+                    "allow_null": 1,
+                    "bidirectional": 0,
+                    "ui": 1,
+                    "bidirectional_target": [],
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e001a",
+                    "label": "Quote (optional override)",
+                    "name": "quote",
+                    "aria-label": "",
+                    "type": "textarea",
+                    "instructions": "A shorter version for the panel. Leave blank to use the testimonial's text.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "rows": 3,
+                    "placeholder": "",
+                    "new_lines": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e001b",
+                    "label": "Attribution (optional override)",
+                    "name": "attribution",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "e.g. Name, Title. Leave blank to use the testimonial's author and description.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "maxlength": "",
+                    "placeholder": "",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e001c",
+                    "label": "Link",
+                    "name": "link",
+                    "aria-label": "",
+                    "type": "url",
+                    "instructions": "The full case study.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "60",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "",
+                    "placeholder": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                },
+                {
+                    "key": "field_6b5a0c3e001d",
+                    "label": "Link label",
+                    "name": "link_label",
+                    "aria-label": "",
+                    "type": "text",
+                    "instructions": "",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "40",
+                        "class": "",
+                        "id": ""
+                    },
+                    "default_value": "Read the story",
+                    "maxlength": "",
+                    "placeholder": "Read the story",
+                    "prepend": "",
+                    "append": "",
+                    "parent_repeater": "field_6b5a0c3e0010"
+                }
+            ]
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "momentive/case-accordion"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "",
+    "show_in_rest": 0,
+    "display_title": "",
+    "allow_ai_access": false,
+    "ai_description": "",
+    "modified": 1798800000
+}
